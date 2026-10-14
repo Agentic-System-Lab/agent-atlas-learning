@@ -4,7 +4,7 @@ AI Agents 讀書會的共筆與共享資源。
 
 📚 **課程資料**：[Agent Atlas｜AI Agents 統一課程資源](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
 
-Agent Atlas 把 CMU、Stanford 與 Harvard 的五門 AI Agent 課程串成一條學習路線，整理成 11 個單元：先打基礎、動手建構，再驗證、部署與改進。讀書會依照這條路線進行，這個 repo 用來放大家的筆記、討論紀錄和延伸資源。
+Agent Atlas 把 CMU、Stanford 與 Harvard 的六門課程串成一條 AI Agent 學習路線，整理成 11 個單元：掌握基礎、動手建構，再驗證、部署與改進。讀書會依照這條路線進行，這個 repo 用來放大家的筆記、討論紀錄和延伸資源。
 
 > 單元順序是 Agent Atlas 建議的路線，不是原校的官方課綱。原始教材的版權屬於各課程作者。
 
@@ -24,7 +24,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的五門 AI Agent 課程串成一條
 | 10 | 改進與應用 | 模型部署、成本與系統效能 | | |
 | 11 | 改進與應用 | 整合專題與研究呈現 | | |
 
-**先備知識**：Python、基本機器學習與 LLM 使用經驗。單元 10 另外建議有 PyTorch 與電腦系統的背景。
+**先備知識**：Python、基本機器學習與 LLM 使用經驗。單元 10 另外建議有 PyTorch 與電腦系統的背景；CMU 11-664/763 適合有 NLP 與語言模型基礎的人，可以從機率、取樣與搜尋開始，再接推論服務實作。
 
 ## 原始課程
 
@@ -35,6 +35,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的五門 AI Agent 課程串成一條
 | [CS224V Agentic AI](https://web.stanford.edu/class/cs224v/index.html) | Stanford | Fall 2026 | 知識與可靠對話 |
 | [CS329A Self-Improving AI Agents](https://cs329a.stanford.edu/index.html#intro) | Stanford | Autumn 2025 | 推理與自我改進 |
 | [CS2680 Modern AI Systems: Agents and System Optimizations](https://cs2680.com/) | Harvard | Fall 2026 | 模型部署與效能最佳化 |
+| [11-664/763 Inference Algorithms for Language Modeling](https://www.phontron.com/class/lminference-fall2025/course_details) | Carnegie Mellon | Fall 2025 | 解碼策略與推論演算法 |
 
 ## 目錄結構
 
