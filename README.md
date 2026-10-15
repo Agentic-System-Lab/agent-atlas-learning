@@ -4,7 +4,7 @@ AI Agents 讀書會的共筆與共享資源。
 
 📚 **課程資料**：[Agent Atlas｜AI Agents 統一課程資源](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
 
-Agent Atlas 把 CMU、Stanford 與 Harvard 的六門課程串成一條 AI Agent 學習路線，整理成 11 個單元：掌握基礎、動手建構，再驗證、部署與改進。讀書會依照這條路線進行，這個 repo 用來放大家的筆記、討論紀錄和延伸資源。
+Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 學習路線，整理成 12 個單元：從建構 Agent、驗證能力，一路走到軟體交付與持續改進。讀書會依照這條路線進行，這個 repo 用來放大家的筆記、討論紀錄和延伸資源。
 
 > 單元順序是 Agent Atlas 建議的路線，不是原校的官方課綱。原始教材的版權屬於各課程作者。
 
@@ -26,8 +26,8 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的六門課程串成一條 AI Agent 
 ```
 01-agent-foundations        05-context-memory-multi-agent   09-applications
 02-tools-and-harness        06-evaluation-observability     10-deployment-performance
-03-rag-and-knowledge        07-training-self-improvement    11-capstone
-04-reasoning-planning       08-safety-reliability
+03-rag-and-knowledge        07-training-self-improvement    11-ai-native-software-engineering
+04-reasoning-planning       08-safety-reliability           12-capstone
 ```
 
 ## 學習路線
@@ -44,9 +44,12 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的六門課程串成一條 AI Agent 
 | 08 | 改進與應用 | 安全、約束與可靠性 | | |
 | 09 | 改進與應用 | 程式、研究與多模態應用 | | |
 | 10 | 改進與應用 | 模型部署、成本與系統效能 | | |
-| 11 | 改進與應用 | 整合專題與研究呈現 | | |
+| 11 | 改進與應用 | AI 原生軟體工程與交付 | | |
+| 12 | 改進與應用 | 整合專題與研究呈現 | | |
 
-**先備知識**：Python、基本機器學習與 LLM 使用經驗。單元 10 另外建議有 PyTorch 與電腦系統的背景；CMU 11-664/763 適合有 NLP 與語言模型基礎的人，可以從機率、取樣與搜尋開始，再接推論服務實作。
+**先備知識**：Python、基本機器學習與 LLM 使用經驗。單元 10 另外建議有 PyTorch 與電腦系統的背景；CMU 11-664/763 適合有 NLP 與語言模型基礎的人，可以從機率、取樣與搜尋開始，再接推論服務實作。CS146S 要求有扎實的程式能力（約 Stanford CS111/CS161 的程度），但不需要先用過 AI 工具；它的軟體交付流程可以和整合專題同時進行。
+
+**整合專題**：Agent Atlas 建議用同一個研究助理專題走完七個階段：釐清需求與風險 → 研究、提案與規格 → MCP 與可重用 Skills → 準備 Agent 能理解的程式庫 → 實作並驗證能力 → 獨立審查與修正 → 發布、量測與持續維護。這是 Agent Atlas 設計的自學建議；正式修課的同學請以原課程的專題規定為準。
 
 ## 原始課程
 
@@ -58,6 +61,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的六門課程串成一條 AI Agent 
 | [CS329A Self-Improving AI Agents](https://cs329a.stanford.edu/index.html#intro) | Stanford | Autumn 2025 | 推理與自我改進 |
 | [CS2680 Modern AI Systems: Agents and System Optimizations](https://cs2680.com/) | Harvard | Fall 2026 | 模型部署與效能最佳化 |
 | [11-664/763 Inference Algorithms for Language Modeling](https://www.phontron.com/class/lminference-fall2025/course_details) | Carnegie Mellon | Fall 2025 | 解碼策略與推論演算法 |
+| [CS146S The Modern Software Developer](https://themodernsoftware.dev/) | Stanford | Fall 2026 | 人與 Agent 協作開發、驗證與交付 |
 
 ## Side Project 點子
 
@@ -83,7 +87,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的六門課程串成一條 AI Agent 
 | 點子 | 要做什麼 | 單元 | 來源 |
 |---|---|---|---|
 | GAIA 期末作業 | Hugging Face Agents Course 的期末作業：做一個 agent 回答 20 題 GAIA Level 1，答對 30% 以上就拿到證書，還有學生排行榜可以比 | 02、03 | [HF Agents Course Unit 4](https://huggingface.co/learn/agents-course/unit4/hands-on) |
-| Kaggle × Google 五天 Agent 課 | 每一屆結束時都有 capstone 專題，教材和 notebook 留在 Kaggle 可以自學 | 01、02、11 | [5-Day AI Agents Intensive](https://www.kaggle.com/learn-guide/5-day-agents) |
+| Kaggle × Google 五天 Agent 課 | 每一屆結束時都有 capstone 專題，教材和 notebook 留在 Kaggle 可以自學 | 01、02、12 | [5-Day AI Agents Intensive](https://www.kaggle.com/learn-guide/5-day-agents) |
 | 不用框架實作設計模式 | Andrew Ng 的課用純 Python 實作 reflection、tool use、planning、multi-agent。可以四種各做一個小 demo，再組成一個研究助理 | 01、04、05 | [DeepLearning.AI Agentic AI](https://www.deeplearning.ai/courses/agentic-ai/) |
 | Berkeley Agentic AI MOOC | 講座影片放在 YouTube，可以搭配上面的 AgentBeats 比賽一起做 | 01、06 | [Agentic AI MOOC (F25)](https://agenticai-learning.org/f25) |
 
