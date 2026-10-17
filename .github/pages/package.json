@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Builds the GitHub Pages site from the repo's Markdown and HTML files.",
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "preview": "node serve.mjs"
   },
   "dependencies": {
     "markdown-it": "14.3.2"

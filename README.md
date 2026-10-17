@@ -144,6 +144,18 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 4. 延伸資源放在筆記的「延伸閱讀」，每一項寫一兩句說明：這份資源在講什麼、為什麼值得看。
 5. 修改別人的筆記前，先在討論區或聚會時跟作者說一聲。
 
+### 在本機預覽網站
+
+repo 裡的 Markdown 和 HTML 檔案合併進 `main` 之後，會自動發布到 GitHub Pages。想先看看自己的筆記在網站上長什麼樣子，可以在本機預覽（需要 [Node.js](https://nodejs.org/) 20 以上）：
+
+```bash
+cd .github/pages
+npm ci             # 第一次才需要
+npm run preview
+```
+
+用瀏覽器打開 <http://localhost:4000/> 就能看到網站。新增或修改檔案後，網站會自動重新建置，瀏覽器也會跟著重新整理；還沒 commit 的新檔案也看得到。按 `Ctrl+C` 結束預覽。如果 4000 port 被占用了，可以換一個，例如 `npm run preview -- 4001`。
+
 ## 注意事項
 
 ### 教材與作業
