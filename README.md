@@ -12,13 +12,23 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 
 ```
 .
-├── notes/          # 共筆，一個單元一個資料夾
+├── notes/                        # 共筆：單元 / 名字 / index.md
+│   ├── template.md
 │   ├── 01-agent-foundations/
-│   ├── 02-tools-and-harness/
+│   │   └── jimmy/
+│   │       └── index.md
 │   └── ...
-├── discussions/    # 每次聚會的討論紀錄（YYYY-MM-DD.md）
-└── projects/       # 實作與整合專題
+├── discussions/                  # 聚會紀錄：日期 / index.md
+│   ├── template.md
+│   └── 2026-10-17/
+│       └── index.md
+└── projects/                     # 實作與整合專題：名字 / index.md
+    ├── template.md
+    └── jimmy/
+        └── index.md
 ```
+
+每個資料夾的入口都是 `index.md`。同一個資料夾裡的其他檔案（拆開的子筆記、圖片、程式碼片段）怎麼命名由作者自己安排，記得從 `index.md` 連過去。
 
 建議的單元資料夾名稱：
 
@@ -64,7 +74,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 
 ## Side Project 點子
 
-想邊讀邊動手的話，可以從下面挑一個題目。來源包含比賽、課程作業、開源專案和社群上的實驗，每個點子都標了最相關的單元，方便對照讀書會進度。做出來的東西歡迎放進 `projects/`。
+想邊讀邊動手的話，可以從下面挑一個題目。來源包含比賽、課程作業、開源專案和社群上的實驗，每個點子都標了最相關的單元，方便對照讀書會進度。做出來的東西歡迎放進 `projects/<你的名字>/`。
 
 > 資料整理於 2026 年 10 月。比賽期限、規則和排行榜常常變動，請以官方頁面為準。
 
@@ -123,8 +133,11 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 
 ## 如何貢獻
 
-1. `notes/`、`discussions/`、`projects/` 底下都有一份 `template.md`，複製一份改名再開始寫。
-2. 筆記放在對應單元的資料夾，檔名用 `<你的名字>.md`，例如 `notes/02-tools-and-harness/jimmy.md`；討論紀錄的檔名用聚會日期，例如 `discussions/2026-10-24.md`。
+1. `notes/`、`discussions/`、`projects/` 底下都有一份 `template.md`，複製到對應的資料夾、改名為 `index.md` 再開始寫：
+   - 筆記：`notes/<單元>/<你的名字>/index.md`，例如 `notes/01-agent-foundations/jimmy/index.md`
+   - 討論紀錄：`discussions/<聚會日期>/index.md`，例如 `discussions/2026-10-17/index.md`
+   - 專題：`projects/<你的名字>/index.md`，例如 `projects/jimmy/index.md`
+2. 資料夾裡除了 `index.md`，其他檔案的名字和拆法由作者自己決定。
 3. 引用原始教材時附上連結（投影片、影片、論文），方便大家回到原始資料。
 4. 延伸資源放在筆記的「延伸閱讀」，每一項寫一兩句說明：這份資源在講什麼、為什麼值得看。
 5. 修改別人的筆記前，先在討論區或聚會時跟作者說一聲。
