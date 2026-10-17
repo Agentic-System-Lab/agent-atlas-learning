@@ -4,5 +4,5 @@
 
 ## [@cyyeh](https://github.com/cyyeh)
 
-- 名字：Jimmy Yeh
+- 名字：ChihYu Yeh
 - 個人網站：https://cyyeh.github.io/
