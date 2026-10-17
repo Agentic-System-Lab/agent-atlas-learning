@@ -192,8 +192,10 @@ function renderNav(current) {
   const home = tree.index ? `<li>${navLink(current, tree.index, '首頁')}</li>` : '';
   const rest = renderNode(current, tree).replace(/^<ul>|<\/ul>$/g, '');
   return `<nav class="site-nav" id="site-nav" aria-label="所有頁面">
-    <div class="nav-head"><h2>所有頁面</h2><button class="nav-close" type="button" aria-label="關閉選單">×</button></div>
-    <ul>${home}${rest}</ul>
+    <div class="nav-inner">
+      <div class="nav-head"><h2>所有頁面</h2><button class="nav-close" type="button" aria-label="關閉選單">×</button></div>
+      <ul>${home}${rest}</ul>
+    </div>
   </nav>
   <div class="nav-backdrop"></div>`;
 }
