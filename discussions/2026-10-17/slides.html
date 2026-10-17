@@ -318,6 +318,58 @@
   .rules li { font-size: 16.5px; }
   .rules li::before { top: .68em; }
 
+  /* AI usage */
+  .ai { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 30px; }
+  .ai .card { padding: 22px 22px 24px; }
+  .ai h3 { margin-top: 10px; font-size: 22px; }
+  .ai ul { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+  .ai li b { display: block; font-size: 16.5px; line-height: 1.4; }
+  .ai li span { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+  .ai + .note { margin-top: 20px; }
+
+  /* Terminal-style code block */
+  .term {
+    margin: 0;
+    padding: 22px 26px;
+    border-radius: 14px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 16px/1.75 var(--mono);
+    white-space: pre;
+  }
+  .term .p { color: #8f9aa6; }
+  .term .c { color: #8f9aa6; }
+  .term .o { color: #f0a58f; }
+  .points { display: grid; gap: 16px; }
+  .points li { padding-left: 16px; border-left: 3px solid var(--line); font-size: 16.5px; line-height: 1.6; color: var(--ink-2); }
+  .points b { display: block; color: var(--ink); font-size: 17.5px; }
+  .label { font: 600 12px/1 var(--mono); letter-spacing: .12em; color: var(--muted); }
+
+  /* Local preview */
+  .preview { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; margin-top: 28px; align-items: start; }
+  .preview + .label { display: block; margin-top: 48px; }
+  .pipeline { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .pipeline li { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .pipeline li + li::before { content: "→"; color: var(--muted); font-weight: 400; }
+  .pipeline span { padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+  .pipeline li:last-child span { border-color: var(--accent); background: var(--accent); color: var(--paper); }
+  .pipeline li:last-child small { margin-left: 8px; font: 500 13px/1 var(--mono); opacity: .85; }
+
+  /* Contributors */
+  .contrib { display: grid; grid-template-columns: 1fr 1.45fr; gap: 40px; margin-top: 30px; align-items: start; }
+  .contrib .lede { margin-top: 0; font-size: 18px; }
+  .contrib .lede a { text-decoration: none; border-bottom: 1px solid var(--accent); }
+  .contrib .points { margin-top: 24px; }
+  .contrib .term { margin-top: 12px; font-size: 14px; }
+  .contrib .label + .people { margin-top: 12px; }
+  .contrib .term + .label { display: block; margin-top: 26px; }
+  .people { display: flex; flex-wrap: wrap; gap: 12px; }
+  .person { display: grid; gap: 6px; min-width: 170px; padding: 14px 18px; text-decoration: none; }
+  .person b { font: 700 16px/1 var(--mono); color: var(--accent); }
+  .person span { font-size: 15px; color: var(--ink-2); }
+  .person.you { border: 1.5px dashed var(--muted); border-radius: 14px; }
+  .person.you b { color: var(--muted); }
+
   /* Decisions */
   .decide td:first-child { font-weight: 700; white-space: nowrap; }
   .decide td { font-size: 18px; padding-top: 15px; padding-bottom: 15px; }
@@ -411,7 +463,7 @@
     <ol class="agenda">
       <li><span class="n">01</span><span class="t">讀書會的目的</span><span class="h">為什麼要一起讀 AI Agent</span></li>
       <li><span class="n">02</span><span class="t">課程網站簡介</span><span class="h">Agent Atlas 整理了什麼、怎麼用</span></li>
-      <li><span class="n">03</span><span class="t">進行方式的初步想法</span><span class="h">一次聚會、一個單元、一份共筆</span></li>
+      <li><span class="n">03</span><span class="t">進行方式的初步想法</span><span class="h">聚會節奏、共筆 repo 與使用 AI</span></li>
       <li><span class="n">04</span><span class="t">討論並決定進行方式</span><span class="h">頻率、形式、導讀與實作</span></li>
       <li><span class="n">05</span><span class="t">決定下次導讀人</span><span class="h">從單元 01 開始</span></li>
     </ol>
@@ -635,7 +687,107 @@
     </ul>
   </section>
 
-  <!-- 11. Decisions -->
+  <!-- 11. Using AI -->
+  <section class="slide">
+    <p class="eyebrow">03 · 進行方式的初步想法</p>
+    <h2>使用 AI：幫你讀懂，但不代替你讀懂</h2>
+    <div class="ai">
+      <article class="card">
+        <span class="idx">READ</span>
+        <h3>讀的時候</h3>
+        <ul>
+          <li><b>先讀原文，再問 AI</b><span>導讀人要親自讀過教材；卡住時再請 AI 換個方式解釋、舉例子</span></li>
+          <li><b>用 AI 檢查自己懂了沒</b><span>先用自己的話寫一段，再請 AI 挑錯、追問或出題考你</span></li>
+          <li><b>查證來源</b><span>AI 會編出不存在的論文和 API；連結親自點開，數字以官方頁面為準</span></li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="idx">WRITE</span>
+        <h3>寫筆記時</h3>
+        <ul>
+          <li><b>用自己的話寫</b><span>AI 可以潤稿、整理格式或翻譯，但「我的理解與疑問」請自己寫</span></li>
+          <li><b>標示 AI 協助的部分</b><span>填寫筆記開頭的「AI 使用說明」；大段 AI 產生的內容也在旁邊註明</span></li>
+          <li><b>遵守課程的 AI 政策</b><span>正式修課的人，作業能不能用 AI 依各課規定</span></li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="idx">BUILD</span>
+        <h3>動手做時</h3>
+        <ul>
+          <li><b>不該外流的不要貼</b><span>需登入的教材與錄影、別人未公開的筆記、個資和 API 金鑰</span></li>
+          <li><b>在沙盒裡跑 agent</b><span>不給正式環境權限；commit 前看過 diff，金鑰放 <code>.env</code></span></li>
+          <li><b>注意花費</b><span>先設用量上限，用便宜的模型跑通流程再換大模型</span></li>
+        </ul>
+      </article>
+      <article class="card">
+        <span class="idx">SHARE</span>
+        <h3>聚會時</h3>
+        <ul>
+          <li><b>帶用 AI 的經驗來分享</b><span>它在哪裡出錯、哪個 prompt 或工作流程特別有效，都是很好的題材</span></li>
+          <li><b>現場問 AI，一起檢查</b><span>大家都答不出來的問題，可以當場問 AI，再一起確認它答得對不對</span></li>
+        </ul>
+      </article>
+    </div>
+    <p class="note">完整說明見 README 的「注意事項 › 使用 AI」。</p>
+  </section>
+
+  <!-- 12. Local preview -->
+  <section class="slide">
+    <p class="eyebrow">03 · 進行方式的初步想法</p>
+    <h2>發 PR 前，先在本機預覽網站</h2>
+    <p class="lede">筆記合併進 <code>main</code> 後會自動發布到 GitHub Pages；想先看看它在網站上的樣子，就在本機跑一份。</p>
+    <div class="preview">
+      <pre class="term"><span class="c"># 需要 Node.js 20 以上</span>
+<span class="p">$</span> cd .github/pages
+<span class="p">$</span> npm ci            <span class="c"># 第一次才需要</span>
+<span class="p">$</span> npm run preview
+<span class="o">→ 打開 http://localhost:4000/</span></pre>
+      <ul class="points">
+        <li><b>存檔就更新</b>新增或修改檔案後會自動重新建置，瀏覽器也會跟著重新整理</li>
+        <li><b>還沒 commit 也看得到</b>新檔案不用先 commit，就會出現在預覽裡</li>
+        <li><b>結束與換 port</b>按 <code>Ctrl+C</code> 結束；4000 被占用時改用 <code>npm run preview -- 4001</code></li>
+      </ul>
+    </div>
+    <span class="label">從筆記到網站</span>
+    <ol class="pipeline">
+      <li><span>寫筆記</span></li>
+      <li><span>本機預覽</span></li>
+      <li><span>發 PR</span></li>
+      <li><span>合併進 main</span></li>
+      <li><span>自動發布<small>cyyeh.github.io/agent-atlas-learning</small></span></li>
+    </ol>
+  </section>
+
+  <!-- 13. Contributors -->
+  <section class="slide">
+    <p class="eyebrow">03 · 進行方式的初步想法</p>
+    <h2>貢獻者名單：第一次貢獻時，把自己加進去</h2>
+    <div class="contrib">
+      <div>
+        <p class="lede">名單在 repo 根目錄的 <a href="../../CONTRIBUTORS.md"><code>CONTRIBUTORS.md</code></a>，網站每一頁的頁首也有「貢獻者」連結。</p>
+        <ul class="points">
+          <li><b>跟著第一個 PR 一起加</b>交第一份筆記或紀錄時，順手把自己加進名單</li>
+          <li><b>照字母順序排</b>依 GitHub username 的字母順序插入</li>
+          <li><b>只有 username 必填</b>其他想寫什麼、寫多少都可以</li>
+        </ul>
+      </div>
+      <div>
+        <span class="label">格式</span>
+        <pre class="term"><span class="o">## [@你的-github-username](https://github.com/你的-github-username)</span>
+
+- 名字：&lt;希望大家怎麼稱呼你&gt;
+- &lt;任何你想公開的資訊，例如自我介紹、正在研究什麼、
+   個人網站、社群帳號&gt;</pre>
+        <span class="label">目前名單</span>
+        <div class="people">
+          <a class="card person" href="https://github.com/cyyeh" target="_blank" rel="noopener"><b>@cyyeh</b><span>Jimmy Yeh</span></a>
+          <div class="person you"><b>@你</b><span>等你加入</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Decisions -->
   <section class="slide">
     <p class="eyebrow">04 · 討論並決定</p>
     <h2>一起決定：讀書會怎麼進行</h2>
@@ -654,7 +806,7 @@
     </table>
   </section>
 
-  <!-- 12. Next meeting -->
+  <!-- 15. Next meeting -->
   <section class="slide">
     <p class="eyebrow">05 · 下次導讀人</p>
     <h2>下次聚會：從單元 01 開始</h2>
@@ -681,7 +833,7 @@
     </div>
   </section>
 
-  <!-- 13. Closing -->
+  <!-- 16. Closing -->
   <section class="slide cover closing">
     <svg class="contours" viewBox="0 0 800 800" aria-hidden="true"></svg>
     <div class="cover-body">
@@ -689,6 +841,9 @@
       <p class="cover-sub">七門課 · 一份地圖 · 回到原始知識。</p>
       <ul class="links">
         <li><span>課程網站</span><a href="https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/" target="_blank" rel="noopener">ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site</a></li>
+        <li><span>共筆網站</span><a href="https://cyyeh.github.io/agent-atlas-learning/" target="_blank" rel="noopener">cyyeh.github.io/agent-atlas-learning</a></li>
+        <li><span>共筆 repo</span><a href="https://github.com/cyyeh/agent-atlas-learning" target="_blank" rel="noopener">github.com/cyyeh/agent-atlas-learning</a></li>
+        <li><span>貢獻者</span><a href="../../CONTRIBUTORS.md">CONTRIBUTORS.md</a></li>
         <li><span>聚會紀錄</span><a href="index.md">discussions/2026-10-17/index.md</a></li>
       </ul>
     </div>
