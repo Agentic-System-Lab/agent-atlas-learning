@@ -15,15 +15,6 @@ const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8'
 const outDir = path.resolve(process.argv[2] ?? path.join(root, '_site'));
 const outRel = path.relative(root, outDir).split(path.sep).join('/');
 
-const repoUrl = (() => {
-  if (process.env.GITHUB_REPOSITORY) {
-    return `${process.env.GITHUB_SERVER_URL ?? 'https://github.com'}/${process.env.GITHUB_REPOSITORY}`;
-  }
-  const m = git('remote', 'get-url', 'origin').match(/github\.com[:/](.+?)(?:\.git)?$/);
-  return m ? `https://github.com/${m[1]}` : null;
-})();
-const branch = process.env.GITHUB_REF_NAME ?? 'main';
-
 // Tracked files plus new, not-ignored ones, minus dotfiles/dot-dirs and the output itself.
 const files = git('ls-files', '-z', '--cached', '--others', '--exclude-standard')
   .split('\0')
@@ -200,7 +191,11 @@ function renderNode(current, node) {
 function renderNav(current) {
   const home = tree.index ? `<li>${navLink(current, tree.index, '首頁')}</li>` : '';
   const rest = renderNode(current, tree).replace(/^<ul>|<\/ul>$/g, '');
-  return `<nav class="site-nav" id="site-nav" aria-label="所有頁面"><h2>所有頁面</h2><ul>${home}${rest}</ul></nav>`;
+  return `<nav class="site-nav" id="site-nav" aria-label="所有頁面">
+    <div class="nav-head"><h2>所有頁面</h2><button class="nav-close" type="button" aria-label="關閉選單">×</button></div>
+    <ul>${home}${rest}</ul>
+  </nav>
+  <div class="nav-backdrop"></div>`;
 }
 
 function renderBreadcrumbs(current) {
@@ -219,6 +214,7 @@ function renderBreadcrumbs(current) {
 }
 
 const css = fs.readFileSync(path.join(here, 'style.css'), 'utf8');
+const navScript = fs.readFileSync(path.join(here, 'nav.js'), 'utf8');
 const favicon =
   "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>";
 
@@ -226,9 +222,6 @@ function renderPage(p) {
   const body = md.renderer.render(p.tokens, md.options, p.env);
   const title = p.out === 'index.html' || !p.title ? siteTitle : `${p.title} · ${siteTitle}`;
   const home = tree.index ? relHref(p.out, tree.index.out) : '#';
-  const source = repoUrl
-    ? `<a href="${repoUrl}/blob/${encodeURI(branch)}/${encodeURI(p.file)}"><code>${escapeHtml(p.file)}</code></a>`
-    : `<code>${escapeHtml(p.file)}</code>`;
   return `<!doctype html>
 <html lang="zh-Hant-TW">
 <head>
@@ -239,23 +232,26 @@ function renderPage(p) {
 <link rel="icon" href="${favicon}">
 <style>
 ${css}</style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <header class="site-header">
   <a class="brand" href="${home}">${escapeHtml(siteTitle)}</a>
-  <nav class="header-links" aria-label="網站">
-    <a class="jump" href="#site-nav">所有頁面</a>${repoUrl ? `\n    <a href="${repoUrl}">GitHub</a>` : ''}
-  </nav>
+  <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    所有頁面
+  </button>
 </header>
 <div class="layout">
   <main class="content">
     ${renderBreadcrumbs(p)}
     <article class="markdown-body">
 ${body}    </article>
-    <footer class="page-footer">原始檔：${source}</footer>
   </main>
   ${renderNav(p)}
 </div>
+<script>
+${navScript}</script>
 </body>
 </html>
 `;
