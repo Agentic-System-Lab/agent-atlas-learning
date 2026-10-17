@@ -148,6 +148,11 @@ const pages = files.map((file) => {
 const navPages = pages.filter((p) => p.html);
 const siteTitle = pages.find((p) => p.out === 'index.html')?.title ?? path.basename(root);
 
+// Pages linked from the site header on every page, when they exist.
+const headerLinks = [['CONTRIBUTORS.md', '貢獻者']]
+  .map(([file, text]) => ({ page: pages.find((p) => p.file === file), text }))
+  .filter((l) => l.page);
+
 function buildTree() {
   const tree = { dirs: new Map(), pages: [], index: null };
   for (const p of navPages) {
@@ -239,10 +244,13 @@ ${css}</style>
 <body>
 <header class="site-header">
   <a class="brand" href="${home}">${escapeHtml(siteTitle)}</a>
-  <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    所有頁面
-  </button>
+  <div class="header-links">
+    ${headerLinks.map((l) => navLink(p, l.page, l.text)).join('\n    ')}
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="nav-toggle-label">所有頁面</span>
+    </button>
+  </div>
 </header>
 <div class="layout">
   <main class="content">

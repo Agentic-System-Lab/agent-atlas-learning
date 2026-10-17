@@ -6,6 +6,8 @@ AI Agents 讀書會的共筆與共享資源。
 
 🎥 **線上聚會**：[Google Meet](https://meet.google.com/otk-etof-yaa)
 
+👥 **貢獻者**：[貢獻者名單](CONTRIBUTORS.md)
+
 Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 學習路線，整理成 12 個單元：從建構 Agent、驗證能力，一路走到軟體交付與持續改進。讀書會依照這條路線進行，這個 repo 用來放大家的筆記、討論紀錄和延伸資源。
 
 > 單元順序是 Agent Atlas 建議的路線，不是原校的官方課綱。原始教材的版權屬於各課程作者。
@@ -143,6 +145,14 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 3. 引用原始教材時附上連結（投影片、影片、論文），方便大家回到原始資料。
 4. 延伸資源放在筆記的「延伸閱讀」，每一項寫一兩句說明：這份資源在講什麼、為什麼值得看。
 5. 修改別人的筆記前，先在討論區或聚會時跟作者說一聲。
+6. 第一次貢獻時，把自己加進[貢獻者名單](CONTRIBUTORS.md)。請照 GitHub username 的字母順序排，格式如下：
+   ```markdown
+   ## [@你的-github-username](https://github.com/你的-github-username)
+
+   - 名字：<希望大家怎麼稱呼你>
+   - <任何你想公開的資訊，例如自我介紹、正在研究什麼、個人網站、社群帳號>
+   ```
+   只有 GitHub username 是必填，其他想寫什麼、寫多少都可以。
 
 ### 在本機預覽網站
 
