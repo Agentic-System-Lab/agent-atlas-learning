@@ -4,6 +4,8 @@ AI Agents 讀書會的共筆與共享資源。
 
 📚 **課程資料**：[Agent Atlas｜AI Agents 統一課程資源](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
 
+🎥 **線上聚會**：[Google Meet](https://meet.google.com/otk-etof-yaa)
+
 Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 學習路線，整理成 12 個單元：從建構 Agent、驗證能力，一路走到軟體交付與持續改進。讀書會依照這條路線進行，這個 repo 用來放大家的筆記、討論紀錄和延伸資源。
 
 > 單元順序是 Agent Atlas 建議的路線，不是原校的官方課綱。原始教材的版權屬於各課程作者。
