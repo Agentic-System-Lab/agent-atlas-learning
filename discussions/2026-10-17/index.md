@@ -3,6 +3,7 @@
 - 單元：Agent技術與實戰交流會前討論
 - 導讀：Jimmy
 - 參考來源：[課程網站](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
+- 討論錄影：[錄影連結](https://drive.google.com/file/d/1vchDrDb2HawJjGBC0q2seUkK2m09Ndx_/view?usp=sharing)
 
 ## 討論重點
 
@@ -27,8 +28,15 @@
 
 ## 決議事項
 
+- 聚會頻率：兩週一次，下次是11/1(日)
+- 時間/長度：每次聚會暫定週日晚上9:00 - 10:30，若有例外，可事前提出討論再另外安排時間
+- 聚會形式：線上
+- 導讀方式：可一人或多人合作導讀
+- 會前準備：至少導讀人要在會前準備好notes和導讀投影片，其餘成員心有餘力可以自行寫notes
+- 動手實作：不強求，但強烈鼓勵大家可以有side projects，可以個人一組，也可以多人一組
+
 ## 下次聚會
 
-- 日期：
-- 單元：
-- 導讀：
+- 日期：11/1(日)，晚上9:00 - 10:30
+- 單元：01 Agent 基礎與 LLM 系統觀
+- 導讀：Jimmy Yeh
