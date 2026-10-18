@@ -24,7 +24,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 │   └── ...
 ├── discussions/                  # 聚會紀錄：日期 / index.md
 │   ├── template.md
-│   └── 2026-10-17/
+│   └── 2026-10-18/
 │       └── index.md
 └── projects/                     # 實作與整合專題：名字 / index.md
     ├── template.md
@@ -139,7 +139,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 
 1. `notes/`、`discussions/`、`projects/` 底下都有一份 `template.md`，複製到對應的資料夾、改名為 `index.md` 再開始寫：
    - 筆記：`notes/<單元>/<你的名字>/index.md`，例如 `notes/01-agent-foundations/jimmy/index.md`
-   - 討論紀錄：`discussions/<聚會日期>/index.md`，例如 `discussions/2026-10-17/index.md`
+   - 討論紀錄：`discussions/<聚會日期>/index.md`，例如 `discussions/2026-10-18/index.md`
    - 專題：`projects/<你的名字>/index.md`，例如 `projects/jimmy/index.md`
 2. 資料夾裡除了 `index.md`，其他檔案的名字和拆法由作者自己決定。
 3. 引用原始教材時附上連結（投影片、影片、論文），方便大家回到原始資料。
