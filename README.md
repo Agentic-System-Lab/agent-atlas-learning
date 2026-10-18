@@ -144,7 +144,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 2. 資料夾裡除了 `index.md`，其他檔案的名字和拆法由作者自己決定。
 3. 引用原始教材時附上連結（投影片、影片、論文），方便大家回到原始資料。
 4. 延伸資源放在筆記的「延伸閱讀」，每一項寫一兩句說明：這份資源在講什麼、為什麼值得看。
-5. 修改別人的筆記前，先在討論區或聚會時跟作者說一聲。
+5. 修改別人的筆記前，先在github issues或聚會時跟作者說一聲。
 6. 第一次貢獻時，把自己加進[貢獻者名單](CONTRIBUTORS.md)。請照 GitHub username 的字母順序排，格式如下：
    ```markdown
    ## [@你的-github-username](https://github.com/你的-github-username)
