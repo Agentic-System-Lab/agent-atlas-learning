@@ -1,5 +1,8 @@
 # Agent Atlas 技術與實戰交流
 
+> [!IMPORTANT]
+> 下次討論時間：11/1(日) 台灣時間晚上9:00-10:30
+
 AI Agents 技術與實戰交流的共筆與共享資源。
 
 📚 **課程資料**：[Agent Atlas｜AI Agents 統一課程資源](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
