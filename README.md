@@ -50,7 +50,7 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 
 | # | 階段 | 單元 | 日期 | 導讀 |
 |---|---|---|---|---|
-| 01 | 打基礎 | Agent 基礎與 LLM 系統觀 | | |
+| 01 | 打基礎 | Agent 基礎與 LLM 系統觀 | 11/1 | Jimmy Yeh |
 | 02 | 打基礎 | 工具使用與 Agent Harness | | |
 | 03 | 打基礎 | RAG、知識整理與可靠查詢 | | |
 | 04 | 設計與驗證 | 推理、規劃與推論時計算 | | |
