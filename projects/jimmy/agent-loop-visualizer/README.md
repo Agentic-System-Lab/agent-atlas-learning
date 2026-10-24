@@ -59,6 +59,7 @@ agent.py           harness：組 prompt → 生成 → 解析 → 驗證 →（�
 llm.py             本機 Gemma 推論，自己寫的解碼迴圈
 gemma_format.py    解析 Gemma 4 的輸出格式
 tools.py           工具：schema（給模型看）加上 Python 函式（給 harness 執行）
+tests/             pytest 測試，見下面「測試」
 ```
 
 agent 在背景 thread 執行，每走到一個階段就 append 一個事件；UI 只負責把事件列表畫出來。所以按「停止」或「允許」時 Streamlit 重跑 script，背景的迴圈不會被打斷。
@@ -78,6 +79,26 @@ agent 在背景 thread 執行，每走到一個階段就 append 一個事件；U
 ```
 
 模型寫完工具呼叫會停在 `<|tool_response>`，等 harness 接上結果；回答完則停在 `<turn|>`。這兩個停止 token 正好對應到 Anthropic Messages API 的 `stop_reason: tool_use` 和 `end_turn`。
+
+## 測試
+
+```bash
+uv run pytest                                          # 約 10 秒，不載入模型權重、不連網路
+RUN_MODEL_TESTS=1 uv run pytest tests/test_real_model.py   # 載入真的 Gemma，約 30 秒
+```
+
+大部分測試用 `tests/fakes.py` 的假模型：它照劇本一個 token 一個 token 吐出預先寫好的輸出，介面和 `LocalLLM` 一樣，所以 harness 和網頁可以從頭跑到尾。
+
+| 檔案 | 測什麼 |
+|---|---|
+| `test_gemma_format.py` | 思考、工具呼叫、回覆的切分；`<\|"\|>` 字串、巢狀參數、各種格式錯誤 |
+| `test_tools.py` | schema 驗證與預設值、計算機的 AST 白名單（拒絕 `__import__` 之類）、時區、Wikipedia（HTTP 用假的） |
+| `test_llm.py` | 自己寫的解碼迴圈：KV cache、停止 token、token 上限、中斷、channel 切換、被拆開的中文字元；temperature / top-k / top-p 的候選與機率 |
+| `test_agent.py` | harness：事件順序、工具結果接回脈絡、驗證錯誤、重複呼叫、結果截斷、每一種停止原因、允許 / 拒絕 / 等待時按停止 |
+| `test_render.py` | 一次執行的每一個事件前綴都能畫出來（執行中每 0.5 秒重畫）、HTML 標籤成對、迴圈圖是合法 SVG、模型輸出一律跳脫 |
+| `test_app.py` | 用 Streamlit `AppTest` 操作整個網頁：送出問題、範例按鈕、側欄設定傳到模型、多輪對話、脈絡與模型分頁、允許 / 拒絕 / 停止、新對話、還原設定、兩個分頁不能同時跑 |
+| `test_chat_template.py` | 用真的 Gemma tokenizer（本機有快取才跑）：控制 token 都是單一 token、模板寫進歷史的工具呼叫能被 parser 讀回、新加入的脈絡剛好是工具結果 |
+| `test_real_model.py` | 預設跳過。greedy 解碼和 `model.generate()` 一致，真的模型能呼叫計算機並回答 |
 
 ## 已知限制
 

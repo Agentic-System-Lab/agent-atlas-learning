@@ -12,3 +12,13 @@ dependencies = [
     "transformers>=5.5",
     "watchdog>=6.0.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+markers = ["model: loads the real Gemma weights; set RUN_MODEL_TESTS=1 to run"]
