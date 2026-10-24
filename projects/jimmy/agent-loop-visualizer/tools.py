@@ -76,6 +76,12 @@ FUNCS = {
 }
 FUNCS.update(abs=abs, round=round)
 CONSTS = {"pi": math.pi, "e": math.e}
+# Bigger integers are useless to the model, and past 4300 digits json.dumps refuses to print them.
+MAX_DIGITS = 2000
+
+
+def _digits(x) -> float:
+    return math.log10(abs(x)) if abs(x) > 1 else 0.0
 
 
 def _eval(node):
@@ -87,15 +93,17 @@ def _eval(node):
         return CONSTS[node.id]
     if isinstance(node, ast.BinOp) and type(node.op) in BIN_OPS:
         left, right = _eval(node.left), _eval(node.right)
-        if isinstance(node.op, ast.Pow) and abs(right) > 1000:
-            raise ToolError("指數太大")
+        # Check the size before computing: ((10**999)**999)**999 would otherwise hang.
+        if isinstance(node.op, ast.Pow) and right > 0 and _digits(left) * right > MAX_DIGITS:
+            raise ToolError(f"結果超過 {MAX_DIGITS} 位數")
         return BIN_OPS[type(node.op)](left, right)
     if isinstance(node, ast.UnaryOp) and type(node.op) in UNARY_OPS:
         return UNARY_OPS[type(node.op)](_eval(node.operand))
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in FUNCS and not node.keywords:
-        if node.func.id == "factorial" and _eval(node.args[0]) > 500:
+        args = [_eval(a) for a in node.args]
+        if node.func.id == "factorial" and args and args[0] > 500:
             raise ToolError("factorial 的參數太大")
-        return FUNCS[node.func.id](*[_eval(a) for a in node.args])
+        return FUNCS[node.func.id](*args)
     raise ToolError(f"不支援的運算：{ast.unparse(node)}")
 
 
@@ -107,8 +115,12 @@ def calculator(expression: str) -> dict:
         raise ToolError(f"算式語法錯誤：{e.msg}") from e
     try:
         result = _eval(tree)
-    except (ZeroDivisionError, ValueError, OverflowError) as e:
+    except (ZeroDivisionError, ValueError, OverflowError, TypeError) as e:  # TypeError: sqrt(), factorial(2.5)
         raise ToolError(str(e)) from e
+    if isinstance(result, complex):  # (-8) ** (1/3)
+        raise ToolError("結果是複數，只支援實數運算")
+    if _digits(result) > MAX_DIGITS:  # products of large powers, e.g. 10**999 * 10**999 * 10**999
+        raise ToolError(f"結果超過 {MAX_DIGITS} 位數")
     if isinstance(result, float) and result.is_integer() and abs(result) < 1e15:
         result = int(result)
     return {"expression": expression, "result": result}

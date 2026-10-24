@@ -1,5 +1,7 @@
+import json
 import math
 import re
+import time
 
 import httpx
 import pytest
@@ -109,13 +111,39 @@ def test_calculator_keeps_huge_floats_as_float():
     ("1 +", "語法錯誤"),
     ("1 / 0", "division by zero"),
     ("sqrt(-1)", "math domain error"),
-    ("2 ** 5000", "指數太大"),
+    ("2 ** 7000", "結果超過 2000 位數"),
     ("factorial(1000)", "factorial 的參數太大"),
     ("10.0 ** 400", "too large"),
+    ("factorial()", "argument"),
+    ("sqrt(1, 2)", "argument"),
+    ("factorial(2.5)", "integer"),
+    ("(-8) ** (1/3)", "複數"),
+    ("10**999 * 10**999 * 10**999", "結果超過 2000 位數"),
+    ("1e308 * 10", "結果超過 2000 位數"),
 ])
 def test_calculator_errors_are_tool_errors(expr, message):
     with pytest.raises(ToolError, match=message):
         calculator(expr)
+
+
+def test_calculator_refuses_nested_powers_without_computing_them():
+    start = time.perf_counter()
+    with pytest.raises(ToolError, match="結果超過 2000 位數"):
+        calculator("((10**999)**999)**999")
+    assert time.perf_counter() - start < 1
+
+
+@pytest.mark.parametrize("expr, digits", [("2 ** 3000", 904), ("factorial(500)", 1135), ("10 ** 1999", 2000)])
+def test_calculator_allows_big_but_printable_integers(expr, digits):
+    result = calculator(expr)["result"]
+    assert len(str(result)) == digits
+    json.dumps(result)  # the harness can turn it into an observation
+
+
+def test_calculator_small_powers_of_big_numbers_are_fine():
+    assert calculator("10 ** -5000")["result"] == 0
+    assert calculator("0.5 ** 5000")["result"] == 0
+    assert calculator("(10 ** 1500) ** 1")["result"] == 10 ** 1500
 
 
 @pytest.mark.parametrize("expr", [

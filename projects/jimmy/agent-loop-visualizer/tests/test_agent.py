@@ -231,6 +231,15 @@ def test_tool_error_is_reported_to_the_model():
     assert of_type(events, "tool_start")  # it did run
 
 
+@pytest.mark.parametrize("expression", ["(-8) ** (1/3)", "10**999 * 10**999 * 10**999", "factorial()"])
+def test_calculator_edge_cases_do_not_end_the_run(expression):
+    _, events, _ = record_run([tool_call("calculator", expression=expression), ANSWER])
+    assert of_type(events, "error") == []
+    [result] = of_type(events, "tool_result")
+    assert result["ok"] is False and "error" in json.loads(result["result"])
+    assert end_of(events)["stop_reason"] == "no_tool_call"
+
+
 def test_unexpected_exception_in_a_tool_is_caught(monkeypatch):
     def boom(expression):
         raise RuntimeError("disk on fire")
