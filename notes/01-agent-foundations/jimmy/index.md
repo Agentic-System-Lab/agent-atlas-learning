@@ -15,4 +15,4 @@
 
 ## 延伸閱讀
 
-- [Agent Loop 可視化](../../../projects/jimmy/agent-loop-visualizer/README.md)：在本機跑 Gemma 4 E2B，一步一步看到導讀頁講的迴圈，包括每個 token 的機率、工具呼叫、工具結果與停止原因。
+- [Agent Loop 可視化](https://github.com/cyyeh/agent-loop-visualizer)：在本機跑 Gemma 4 E2B，一步一步看到導讀頁講的迴圈，包括每個 token 的機率、工具呼叫、工具結果與停止原因。
