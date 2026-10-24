@@ -376,7 +376,7 @@
     <div><dt>資料範圍</dt><dd>Agent Atlas 單元 01：19 個課表項目、2 份作業、89 項教材庫資源</dd></div>
     <div><dt>資料版本</dt><dd>網站資源索引 2026-10-23 版，2026-10-24 讀取</dd></div>
   </dl>
-  <p class="ai-note"><strong>AI 使用說明：</strong>本頁由 Claude Code 讀過原始投影片、論文、程式碼與逐字稿後整理成初稿，再由獨立 reviewer 對照原文核對引用、頁碼與數字。每個重點後面的小標籤都連回原始出處，頁碼一律指 PDF 的頁數，影片標的是時間點。CMU 第 1 講錄影只有 YouTube 自動字幕可讀，引用時只做轉述。沒有放進本頁的資料與原因，記錄在 <a href="not-included.md">not-included</a>。</p>
+  <p class="ai-note"><strong>AI 使用說明：</strong>本頁由 Claude Code 讀過原始投影片、論文、程式碼與逐字稿後整理成初稿，再由獨立 reviewer 對照原文核對引用、頁碼與數字。每個重點後面的小標籤都連回原始出處，頁碼一律指 PDF 的頁數（部分投影片角落印的編號會多 1），影片標的是時間點。CMU 第 1 講錄影只有 YouTube 自動字幕可讀，引用時只做轉述。沒有放進本頁的資料與原因，記錄在 <a href="not-included.md">not-included</a>。</p>
 </header>
 
 <section id="goals">
@@ -465,7 +465,7 @@
     <table>
       <thead><tr><th>出處</th><th>定義（原文）</th><th>強調的面向</th></tr></thead>
       <tbody>
-        <tr><td>Russell &amp; Norvig，經 CMU L1 與 CS329Z L1 引用</td><td>"An agent is anything that can be viewed as perceiving its environment through sensors and acting upon that environment through actuators." <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=9" target="_blank" rel="noopener">CMU L1 p.9</a> <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=21" target="_blank" rel="noopener">CS329Z L1 p.21</a></td><td>感知與行動</td></tr>
+        <tr><td>Russell &amp; Norvig，經 CMU L1 引用</td><td>"An agent is anything that can be viewed as perceiving its environment through sensors and acting upon that environment through actuators." <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=9" target="_blank" rel="noopener">CMU L1 p.9</a>；CS329Z L1 改寫成 "anything that perceives through sensors and acts through actuators" <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=21" target="_blank" rel="noopener">CS329Z L1 p.21</a></td><td>感知與行動</td></tr>
         <tr><td>CMU 11-768 課程首頁</td><td>"systems that use large language models to perceive, reason, plan, and act over many steps" <a class="src" href="https://www.cmu-agents.com/#/" target="_blank" rel="noopener">cmu-agents.com</a></td><td>多步、與環境互動</td></tr>
         <tr><td>CS329Z L1</td><td>Anatomy of an Agent：LLM Core、Planning &amp; Reasoning、Memory、Tools、Environment；對環境 observe、act <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=29" target="_blank" rel="noopener">CS329Z L1 p.29–30</a></td><td>元件</td></tr>
         <tr><td>CS2680 L1</td><td>"An AI agent is an autonomous software system that uses an AI model to reason about a goal, use external tools, and execute multi-step actions until a task is finished"，步驟為 plan、act、observe、adapt、deliver <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=36" target="_blank" rel="noopener">CS2680 L1 p.36</a></td><td>直到任務完成</td></tr>
@@ -519,7 +519,7 @@
 
 <section id="loop">
   <h2><span class="num">4</span>Agent 就是放在迴圈裡的模型</h2>
-  <p>CMU 第 1 講的標題直接寫："An agent is a model in a loop." <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=14" target="_blank" rel="noopener">CMU L1 p.14</a> 每一步，模型讀進任務、可用工具與至今的歷史，產生推理和一或多個工具呼叫；呼叫在環境中執行，結果加進歷史，環境也因此改變；然後重複 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=1497s" target="_blank" rel="noopener">CMU L1 錄影 24:57</a>。</p>
+  <p>CMU 第 1 講 p.14 的投影片標題直接寫："An agent is a model in a loop" <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=14" target="_blank" rel="noopener">CMU L1 p.14</a> 每一步，模型讀進任務、可用工具與至今的歷史，產生推理和一或多個工具呼叫；呼叫在環境中執行，結果加進歷史，環境也因此改變；然後重複 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=1497s" target="_blank" rel="noopener">CMU L1 錄影 24:57</a>。</p>
 
   <figure>
     <div class="diagram">
@@ -581,7 +581,7 @@
       <thead><tr><th>任務</th><th>結果</th><th>讀法</th></tr></thead>
       <tbody>
         <tr><td>FEVER（事實查核）</td><td>ReAct 60.9 &gt; CoT 56.3</td><td>需要外部事實時，行動有幫助</td></tr>
-        <tr><td>HotpotQA（多跳問答）</td><td>ReAct 27.4 &lt; CoT 29.4；兩者依規則切換時最好，35.1</td><td>只靠內部知識就能推理時，迴圈不一定划算</td></tr>
+        <tr><td>HotpotQA（多跳問答）</td><td>ReAct 27.4 &lt; CoT 29.4；ReAct 與 CoT-SC 依規則切換時最好（ReAct→CoT-SC 35.1）</td><td>只靠內部知識就能推理時，迴圈不一定划算</td></tr>
         <tr><td>HotpotQA 錯誤分析</td><td>CoT 的失敗有 56% 是幻覺，ReAct 是 0%；ReAct 的失敗有 47% 是推理錯誤，包括重複同樣的動作跳不出來</td><td>接觸環境減少幻覺，但迴圈本身會打轉</td></tr>
         <tr><td>ALFWorld（文字遊戲環境）</td><td>ReAct 71%，Act（沒有思考）45%，模仿學習的 BUTLER 37%（都是多次試驗中最好的一次；ReAct 平均 57%）</td><td>長時程任務需要推理來追蹤子目標</td></tr>
         <tr><td>WebShop（購物網站）</td><td>成功率 ReAct 40.0，Act 30.1，人類專家 59.6</td><td>仍明顯落後人類</td></tr>
@@ -618,7 +618,7 @@
         <tr><td>ReAct</td><td><code>finish[answer]</code>（問答任務）</td><td>ReAct→CoT-SC 版本：HotpotQA 7 步、FEVER 5 步內沒有答案，就改用 CoT-SC <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">§3.2</a></td><td>人類可以直接修改某一步的 thought，改變後續行為 <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">附錄 A.3</a></td></tr>
         <tr><td>mini-swe-agent</td><td>動作輸出的第一行是 <code>COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT</code>，且 return code 為 0</td><td>花費上限（預設 3 美元）；步數與執行時間上限可設定（預設關閉）；連續 3 次格式錯誤也會停</td><td>互動模式預設的 <code>confirm</code> 下，未列入白名單的指令都要使用者確認 <a class="src" href="https://github.com/swe-agent/mini-swe-agent" target="_blank" rel="noopener">原始碼</a></td></tr>
         <tr><td>CS146S 200 行 agent</td><td>模型回應裡沒有 <code>tool:</code> 行</td><td>沒有上限</td><td>Ctrl-C 結束整個程式 <a class="src" href="https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view?usp=drive_link" target="_blank" rel="noopener">程式碼</a></td></tr>
-        <tr><td>Claude Code</td><td>回應裡沒有 <code>tool_use</code></td><td>最大回合數、脈絡溢出、hook 介入、使用者中斷 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive §4.5</a></td><td>權限規則以拒絕優先、其次詢問 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">§3.1</a></td></tr>
+        <tr><td>Claude Code</td><td>回應裡沒有 <code>tool_use</code></td><td>最大回合數、脈絡溢出、PostToolUse hook 中止、abortController 發出中止訊號 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive §4.5</a></td><td>權限規則以拒絕優先、其次詢問 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">§3.1</a></td></tr>
       </tbody>
     </table>
   </div>
@@ -690,10 +690,10 @@
   <h3>實務上多半是混合的</h3>
   <ul>
     <li>ReAct 論文效果最好的做法，是用固定規則在兩者之間切換：ReAct 在步數上限內沒有答案就改用 CoT-SC；CoT-SC 的多數答案不過半時改用 ReAct <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct §3.2</a>。</li>
-    <li>mini-swe-agent 把建議的工作流程（讀相關檔案、寫重現腳本、修改、驗證、測試邊界情況、提交）寫在 prompt 裡，但下一步實際做什麼由模型決定 <a class="src" href="https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/config/default.yaml" target="_blank" rel="noopener">mini-swe-agent default.yaml</a>。</li>
+    <li>mini-swe-agent 把建議的工作流程（讀相關檔案、寫重現腳本、修改、驗證、測試邊界情況、提交）寫在 prompt 裡，但下一步實際做什麼由模型決定 <a class="src" href="https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/config/mini.yaml" target="_blank" rel="noopener">mini-swe-agent mini.yaml</a>。</li>
     <li>Claude Code 的 plan mode 在自主迴圈裡疊上一層固定流程：分成五個階段、除了計畫檔之外只能用唯讀工具，回合只能以提問或送出計畫結束 <a class="src" href="https://drive.google.com/file/d/1ben7eiAjEre_6lNl_QrIVyJZF9X3hPKZ/view" target="_blank" rel="noopener">CS146S 9/24 plan_mode.md</a>。Claude Code 的核心迴圈則保持反應式，主要在委派子代理時用 orchestrator-workers 模式 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive §4.1</a>。</li>
     <li>CS329Z 第 3 講的檢索是另一個好例子：傳統的 retriever-reader 一定檢索、取固定的 K 篇 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf#page=13" target="_blank" rel="noopener">CS329Z L3 p.13</a>；agentic RAG 則讓 Agent 決定要不要檢索、查什麼、結果夠不夠好 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf#page=56" target="_blank" rel="noopener">p.56</a>。這是單元 03 的主題。</li>
-    <li>CMU 講者把框架分成兩類：coding agent 的動作空間很廣；LangGraph、CrewAI 這類 orchestrator 用宣告式的工作流程，限制較多但表達力較低。講者認為兩種各有適用的場合 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=3220s" target="_blank" rel="noopener">CMU L1 錄影 53:40</a>。</li>
+    <li>CMU 講者把框架分成兩類：coding agent 的動作空間很廣；LangGraph、CrewAI 這類 orchestrator 用宣告式的工作流程，護欄較多，但表達力較低（投影片寫的是 LangChain，講者口頭改成 LangGraph）。講者認為兩種各有適用的場合 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=3220s" target="_blank" rel="noopener">CMU L1 錄影 53:40</a> <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=27" target="_blank" rel="noopener">CMU L1 p.27</a>。</li>
   </ul>
 
   <h3>迴圈什麼時候真的有用</h3>
@@ -833,7 +833,7 @@
         <tr><td>可觀察的東西</td><td>指令的 return code 與輸出（過長會截斷）</td><td>檔案內容、目錄列表、編輯結果</td><td></td></tr>
         <tr><td>動作</td><td>一個 bash 指令</td><td><code>read_file</code>、<code>list_files</code>、<code>edit_file</code></td><td></td></tr>
         <tr><td>正常結束</td><td>輸出第一行是完成字串，且 return code 為 0</td><td>回應裡沒有工具呼叫</td><td></td></tr>
-        <tr><td>上限與防呆</td><td>花費上限；步數、時間上限（預設關閉）；連續格式錯誤</td><td>沒有</td><td></td></tr>
+        <tr><td>上限與防呆</td><td>花費上限（<code>mini</code> 預設 3 美元）；步數、時間上限（預設關閉）；連續 3 次格式錯誤</td><td>沒有</td><td></td></tr>
         <tr><td>人的位置</td><td><code>confirm</code> 模式下確認未列入白名單的指令</td><td>每一輪由使用者輸入開始；中途只能按 Ctrl-C 結束整個程式</td><td></td></tr>
       </tbody>
     </table>
@@ -912,7 +912,7 @@
     <li><a href="https://cs329a.stanford.edu/index.html#intro" target="_blank" rel="noopener">課程首頁</a><span class="tag ctx">脈絡</span><span class="why">只用來說明課程定位；標記在本單元的兩個講次沒有公開教材。</span></li>
   </ul>
 
-  <h3>Harvard CS2680 Modern AI Systems <small>Fall 2026</small></h3>
+  <h3>Harvard CS2680 Modern AI Systems: Agents and System Optimizations <small>Fall 2026</small></h3>
   <ul>
     <li><a href="https://cs2680.com/slides/1_intro.pdf" target="_blank" rel="noopener">Lecture 1 slides: Course overview</a><span class="tag core">核心</span><span class="why">Agent 的定義、「奇怪的電腦」、Agent 作為新的電腦、為什麼 Agent 是系統問題、系統堆疊與最佳化目標。本頁第 1、2、5–7 節。</span></li>
     <li><a href="https://cs2680.com/" target="_blank" rel="noopener">課程首頁</a><span class="tag ctx">脈絡</span><span class="why">「從 agent loop 一路往下到 serving stack」的課程定位。</span></li>
@@ -929,7 +929,7 @@
   <h3>Stanford CS146S The Modern Software Developer <small>Fall 2026</small></h3>
   <ul>
     <li><a href="https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view?usp=drive_link" target="_blank" rel="noopener">9/22 Completed code</a><span class="tag core">核心</span><span class="why">約 200 行的 coding agent，三個工具、兩層迴圈。本頁第 4、5 節與練習 1。</span></li>
-    <li><a href="https://www.youtube.com/watch?v=s7ZzkdvCMDY" target="_blank" rel="noopener">Building a Coding Agent</a>（YouTube，44:30）<span class="tag core">核心</span><span class="why">逐步寫出上面那份程式；「沒有工具就只是 chatbot」。</span></li>
+    <li><a href="https://www.youtube.com/watch?v=s7ZzkdvCMDY" target="_blank" rel="noopener">How to code Claude Code in ~200 lines of code</a>（YouTube，44:30；CS146S 課程頁標為 Building a Coding Agent）<span class="tag core">核心</span><span class="why">逐步寫出上面那份程式；「沒有工具就只是 chatbot」。</span></li>
     <li><a href="https://docs.google.com/presentation/d/1uztIhjHAG6O_9QOD1N_3wdhwhABml1fANXEN2dGwdbg/edit?usp=drive_link" target="_blank" rel="noopener">9/22 slides</a><span class="tag ext">延伸</span><span class="why">p.12–13：使用者、harness、LLM、工具的關係與實作步驟。</span></li>
     <li><a href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive into Claude Code</a>（Liu et al., 2026）<span class="tag ext">延伸</span><span class="why">本單元相關的是摘要、§3.1、§4.1、§4.5、§7、§11：正式產品的迴圈、停止條件與控制方式。其餘屬單元 02、05、06、08、11。</span></li>
     <li><a href="https://x.com/trq212/status/2027463795355095314" target="_blank" rel="noopener">Lessons from Building Claude Code: Seeing like an Agent</a>（Thariq）<span class="tag ext">延伸</span><span class="why">動作空間的設計要配合模型能力；主體屬單元 02。</span></li>
