@@ -61,7 +61,7 @@
 | R07 | [CS329A 研究專題說明](https://cs329a.stanford.edu/index.html#research-projects) | 可讀 | 只有組隊人數、題目範圍與 API 額度的說明，課程已在 2025 年結束 |
 | R10 | [CMU 11-768 課綱與政策](https://www.cmu-agents.com/#/syllabus) | 可讀（網站是 JavaScript 單頁應用，內容從網站程式檔讀出） | 先修、配分與政策。CMU 對 Agent 的定義句在課程首頁，導讀頁引用的是首頁 |
 | R11 | [CS224V 2026 專題提案文件](https://docs.google.com/document/d/17GsPD8IzaSJ_MnGj-yqZgw1MG65bohxeTHeFqz68hi4/edit?usp=sharing) | 可讀 | 給修課生選題的研究專題清單，提案期限 10/18 已過；約一半是醫療與科學領域的進階研究，其餘也是 A-OS 各元件的延伸研究 |
-| R12 | [CS224V 2026 專題說明頁](https://web.stanford.edu/class/cs224v/projects.html) | 可讀 | 只有組隊規則和一個連到 R11 的連結。原始碼裡還有基礎設施（AOS 各元件）、專題方向與交付要求等段落，但被 HTML 註解包起來，頁面不會顯示 |
+| R12 | [CS224V 2026 專題說明頁](https://web.stanford.edu/class/cs224v/projects.html) | 可讀 | 只有組隊規則（2 人一組）、一段 mentor 介紹和一個連到 R11 的連結。原始碼裡還有基礎設施（AOS 各元件）、專題方向與交付要求等段落，但被 HTML 註解包起來，頁面不會顯示 |
 | R13 | [CMU 11-768 作業頁](https://www.cmu-agents.com/#/assignments) | 可讀（同 R10） | 作業清單，完整規格在另外的 GitHub repo。作業 1 是實作 harness，屬單元 02 |
 | R14 | [CS329A 往屆專題範例](https://cs329a.stanford.edu/pastprojects.html) | 可讀 | Winter 2025 學生的進階研究專題，沒有基礎概念 |
 | R35 | [CS329Z Canvas 錄影](https://canvas.stanford.edu/courses/233286) | 需要 Stanford 帳號登入 | 讀書會成員無法取用 |
