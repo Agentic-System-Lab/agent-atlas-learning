@@ -51,21 +51,30 @@ def load_llm() -> LocalLLM:
     return llm
 
 
+class Slot:
+    """One model, one run at a time, across every browser tab. The run is kept here as well as in
+    session state so another tab can see it and stop it, e.g. after the tab that started it was reloaded."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.run: LiveRun | None = None
+
+
 @st.cache_resource
-def generation_lock() -> threading.Lock:
-    """One model, one run at a time, across every browser tab."""
-    return threading.Lock()
+def generation_slot() -> Slot:
+    return Slot()
 
 
 class LiveRun:
     """One user turn: the harness thread and the events it has emitted so far."""
 
-    def __init__(self, llm: LocalLLM, history: list[dict], text: str, settings: RunSettings, lock: threading.Lock):
+    def __init__(self, llm: LocalLLM, history: list[dict], text: str, settings: RunSettings, slot: Slot):
         self.text = text
         self.events: list[dict] = []
         self.absorbed = False
         self.run = Run(llm, history, text, settings, self.events.append)
-        self._lock = lock
+        self._slot = slot
+        slot.run = self
         self.thread = threading.Thread(target=self._work, daemon=True)
         self.thread.start()
 
@@ -73,7 +82,7 @@ class LiveRun:
         try:
             self.run.run()
         finally:
-            self._lock.release()
+            self._slot.lock.release()
 
     @property
     def live(self) -> bool:
@@ -106,18 +115,24 @@ def current_settings() -> RunSettings:
 
 
 def start_run(llm: LocalLLM, text: str) -> bool:
-    lock = generation_lock()
-    if not lock.acquire(blocking=False):
+    slot = generation_slot()
+    if not slot.lock.acquire(blocking=False):
         st.toast("另一個 agent 正在執行（可能在別的分頁），請稍等。")
         return False
     try:
-        run = LiveRun(llm, st.session_state.history, text, current_settings(), lock)
+        run = LiveRun(llm, st.session_state.history, text, current_settings(), slot)
     except Exception:
-        lock.release()
+        slot.lock.release()
         raise
     st.session_state.runs.append(run)
     st.session_state.view = len(st.session_state.runs) - 1
     return True
+
+
+def other_tab_run() -> LiveRun | None:
+    """A run that is still going but was started by another tab, or by this tab before a reload."""
+    run = generation_slot().run
+    return run if run and run.live and run not in st.session_state.runs else None
 
 
 def absorb_finished():
@@ -177,8 +192,9 @@ def sidebar(llm: LocalLLM, live: bool):
 
 # ---------- left: chat ----------
 
-def chat_panel(llm: LocalLLM, live_run: LiveRun | None):
+def chat_panel(llm: LocalLLM, live_run: LiveRun | None, other: LiveRun | None):
     runs = st.session_state.runs
+    busy = live_run is not None or other is not None
     box = st.container(height=CHAT_HEIGHT, border=False)
     with box:
         if not runs:
@@ -188,7 +204,7 @@ def chat_panel(llm: LocalLLM, live_run: LiveRun | None):
             )
             st.caption("試試看")
             for i, example in enumerate(EXAMPLES):
-                if st.button(example, key=f"example-{i}", disabled=live_run is not None):
+                if st.button(example, key=f"example-{i}", disabled=busy):
                     if start_run(llm, example):
                         st.rerun()
         for i, run in enumerate(runs):
@@ -199,7 +215,10 @@ def chat_panel(llm: LocalLLM, live_run: LiveRun | None):
 
     if live_run:
         st.button("停止這次執行", icon=":material/stop_circle:", on_click=live_run.run.stop, width="stretch")
-    prompt = st.chat_input("問一個問題…", key="chat_input", disabled=live_run is not None)
+    if other:
+        st.warning(f"另一個分頁的 agent 還在執行（「{other.text[:30]}」），可能是重新整理前留下的。它結束之前不能送出新問題。")
+        st.button("停止那個 agent", icon=":material/stop_circle:", on_click=other.run.stop, width="stretch")
+    prompt = st.chat_input("問一個問題…", key="chat_input", disabled=busy)
     if prompt and start_run(llm, prompt):
         st.rerun()
 
@@ -313,18 +332,20 @@ def main():
 
     init_state()
     llm = load_llm()
-    polling = any(run.live for run in st.session_state.runs)
-    sidebar(llm, polling)
+    own_live = any(run.live for run in st.session_state.runs)
+    polling = own_live or other_tab_run() is not None
+    sidebar(llm, own_live)
 
     @st.fragment(run_every=POLL_SECONDS if polling else None)
     def workspace():
         absorb_finished()
         live_run = next((run for run in st.session_state.runs if run.live), None)
-        if polling and live_run is None:
+        other = other_tab_run()
+        if polling and live_run is None and other is None:
             st.rerun()  # the run just ended: redraw everything once and stop polling
         chat, viz = st.columns([5, 7], gap="large")
         with chat:
-            chat_panel(llm, live_run)
+            chat_panel(llm, live_run, other)
         with viz:
             viz_panel(llm)
 

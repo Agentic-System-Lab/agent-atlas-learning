@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 
 import pytest
 
+import agent
 import render
 from agent import Run, RunSettings
 from fakes import INFO, FakeLLM, record_run, tool_call
@@ -310,6 +311,17 @@ def test_step_card_approval_states():
     assert "等你在左邊按「允許」或「拒絕」" in render.step_html(waiting["steps"][0], waiting, live=True)
     done = render.build(events)
     assert "你允許執行" in render.step_html(done["steps"][0], done, live=False)
+
+
+def test_approval_timeout_is_shown(monkeypatch):
+    monkeypatch.setattr(agent, "APPROVAL_TIMEOUT", 0.05)
+    events = []
+    Run(FakeLLM([tool_call("get_current_time"), ANSWER]), [], "幾點？", RunSettings(approve_tools=True), events.append).run()
+    data = render.build(events)
+    assert list(data["steps"][0]["calls"].values())[0]["approval"] == "timeout"
+    assert "等待確認逾時，harness 當作拒絕並停止迴圈" in render.step_html(data["steps"][0], data, live=False)
+    assert "停止：等待確認逾時" in render.stop_html(data)
+    assert render.footer(data).endswith("停止：等待確認逾時")
 
 
 def test_step_card_marks_truncated_results(monkeypatch):

@@ -21,6 +21,7 @@ from tools import TOOLS, ToolError
 
 MAX_RESULT_CHARS = 2000
 MAX_FORMAT_ERRORS = 3
+APPROVAL_TIMEOUT = 300  # seconds; an unanswered request (say, from a closed tab) must not hold the model forever
 
 SYSTEM_WITH_TOOLS = """You are a helpful assistant running inside an agent loop.
 Call a tool whenever it gives you something you cannot know or compute reliably yourself: the current time, exact arithmetic, or facts to look up on Wikipedia.
@@ -59,6 +60,7 @@ class Run:
         self._emit = emit
         self._start = time.perf_counter()
         self._stop = threading.Event()
+        self._timed_out = False
         self._decisions: dict[str, bool] = {}
         self._decided = threading.Condition()
 
@@ -119,7 +121,6 @@ class Run:
                 parsed = parse_output(prefix + raw)
                 calls = parsed["tool_calls"] if s.use_tools else []
                 self.emit("parsed", step=step, thinking=parsed["thinking"], content=parsed["content"], tool_calls=calls)
-                prev_sequence = prompt + raw
 
                 if done["finish"] == "user_stopped":
                     stop_reason, final = "user_stopped", parsed["content"]
@@ -134,7 +135,9 @@ class Run:
                 ids = [f"call_{step}_{i}" for i in range(len(calls))]
                 assistant = {
                     "role": "assistant",
-                    "content": parsed["content"],
+                    # Gemma's template writes a message's text after its tool responses and closes the turn
+                    # there, leaving the next prompt outside the model's turn. Text before a call is dropped.
+                    "content": "",
                     "tool_calls": [
                         {"id": cid, "type": "function", "function": {"name": c["name"], "arguments": c["arguments"] or {}}}
                         for cid, c in zip(ids, calls)
@@ -143,6 +146,9 @@ class Run:
                 if parsed["thinking"]:
                     assistant["reasoning"] = parsed["thinking"]
                 self.messages.append(assistant)
+                # The template rewrites the model's turn when it re-renders history (sorted arguments,
+                # its own thought markup), so compare the next prompt with this rendering, not prompt + raw.
+                prev_sequence = self.llm.render([system, *self.messages], tools, s.thinking)
 
                 for cid, call in zip(ids, calls):
                     result = self._handle_call(step, cid, call, seen)
@@ -155,7 +161,7 @@ class Run:
                         break
 
                 if self._stop.is_set():
-                    stop_reason = "user_stopped"
+                    stop_reason = "approval_timeout" if self._timed_out else "user_stopped"
                     break
                 if format_errors >= MAX_FORMAT_ERRORS:
                     stop_reason = "format_errors"
@@ -197,7 +203,7 @@ class Run:
         if self.settings.approve_tools:
             self.emit("approval_request", step=step, call_id=cid, name=call["name"], arguments=args)
             approved = self._wait_for_decision(cid)
-            self.emit("approval", step=step, call_id=cid, approved=approved)
+            self.emit("approval", step=step, call_id=cid, approved=approved, timed_out=self._timed_out)
             if not approved:
                 return self._observe(step, cid, call["name"], {"error": "使用者拒絕執行這個工具呼叫"}, ok=False, ms=0)
 
@@ -220,9 +226,15 @@ class Run:
         return text
 
     def _wait_for_decision(self, cid: str) -> bool:
+        deadline = time.monotonic() + APPROVAL_TIMEOUT
         with self._decided:
             while cid not in self._decisions and not self._stop.is_set():
-                self._decided.wait(timeout=0.5)
+                left = deadline - time.monotonic()
+                if left <= 0:  # treat as rejected and end the run
+                    self._timed_out = True
+                    self._stop.set()
+                    break
+                self._decided.wait(timeout=min(left, 0.5))
             return self._decisions.get(cid, False)
 
 

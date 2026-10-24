@@ -97,9 +97,9 @@ class FakeLLM:
                 out += "<|tool_response>" if calls else "<turn|>\n"
             elif role == "tool":
                 out += f"response:{m['name']}{{value:{STR}{m['content']}{STR}}}<tool_response|>"
-        if messages[-1]["role"] != "tool":
+        if messages[-1]["role"] == "user":
             out += "<|turn>model\n"
-        if thinking:
+        if thinking and messages[-1]["role"] != "assistant":
             out += THOUGHT_PREFIX
         return out
 

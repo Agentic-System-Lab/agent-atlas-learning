@@ -115,10 +115,14 @@ def calculator(expression: str) -> dict:
         raise ToolError(f"算式語法錯誤：{e.msg}") from e
     try:
         result = _eval(tree)
-    except (ZeroDivisionError, ValueError, OverflowError, TypeError) as e:  # TypeError: sqrt(), factorial(2.5)
+    except OverflowError as e:  # the message depends on libc: "Result too large" on macOS, "Numerical result out of range" on glibc
+        raise ToolError("結果超出浮點數範圍") from e
+    except (ZeroDivisionError, ValueError, TypeError) as e:  # TypeError: sqrt(), factorial(2.5)
         raise ToolError(str(e)) from e
     if isinstance(result, complex):  # (-8) ** (1/3)
         raise ToolError("結果是複數，只支援實數運算")
+    if isinstance(result, float) and math.isinf(result):  # 1e308 * 10 overflows without raising
+        raise ToolError("結果超出浮點數範圍")
     if _digits(result) > MAX_DIGITS:  # products of large powers, e.g. 10**999 * 10**999 * 10**999
         raise ToolError(f"結果超過 {MAX_DIGITS} 位數")
     if isinstance(result, float) and result.is_integer() and abs(result) < 1e15:

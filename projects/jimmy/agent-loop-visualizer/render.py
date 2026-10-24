@@ -18,6 +18,7 @@ STOP_REASONS = {
     "max_new_tokens": ("達到單步 token 上限", "這一步生成的 token 數到了上限，回覆可能被截斷。"),
     "user_stopped": ("使用者中斷", "你按了停止，harness 在下一個 token 前停下。"),
     "format_errors": ("連續格式錯誤", "模型連續 3 次寫出無法解析的工具呼叫，harness 停止迴圈。"),
+    "approval_timeout": ("等待確認逾時", "一直沒有人按「允許」或「拒絕」（例如分頁已經關掉或重新整理），harness 當作拒絕並停止迴圈，讓模型可以給其他分頁使用。"),
     "error": ("執行錯誤", "程式發生錯誤，訊息在下面。"),
 }
 STOP_TOKENS = {
@@ -130,7 +131,8 @@ def build(events: list[dict]) -> dict:
             elif kind == "approval_request":
                 step["calls"][ev["call_id"]]["approval"] = "pending"
             elif kind == "approval":
-                step["calls"][ev["call_id"]]["approval"] = "approved" if ev["approved"] else "rejected"
+                approval = "approved" if ev["approved"] else "timeout" if ev.get("timed_out") else "rejected"
+                step["calls"][ev["call_id"]]["approval"] = approval
             elif kind == "tool_start":
                 step["calls"][ev["call_id"]]["started"] = True
             elif kind == "tool_result":
@@ -477,6 +479,8 @@ def step_html(step: dict, data: dict, live: bool) -> str:
                 body.append('<p class="check ok">✓ 你允許執行</p>')
             elif c["approval"] == "rejected":
                 body.append('<p class="check bad">✗ 你拒絕了，harness 把拒絕當作觀察送回模型</p>')
+            elif c["approval"] == "timeout":
+                body.append('<p class="check bad">✗ 等待確認逾時，harness 當作拒絕並停止迴圈</p>')
         parts.append(
             '<section class="stage stage-harness"><h4 class="stage-title">Harness <small>解析 · 驗證 · 權限</small></h4>'
             f'{"".join(body)}</section>'

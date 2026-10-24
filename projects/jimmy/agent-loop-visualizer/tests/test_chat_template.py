@@ -8,7 +8,8 @@ import re
 import pytest
 
 import render
-from agent import SYSTEM_NO_TOOLS, SYSTEM_WITH_TOOLS, common_prefix
+from agent import SYSTEM_NO_TOOLS, SYSTEM_WITH_TOOLS, Run, RunSettings, common_prefix
+from fakes import FakeLLM
 from gemma_format import STR, parse_output
 from llm import CHANNEL_SWITCH, THOUGHT_PREFIX, LocalLLM
 from tools import TOOLS
@@ -128,3 +129,38 @@ def test_every_special_token_in_a_prompt_gets_a_chip(gemma):
     assert pieces  # sanity
     for piece in pieces:
         assert render.SPECIAL_RE.fullmatch(piece), piece
+
+
+# ---------- the harness with the real template ----------
+
+class TemplateLLM(FakeLLM):
+    """The real chat template with scripted model output."""
+
+    def __init__(self, gemma, outputs):
+        super().__init__(outputs)
+        self.gemma = gemma
+
+    def render(self, messages, tools, thinking):
+        return self.gemma.render(messages, tools, thinking)
+
+
+SEARCH = f"<|tool_call>call:search_wikipedia{{query:{STR}ReAct{STR}}}<tool_call|><|tool_response>"
+SEARCH_ZH = f"<|tool_call>call:search_wikipedia{{query:{STR}ReAct{STR},lang:{STR}zh{STR}}}<tool_call|><|tool_response>"
+
+
+@pytest.mark.parametrize("output, thinking", [
+    (SEARCH, False),
+    (SEARCH_ZH, False),                                          # the template sorts the arguments
+    ("<|channel>thought\n查一下<channel|>" + SEARCH, True),       # and rewrites the thought markup
+    ("<|channel>thought\n查一下\n<channel|>" + SEARCH_ZH, True),
+    ("我來查一下。" + SEARCH, False),                               # and moves text after the result
+], ids=["one-arg", "two-args", "thinking", "thinking-two-args", "text-before-call"])
+def test_step_card_marks_only_the_observation_as_new(gemma, monkeypatch, output, thinking):
+    monkeypatch.setattr(TOOLS["search_wikipedia"], "fn", lambda query, lang="en": {"query": query, "results": []})
+    events = []
+    Run(TemplateLLM(gemma, [output, "好。<turn|>"]), [], "ReAct 是誰提出的？", RunSettings(thinking=thinking), events.append).run()
+    first, second = (e for e in events if e["type"] == "context")
+    assert second["prompt"][second["added_from"]:].startswith("response:search_wikipedia{value:")
+    assert second["prompt"].startswith(first["prompt"])
+    # the next step is still inside the model's turn, not after a closed <turn|>
+    assert second["prompt"].endswith(THOUGHT_PREFIX if thinking else "<tool_response|>")

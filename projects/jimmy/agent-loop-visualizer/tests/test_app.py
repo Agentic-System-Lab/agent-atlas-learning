@@ -11,6 +11,7 @@ import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
+import agent
 import llm
 from fakes import FakeLLM, tool_call
 from llm import Sampling
@@ -336,12 +337,46 @@ def test_one_run_at_a_time_across_tabs(at, new_tab, outputs, models):
     start_waiting_for_approval(at, outputs)
 
     other = new_tab()
-    submit(other, "我也想問")
-    assert [t.value for t in other.toast] == ["另一個 agent 正在執行（可能在別的分頁），請稍等。"]
-    assert other.session_state["runs"] == []
+    [warning] = other.warning
+    assert "另一個分頁的 agent 還在執行（「台北現在幾點？」）" in warning.value
+    assert other.chat_input[0].disabled
+    assert all(b.disabled for b in other.button if b.key and b.key.startswith("example-"))
     assert len(models) == 1  # both tabs share the one model
 
     click(at, "允許")
     settle(at)
+    other.run()
+    assert len(other.warning) == 0 and not other.chat_input[0].disabled
     ask(other, "現在換我")
+    assert len(other.session_state["runs"]) == 1
+
+
+def test_another_tab_can_stop_a_leftover_run(at, new_tab, outputs):
+    """Reloading the tab that is waiting for approval leaves its run behind; a new tab can stop it."""
+    start_waiting_for_approval(at, outputs)
+    leftover = at.session_state["runs"][0]
+
+    reloaded = new_tab()
+    click(reloaded, "停止那個 agent")
+    leftover.thread.join(5)
+    assert not leftover.live
+    assert leftover.events[-1]["stop_reason"] == "user_stopped"
+
+    reloaded.run()
+    assert len(reloaded.warning) == 0 and not reloaded.chat_input[0].disabled
+    outputs[:] = [ANSWER]  # the stopped run never used its second reply
+    ask(reloaded, "重新整理之後的問題")
+    assert "答案是 42。" in [m.value for m in reloaded.markdown]
+
+
+def test_unanswered_approval_frees_the_model(at, new_tab, outputs, monkeypatch):
+    monkeypatch.setattr(agent, "APPROVAL_TIMEOUT", 0.2)
+    start_waiting_for_approval(at, outputs)
+    settle(at)
+    assert any(c.endswith("停止：等待確認逾時") for c in captions(at))
+    assert "等待確認逾時，harness 當作拒絕並停止迴圈" in page_html(at)
+
+    other = new_tab()
+    outputs.append(ANSWER)
+    ask(other, "換我")
     assert len(other.session_state["runs"]) == 1

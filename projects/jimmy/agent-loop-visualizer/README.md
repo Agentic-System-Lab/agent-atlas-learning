@@ -26,7 +26,9 @@
 需求：
 
 - macOS（Apple Silicon，用 MPS）、有 CUDA 的 Linux，或只用 CPU（很慢）
-- 約 11 GB 磁碟空間放模型權重；建議 16 GB 以上記憶體（bfloat16 權重約 10 GB）
+- 約 11 GB 磁碟空間放模型權重
+- 記憶體：用 MPS 或 CUDA 時建議 16 GB 以上（bfloat16 權重約 10 GB）；只用 CPU 時會以 float32 載入，權重約 20.5 GB，建議 24 GB 以上
+- Linux + CUDA：鎖定的 torch 是 CUDA 13 版本，`nvidia-smi` 右上角的 CUDA Version 要 13.0 以上。驅動太舊時 torch 會偵測不到 GPU，改用 CPU 執行；側欄上方會顯示目前用的裝置
 - [uv](https://docs.astral.sh/uv/)（會自動裝好 Python 3.12）
 - 網路：第一次下載模型，以及 Wikipedia 工具
 
@@ -97,13 +99,14 @@ RUN_MODEL_TESTS=1 uv run pytest tests/test_real_model.py   # 載入真的 Gemma�
 | `test_agent.py` | harness：事件順序、工具結果接回脈絡、驗證錯誤、重複呼叫、結果截斷、每一種停止原因、允許 / 拒絕 / 等待時按停止 |
 | `test_render.py` | 一次執行的每一個事件前綴都能畫出來（執行中每 0.5 秒重畫）、HTML 標籤成對、迴圈圖是合法 SVG、模型輸出一律跳脫 |
 | `test_app.py` | 用 Streamlit `AppTest` 操作整個網頁：送出問題、範例按鈕、側欄設定傳到模型、多輪對話、脈絡與模型分頁、允許 / 拒絕 / 停止、新對話、還原設定、兩個分頁不能同時跑 |
-| `test_chat_template.py` | 用真的 Gemma tokenizer（本機有快取才跑）：控制 token 都是單一 token、模板寫進歷史的工具呼叫能被 parser 讀回、新加入的脈絡剛好是工具結果 |
+| `test_chat_template.py` | 用真的 Gemma tokenizer（本機有快取才跑）：控制 token 都是單一 token、模板寫進歷史的工具呼叫能被 parser 讀回；用真的模板跑 harness，確認 step 卡片標成「新加入」的剛好是工具結果（兩個參數、思考模式、工具呼叫前有文字） |
 | `test_real_model.py` | 預設跳過。greedy 解碼和 `model.generate()` 一致，真的模型能呼叫計算機並回答 |
 
 ## 已知限制
 
 - 速度：Apple M5（32 GB）上大約 7–13 tok/s。思考模式一步常有兩、三百個思考 token，要等 30 秒左右。
-- 只有一份模型，一次只能跑一個 agent，其他分頁要等。
+- 只有一份模型，一次只能跑一個 agent，其他分頁要等。執行中重新整理或關掉分頁，agent 不會跟著停；其他分頁（包括重新整理後的同一頁）會顯示它還在跑，並提供「停止那個 agent」按鈕。
+- 開著「執行工具前先問我」時，等確認超過 5 分鐘沒有回應，harness 會當作拒絕並停止迴圈，停止原因顯示「等待確認逾時」。
 - token 浮窗要等那一步生成完才會出現，生成中只有熱度顏色，避免每次重畫都送出大量 HTML。浮窗是純 CSS，太靠近時間軸底部的 token，浮窗可能被切到。
 - E2B 很小：可能用簡體中文回答、重複同一個搜尋，或在思考裡算錯。這些剛好是可以觀察的材料。
 - Wikipedia 工具需要網路。

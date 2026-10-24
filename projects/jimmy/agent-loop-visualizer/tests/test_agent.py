@@ -139,13 +139,17 @@ def test_observation_is_in_the_next_prompt():
 
 
 def test_added_from_marks_where_the_new_context_starts():
+    # the real template's behavior (sorted arguments, thinking) is covered in test_chat_template.py
     _, events, fake = record_run([tool_call("calculator", expression="6*7"), ANSWER])
     ctx1, ctx2 = of_type(events, "context")
-    first = of_type(events, "model_end")[0]
-    previous = ctx1["prompt"] + first["raw"]
-    assert ctx2["added_from"] == common_prefix(ctx2["prompt"], previous)
-    assert ctx2["prompt"][: ctx2["added_from"]] == previous[: ctx2["added_from"]]
+    assert ctx2["prompt"][: ctx2["added_from"]].startswith(ctx1["prompt"])
     assert ctx2["prompt"][ctx2["added_from"]:].startswith("response:calculator")
+
+
+def test_text_before_a_tool_call_is_shown_but_kept_out_of_history():
+    _, events, _ = record_run(["我來算一下。" + tool_call("calculator", expression="6*7"), ANSWER])
+    assert of_type(events, "parsed")[0]["content"] == "我來算一下。"  # the step card shows it
+    assert end_of(events)["messages"][1]["content"] == ""
 
 
 def test_two_calls_in_one_step_both_run():
@@ -363,6 +367,25 @@ def test_stop_while_waiting_for_approval():
     assert of_type(events, "approval")[0]["approved"] is False
     assert of_type(events, "tool_start") == []
     assert end_of(events)["stop_reason"] == "user_stopped"
+
+
+def test_unanswered_approval_times_out(monkeypatch):
+    monkeypatch.setattr(agent, "APPROVAL_TIMEOUT", 0.1)
+    run, events, thread = start_in_thread([tool_call("get_current_time"), ANSWER], approve_tools=True)
+    thread.join(5)
+    assert not thread.is_alive()
+    [approval] = of_type(events, "approval")
+    assert approval["approved"] is False and approval["timed_out"] is True
+    assert of_type(events, "tool_start") == []
+    assert end_of(events)["stop_reason"] == "approval_timeout"
+
+
+def test_answered_approval_is_not_a_timeout():
+    run, events, thread = start_in_thread([tool_call("get_current_time"), ANSWER], approve_tools=True)
+    wait_for(lambda: of_type(events, "approval_request"))
+    run.decide("call_1_0", False)
+    thread.join(5)
+    assert of_type(events, "approval")[0]["timed_out"] is False
 
 
 def test_no_approval_needed_when_the_setting_is_off():

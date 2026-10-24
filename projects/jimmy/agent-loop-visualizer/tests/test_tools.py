@@ -113,13 +113,15 @@ def test_calculator_keeps_huge_floats_as_float():
     ("sqrt(-1)", "math domain error"),
     ("2 ** 7000", "結果超過 2000 位數"),
     ("factorial(1000)", "factorial 的參數太大"),
-    ("10.0 ** 400", "too large"),
+    ("10.0 ** 400", "超出浮點數範圍"),
+    ("exp(1000)", "超出浮點數範圍"),
+    ("(10 ** 400) ** 0.5", "超出浮點數範圍"),
     ("factorial()", "argument"),
     ("sqrt(1, 2)", "argument"),
     ("factorial(2.5)", "integer"),
     ("(-8) ** (1/3)", "複數"),
     ("10**999 * 10**999 * 10**999", "結果超過 2000 位數"),
-    ("1e308 * 10", "結果超過 2000 位數"),
+    ("1e308 * 10", "超出浮點數範圍"),
 ])
 def test_calculator_errors_are_tool_errors(expr, message):
     with pytest.raises(ToolError, match=message):
