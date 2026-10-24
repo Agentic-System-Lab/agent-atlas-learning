@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent 基礎與 LLM 系統觀導讀</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Agent Atlas 單元 01 導讀整理：把七門課的第一單元教材整理成一條脈絡，從 LLM、Agent 迴圈到系統設計。">
+<style>
+  /* Layout: a long-form reading column with a sticky table of contents on wide screens. */
+  :root {
+    --bg: #f4f0e6;
+    --surface: #fbf9f3;
+    --sunk: #ebe5d6;
+    --ink: #18212b;
+    --ink-2: #414c58;
+    --muted: #5f6772;
+    --line: #d8d0bf;
+    --accent: #b73d23;
+    --link: #2f5191;
+    --green: #286f60;
+    --blue: #3d5c9a;
+    --sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #14181d;
+      --surface: #1a1f26;
+      --sunk: #252c36;
+      --ink: #e8e3d8;
+      --ink-2: #c4beb2;
+      --muted: #9aa1aa;
+      --line: #333a44;
+      --accent: #e3795f;
+      --link: #93b3f0;
+      --green: #6fbfa8;
+      --blue: #93b3f0;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #14181d;
+    --surface: #1a1f26;
+    --sunk: #252c36;
+    --ink: #e8e3d8;
+    --ink-2: #c4beb2;
+    --muted: #9aa1aa;
+    --line: #333a44;
+    --accent: #e3795f;
+    --link: #93b3f0;
+    --green: #6fbfa8;
+    --blue: #93b3f0;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.85 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  a { color: var(--link); text-underline-offset: .2em; }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  h1, h2, h3, h4 { text-wrap: balance; line-height: 1.35; }
+  p, li, td, th, dd { overflow-wrap: anywhere; }
+  code { font-family: var(--mono); font-size: .86em; background: var(--sunk); padding: .1em .35em; border-radius: 4px; }
+
+  .page {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding-block: 48px 80px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  @media (min-width: 1080px) {
+    .page { grid-template-columns: 220px minmax(0, 1fr); gap: 56px; }
+  }
+
+  /* Table of contents */
+  .toc { font-size: 14px; line-height: 1.6; }
+  .toc summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
+  .toc ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+  .toc a { color: var(--ink-2); text-decoration: none; display: block; padding: 2px 0; }
+  .toc a:hover { color: var(--accent); }
+  .toc .part { font: 600 11px/1.4 var(--mono); letter-spacing: .14em; color: var(--muted); margin-top: 10px; text-transform: uppercase; }
+  .toc a.is-current { color: var(--accent); font-weight: 600; }
+  .toc .current { display: none; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 11; background: var(--bg); }
+  @media (min-width: 1080px) {
+    .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; }
+    .toc summary { list-style: none; pointer-events: none; font: 600 11px/1.4 var(--mono); letter-spacing: .14em; color: var(--accent); text-transform: uppercase; }
+    .toc summary::-webkit-details-marker { display: none; }
+  }
+  /* Phones and tablets: the table of contents becomes a bar pinned to the top */
+  @media (max-width: 1079px) {
+    html { scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px)); }
+    .page { padding-top: 0; gap: 28px; }
+    .toc {
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      z-index: 10;
+      margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+      margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+      padding-left: max(16px, env(safe-area-inset-left, 0px));
+      padding-right: max(16px, env(safe-area-inset-right, 0px));
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .toc summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 50px;
+      list-style: none;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .toc summary::-webkit-details-marker { display: none; }
+    .toc summary::after { content: "▾"; margin-left: auto; color: var(--muted); font-size: 14px; }
+    .toc details[open] summary::after { content: "▴"; }
+    .toc .current { display: block; min-width: 0; font-weight: 400; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toc ol {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      margin: 0;
+      padding: 4px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px));
+      max-height: 65vh;
+      overflow-y: auto;
+      font-size: 15px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .toc a { padding: 6px 0; }
+    header { margin-top: 12px; }
+  }
+
+  main { min-width: 0; max-width: 780px; }
+
+  /* Hero */
+  .eyebrow { font: 600 12px/1.4 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0; }
+  h1 { font-size: clamp(32px, 5vw, 46px); font-weight: 800; margin: 12px 0 0; letter-spacing: .01em; }
+  .lede { font-size: 19px; color: var(--ink-2); margin: 18px 0 0; }
+  .meta {
+    margin: 28px 0 0;
+    padding-top: 18px;
+    border-top: 2px solid var(--ink);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 16px 28px;
+  }
+  .meta div { min-width: 0; }
+  .meta dt { font: 600 11px/1.4 var(--mono); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  .meta dd { margin: 4px 0 0; font-size: 15px; line-height: 1.6; font-weight: 600; }
+  .ai-note { margin-top: 22px; font-size: 14px; line-height: 1.75; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .ai-note strong { color: var(--ink-2); }
+
+  /* Sections */
+  section { margin-top: 64px; }
+  .part-head { margin-top: 80px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .part-head p { margin: 0; font: 600 12px/1.4 var(--mono); letter-spacing: .16em; color: var(--accent); text-transform: uppercase; }
+  .part-head h2 { margin: 8px 0 0; font-size: 30px; }
+  .part-head .sub { font: 400 16px/1.7 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink-2); margin-top: 8px; }
+  h2 { font-size: 26px; margin: 0 0 6px; }
+  h2 .num { font: 600 15px/1 var(--mono); color: var(--accent); margin-right: 10px; letter-spacing: .04em; }
+  h3 { font-size: 19px; margin: 32px 0 4px; }
+  p { margin: 12px 0 0; }
+  ul, ol { margin: 12px 0 0; padding-left: 1.4em; }
+  li { margin-top: 6px; }
+  li::marker { color: var(--muted); }
+  strong { font-weight: 700; }
+
+  /* Source chips */
+  .src {
+    display: inline-block;
+    font: 500 12px/1.5 var(--mono);
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 0 8px;
+    margin: 0 2px;
+    white-space: nowrap;
+    vertical-align: 1px;
+  }
+  a.src:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Quotes */
+  blockquote {
+    margin: 18px 0 0;
+    padding: 4px 0 4px 18px;
+    border-left: 3px solid var(--accent);
+    color: var(--ink-2);
+  }
+  blockquote .en { font-style: italic; }
+  blockquote .zh { display: block; margin-top: 6px; font-size: 15px; color: var(--muted); }
+  blockquote footer { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+  .callout {
+    margin-top: 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 20px;
+  }
+  .callout h4 { margin: 0; font-size: 15px; color: var(--accent); letter-spacing: .02em; }
+  .callout p:first-of-type { margin-top: 6px; }
+  .callout ol, .callout ul { margin-top: 8px; }
+
+  .note { font-size: 14px; color: var(--muted); }
+
+  /* Tables */
+  .table-wrap { margin-top: 18px; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; line-height: 1.65; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  th { font-weight: 700; background: var(--sunk); color: var(--ink-2); font-size: 13.5px; white-space: nowrap; }
+  td:first-child { font-weight: 600; }
+  .wide table { min-width: 680px; }
+
+  /* Figures */
+  figure { margin: 22px 0 0; }
+  .diagram { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 12px; }
+  .diagram svg { display: block; width: 100%; min-width: 620px; height: auto; }
+  figcaption { margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+  svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+  svg .box-hot { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  svg .box-stop { fill: var(--sunk); stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+  svg .t-title { fill: var(--ink); font: 700 16px var(--sans); }
+  svg .t-body { fill: var(--ink-2); font: 400 13px var(--sans); }
+  svg .t-label { fill: var(--accent); font: 600 12.5px var(--sans); }
+  svg .t-mute { fill: var(--muted); font: 400 12px var(--sans); }
+  svg .arrow { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+  svg .arrow-mute { stroke: var(--ink-2); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+  svg .head { fill: var(--accent); }
+  svg .head-mute { fill: var(--ink-2); }
+
+  /* Ladder: a real sequence, so numbered */
+  .ladder { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 0; counter-reset: step; }
+  .ladder li { counter-increment: step; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+  .ladder li:last-child { border-bottom: 1px solid var(--line); }
+  .ladder li::before { content: counter(step, decimal-leading-zero); font: 700 15px/1.7 var(--mono); color: var(--accent); }
+  .ladder h4 { margin: 0; font-size: 16px; }
+  .ladder p { margin: 4px 0 0; font-size: 15px; line-height: 1.75; }
+  .ladder .gap { color: var(--muted); }
+
+  /* Stack */
+  .stack { margin-top: 18px; display: grid; gap: 6px; font-size: 14.5px; }
+  .stack div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; background: var(--surface); display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+  .stack b { min-width: 9em; }
+  .stack span { color: var(--muted); }
+  .stack .hot { border-color: var(--accent); }
+  .stack .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px; padding: 0; border: 0; background: none; }
+  .stack .split > .col { display: grid; gap: 6px; padding: 0; border: 0; background: none; align-content: start; }
+
+  /* Discussion list */
+  .questions { counter-reset: q; list-style: none; padding: 0; }
+  .questions li { counter-increment: q; position: relative; padding-left: 40px; margin-top: 14px; }
+  .questions li::before { content: "Q" counter(q); position: absolute; left: 0; top: 2px; font: 700 13px/1.6 var(--mono); color: var(--accent); }
+
+  /* References */
+  .refs h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .refs h3 small { font: 500 12px/1.4 var(--mono); color: var(--muted); letter-spacing: .04em; }
+  .refs ul { list-style: none; padding: 0; margin-top: 10px; }
+  .refs li { padding: 10px 0; border-top: 1px solid var(--line); margin: 0; font-size: 15px; line-height: 1.7; }
+  .refs li > a:first-child { font-weight: 600; }
+  .tag { display: inline-block; font: 600 11px/1.6 var(--mono); letter-spacing: .06em; padding: 0 7px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+  .tag.core { color: var(--accent); border: 1px solid var(--accent); }
+  .tag.ext { color: var(--blue); border: 1px solid var(--blue); }
+  .tag.ctx { color: var(--muted); border: 1px solid var(--line); }
+  .tag.must { color: var(--green); border: 1px solid var(--green); }
+  .refs .why { display: block; color: var(--ink-2); font-size: 14px; margin-top: 2px; }
+
+  footer.end { margin-top: 72px; padding-top: 18px; border-top: 2px solid var(--ink); font-size: 14px; color: var(--muted); line-height: 1.8; }
+  footer.end p { margin: 6px 0 0; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .lede { font-size: 17px; }
+    h2 { font-size: 24px; }
+    h3 { font-size: 18px; }
+    .part-head h2 { font-size: 28px; }
+  }
+</style>
+<noscript><style>@media (max-width: 1079px) { .toc { position: static; } .toc ol { position: static; max-height: none; overflow: visible; padding: 0 0 14px; border-bottom: 0; } }</style></noscript>
+</head>
+<body>
+<div class="page">
+
+<nav class="toc" aria-label="本頁目錄">
+  <details open>
+    <summary>目錄<span class="current"></span></summary>
+    <ol>
+      <li><a href="#goals">本單元的兩個問題</a></li>
+      <li class="part">I · 模型</li>
+      <li><a href="#model">1. LLM 是會抽樣的條件機率分布</a></li>
+      <li class="part">II · 迴圈</li>
+      <li><a href="#definition">2. 什麼是 Agent</a></li>
+      <li><a href="#tools">3. 動作也是 token</a></li>
+      <li><a href="#loop">4. 放在迴圈裡的模型</a></li>
+      <li><a href="#stop">5. 什麼時候停</a></li>
+      <li class="part">III · 系統</li>
+      <li><a href="#workflow">6. 固定流程還是自主迴圈</a></li>
+      <li><a href="#system">7. Agent 是系統</a></li>
+      <li><a href="#reliability">8. 從 demo 到可以信任</a></li>
+      <li class="part">對照與練習</li>
+      <li><a href="#courses">9. 七門課的切入點</a></li>
+      <li><a href="#practice">動手練習</a></li>
+      <li><a href="#discussion">聚會討論題</a></li>
+      <li><a href="#references">參考資源</a></li>
+    </ol>
+  </details>
+</nav>
+<script>
+  (function () {
+    var details = document.querySelector('.toc details');
+    var current = document.querySelector('.toc .current');
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var wide = window.matchMedia('(min-width: 1080px)');
+    function syncOpen() { details.open = wide.matches; }
+    syncOpen();
+    if (wide.addEventListener) wide.addEventListener('change', syncOpen); else wide.addListener(syncOpen);
+    details.addEventListener('toggle', function () { if (wide.matches && !details.open) details.open = true; });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || wide.matches || !details.open) return;
+      if (details.contains(document.activeElement)) details.querySelector('summary').focus();
+      details.open = false;
+    });
+    document.addEventListener('click', function (e) { if (!wide.matches && details.open && !details.contains(e.target)) details.open = false; });
+    links.forEach(function (a) {
+      a.addEventListener('click', function () { if (!wide.matches) details.open = false; });
+    });
+    if (!('IntersectionObserver' in window)) return;
+    document.addEventListener('DOMContentLoaded', function () {
+      var byId = {};
+      links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var link = byId[entry.target.id];
+          if (!entry.isIntersecting || !link) return;
+          links.forEach(function (a) {
+            a.classList.toggle('is-current', a === link);
+            if (a === link) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+          });
+          current.textContent = link.textContent;
+        });
+      }, { rootMargin: '-80px 0px -70% 0px' });
+      Object.keys(byId).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    });
+  })();
+</script>
+
+<main>
+
+<header>
+  <p class="eyebrow">Agent Atlas · Unit 01 · 打基礎</p>
+  <h1>Agent 基礎與 LLM 系統觀</h1>
+  <p class="lede">這個單元要回答一個問題：模型、流程與 Agent 的界線在哪裡。七門課的切入點不同，本頁把它們對到同一個迴圈：模型讀進脈絡、提出下一個動作，由外層程式去執行，再把結果放回脈絡，直到滿足停止條件。</p>
+  <dl class="meta">
+    <div><dt>聚會</dt><dd>2026-11-01（日）21:00–22:30，線上</dd></div>
+    <div><dt>導讀</dt><dd>Jimmy Yeh</dd></div>
+    <div><dt>資料範圍</dt><dd>Agent Atlas 單元 01：19 個課表項目、2 份作業、89 項教材庫資源</dd></div>
+    <div><dt>資料版本</dt><dd>網站資源索引 2026-10-23 版，2026-10-24 讀取</dd></div>
+  </dl>
+  <p class="ai-note"><strong>AI 使用說明：</strong>本頁由 Claude Code 讀過原始投影片、論文、程式碼與逐字稿後整理成初稿，再由獨立 reviewer 對照原文核對引用、頁碼與數字。每個重點後面的小標籤都連回原始出處，頁碼一律指 PDF 的頁數，影片標的是時間點。CMU 第 1 講錄影只有 YouTube 自動字幕可讀，引用時只做轉述。沒有放進本頁的資料與原因，記錄在 <a href="not-included.md">not-included</a>。</p>
+</header>
+
+<section id="goals">
+  <h2>本單元的兩個問題</h2>
+  <p>Agent Atlas 為這個單元訂了兩個學習目標 <a class="src" href="https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/" target="_blank" rel="noopener">Agent Atlas 單元 01</a>：</p>
+  <ol>
+    <li>說明 Agent 如何觀察、推理、行動與接收回饋。</li>
+    <li>判斷何時用固定流程，何時需要自主迴圈。</li>
+  </ol>
+  <p>網站的導讀把重點放在系統邊界：LLM 提供語言與推理能力；Agent 系統還需要可觀察的環境、可執行的動作與停止條件。先釐清任務是否需要反覆觀察和調整，再決定要用固定工作流程，或由模型動態選擇下一步。</p>
+  <p>本頁把六門有公開講次教材的課程，加上 CS329A 的課程首頁，排成三段：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>段落</th><th>要回答的問題</th><th>主要教材</th></tr></thead>
+      <tbody>
+        <tr><td>I · 模型</td><td>LLM 這個元件能做什麼、有哪些推論上的基本假設？</td><td>11-664/763 課堂程式、CS329Z L2、CS224V 必讀論文、CS2680 L1</td></tr>
+        <tr><td>II · 迴圈</td><td>模型怎麼變成 Agent？觀察、推理、行動、回饋與停止怎麼落實成程式？</td><td>CMU L1、ReAct、Toolformer、mini-swe-agent、CS146S 第 1 週</td></tr>
+        <tr><td>III · 系統</td><td>什麼時候該用迴圈？迴圈外面還需要什麼？</td><td>CS329Z L1、Anthropic 兩篇、BAIR、CS224V L1、CS2680 L1</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ PART I ============ -->
+<div class="part-head">
+  <p>Part I · 模型</p>
+  <h2>先認識引擎</h2>
+  <p class="sub">Agent 的每一步都是一次 LLM 推論。先把推論的基本假設講清楚，後面談迴圈和停止條件才有依據。</p>
+</div>
+
+<section id="model">
+  <h2><span class="num">1</span>LLM 是會抽樣的條件機率分布</h2>
+  <p>語言模型定義的是一段 token 序列的機率，並用連鎖律拆成「給定前文，下一個 token 的機率」相乘 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=7" target="_blank" rel="noopener">CS329Z L2 p.7–9</a> <a class="src" href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">Welleck et al. §2.2</a>。CS329Z 的例句 "The class was about agents ." 把每個條件機率連乘，結果是 1.2e-17，所以實務上會改用 log 機率相加 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=8" target="_blank" rel="noopener">CS329Z L2 p.8</a>。</p>
+  <p>生成本身就是一個迴圈：預測下一個 token 的分布，挑一個 token 接回前文，再預測下一個 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=10" target="_blank" rel="noopener">CMU L1 p.10</a>。11-664/763 的課堂程式把這個迴圈寫成四步：</p>
+  <blockquote><span class="en">1. Start with a beginning token 2. Use conditional probabilities to sample the next word 3. Update the current context and repeat 4. Continue until we reach an end token or maximum length</span><footer><a href="https://github.com/neubig/lminference-fall2025-code/tree/main/02-generation-basics" target="_blank" rel="noopener">11-664/763 · 02-generation-basics/probability.py</a></footer></blockquote>
+  <p>這四步後面還會再出現一次。Agent 迴圈的骨架跟它一樣，只是「下一個 token」換成「下一個動作」，「接回前文」換成「把環境的回應接回脈絡」。</p>
+
+  <h3>解碼設定是系統設定的一部分</h3>
+  <p>模型不一定要選機率最高的 token。Greedy、top-k、top-p（nucleus）、temperature、beam search 是不同的取捨：temperature 和 top-p/top-k 增加多樣性；數學與程式較適合低溫，創意寫作可以提高多樣性；beam search 的時間與記憶體成本較高 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=18" target="_blank" rel="noopener">CS329Z L2 p.18–22</a>。Temperature 趨近 0 等於 greedy，等於 1 是照模型原本的分布抽樣，越大於 1 就越接近均勻抽樣 <a class="src" href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">Welleck et al. §3.3</a>。11-664/763 的 <code>probability.py</code> 另外示範：如果不是照真實分布抽樣（例如 T=0.5），用樣本頻率估出來的機率會有偏差。</p>
+  <p>Welleck 等人把「生成」定義成模型、輸入與解碼參數三者一起決定的分布 <a class="src" href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">Welleck et al. §2.2</a>。換句話說，我們觀察到的「模型行為」其實是模型 × prompt × 解碼設定的結果。他們也提醒，常見的 API 越來越不提供 next-token 分布，使用者多半只能透過 temperature 等參數間接控制 <a class="src" href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">Welleck et al. §3.3</a>。</p>
+
+  <h3>機率最高不等於最好</h3>
+  <p>直接找機率最高的序列（MAP 解碼）會出問題：機器翻譯的研究發現輸出會偏短，甚至回傳空序列；greedy 也可能陷入重複。文獻把這類現象稱為 "inadequacy of the mode" <a class="src" href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">Welleck et al. §3.1</a>。11-664/763 第一堂課的程式對同一個 prompt 抽樣 100 次、依 log 機率排序，結論之一是："High-probability completions tend to be more generic, while low-probability ones are more specific or creative" <a class="src" href="https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro" target="_blank" rel="noopener">01-lm-intro/qwen_completions.py</a>。</p>
+
+  <h3>推理也是 token</h3>
+  <p>Chain-of-thought（CoT）讓模型在答案之前先產生中間推理，這些 token 會成為後續預測的脈絡 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=10" target="_blank" rel="noopener">CMU L1 p.10</a>。CoT 原論文的做法是把 few-shot 範例從〈輸入, 輸出〉改成〈輸入, 推理過程, 輸出〉，PaLM 540B 在 GSM8K 上從 17.9% 提升到 56.9%；但這個效果大約在 100B 參數以上才出現，小模型反而會寫出「通順但不合邏輯」的推理 <a class="src" href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Wei et al. §3.2、附錄 Table 1</a>。CoT 是 CS224V 閱讀清單 §1.2 的必讀 <a class="src" href="https://web.stanford.edu/class/cs224v/CS224V_Readings.pdf" target="_blank" rel="noopener">CS224V 閱讀清單</a>。它只有推理，沒有接觸外部世界，這一點在第 4 節會成為 ReAct 的出發點。</p>
+
+  <h3>脈絡有上限，而且越長越貴</h3>
+  <ul>
+    <li>Transformer 的解碼器是自迴歸的：每一步都把先前產生的符號當成額外輸入；self-attention 每層的計算量是 O(n²·d) <a class="src" href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al. §3、Table 1</a>。這篇是 CS224V §1.1 的必讀 <a class="src" href="https://web.stanford.edu/class/cs224v/CS224V_Readings.pdf" target="_blank" rel="noopener">CS224V 閱讀清單</a>。</li>
+    <li>脈絡長度的上限來自訓練時學到的位置編碼，而不是架構本身規定的 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=85" target="_blank" rel="noopener">CS329Z L2 p.85</a>；完整 softmax attention 的 KV cache 隨脈絡長度線性成長 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=87" target="_blank" rel="noopener">CS329Z L2 p.87</a>。</li>
+    <li>脈絡越長，模型越容易漏看其中的資訊（context rot），Anthropic 因此把脈絡當成「邊際效益遞減的有限資源」 <a class="src" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Anthropic, Context Engineering</a> <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=163" target="_blank" rel="noopener">CS329Z L2 p.163–164</a>。</li>
+  </ul>
+  <p>CS329Z 第 2 講把這些機制的意義直接連到 Agent："Developing the harness and scaffolding around your particular model's strengths and weaknesses will make you a better agent engineer!" <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=91" target="_blank" rel="noopener">CS329Z L2 p.91</a></p>
+
+  <h3>同樣的輸入，不保證同樣的輸出</h3>
+  <p>CS2680 指出 AI 運算本身就不確定：浮點數加法不滿足結合律，batch 大小、kernel 選擇（autotuning）、硬體世代都可能讓矩陣乘法差在小數點後第 7 位，進而改變下一個 token <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=31" target="_blank" rel="noopener">CS2680 L1 p.31</a>。所以就算把 temperature 設成 0，輸出也不一定相同。</p>
+
+  <h3>LLM 的強項與弱項</h3>
+  <p>CS2680 稱 LLM 是「奇怪的電腦」：記憶大量知識、處理語言、模式比對、寫程式的能力超越常人，卻不擅長持久記憶、可靠理解脈絡、避免幻覺、知道自己不知道什麼，也容易受對抗輸入影響 <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=37" target="_blank" rel="noopener">CS2680 L1 p.37</a>。CS224V 則把 LLM 的弱點歸因於「下一個詞預測」的訓練方式，並列出補法：新資訊與長尾資訊靠 RAG，長指令、長文件、長時程與長脈絡靠脈絡管理（例如自動壓縮） <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=13" target="_blank" rel="noopener">CS224V L1 p.13</a>。這些弱點正是 Agent 系統要在模型外面補的東西。</p>
+
+  <div class="callout">
+    <h4>給 Agent 建構者的五個推論假設</h4>
+    <ol>
+      <li><strong>每一步都是抽樣。</strong>同一個 prompt 可能得到不同輸出，Agent 的每一步推理也一樣。</li>
+      <li><strong>行為 = 模型 × prompt × 解碼設定。</strong>換 temperature 或解碼法，結果可能大幅改變，這些設定要記錄下來。</li>
+      <li><strong>機率高不等於正確或好用。</strong>模型的自信需要另外驗證。</li>
+      <li><strong>何時結束是外層規則決定的。</strong>遇到結束 token、長度上限，都是解碼演算法的停止條件；到了 Agent 層也一樣要另外訂。</li>
+      <li><strong>脈絡有上限、越長越貴、越容易漏看。</strong>每多一步迴圈，脈絡就更長。</li>
+    </ol>
+    <p class="note">整理自 11-664/763 第 1、2 堂的課堂程式與 Welleck et al. §2–3、CS329Z L2、CS2680 L1，條列方式是本頁的歸納。</p>
+  </div>
+</section>
+
+<!-- ============ PART II ============ -->
+<div class="part-head">
+  <p>Part II · 迴圈</p>
+  <h2>從模型到 Agent</h2>
+  <p class="sub">把 LLM 接上可以觀察的環境、可以執行的動作，再放進一個會停的迴圈裡。</p>
+</div>
+
+<section id="definition">
+  <h2><span class="num">2</span>什麼是 Agent：七種說法，一個骨架</h2>
+  <p>各課對 Agent 的定義用詞不同，但可以對齊到同一組元素。</p>
+  <div class="table-wrap wide">
+    <table>
+      <thead><tr><th>出處</th><th>定義（原文）</th><th>強調的面向</th></tr></thead>
+      <tbody>
+        <tr><td>Russell &amp; Norvig，經 CMU L1 與 CS329Z L1 引用</td><td>"An agent is anything that can be viewed as perceiving its environment through sensors and acting upon that environment through actuators." <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=9" target="_blank" rel="noopener">CMU L1 p.9</a> <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=21" target="_blank" rel="noopener">CS329Z L1 p.21</a></td><td>感知與行動</td></tr>
+        <tr><td>CMU 11-768 課程首頁</td><td>"systems that use large language models to perceive, reason, plan, and act over many steps" <a class="src" href="https://www.cmu-agents.com/#/" target="_blank" rel="noopener">cmu-agents.com</a></td><td>多步、與環境互動</td></tr>
+        <tr><td>CS329Z L1</td><td>Anatomy of an Agent：LLM Core、Planning &amp; Reasoning、Memory、Tools、Environment；對環境 observe、act <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=29" target="_blank" rel="noopener">CS329Z L1 p.29–30</a></td><td>元件</td></tr>
+        <tr><td>CS2680 L1</td><td>"An AI agent is an autonomous software system that uses an AI model to reason about a goal, use external tools, and execute multi-step actions until a task is finished"，步驟為 plan、act、observe、adapt、deliver <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=36" target="_blank" rel="noopener">CS2680 L1 p.36</a></td><td>直到任務完成</td></tr>
+        <tr><td>Anthropic, Building Effective Agents</td><td>"systems where LLMs dynamically direct their own processes and tool usage"；"typically just LLMs using tools based on environmental feedback in a loop" <a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic 2024</a></td><td>由模型決定流程</td></tr>
+        <tr><td>Anthropic, Context Engineering</td><td>"LLMs autonomously using tools in a loop" <a class="src" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Anthropic 2025</a></td><td>自主程度隨模型能力擴大，合適程度依任務而定</td></tr>
+        <tr><td>BAIR, Compound AI Systems</td><td>"a system that tackles AI tasks using multiple interacting components, including multiple calls to models, retrievers, or external tools"，相對於 "an AI Model is simply a statistical model" <a class="src" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" target="_blank" rel="noopener">Zaharia et al. 2024</a></td><td>模型與系統的界線</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>把定義套到 coding agent 上</h3>
+  <p>CMU 第 1 講把 Russell &amp; Norvig 的框架對應到今天的 LLM Agent <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=9" target="_blank" rel="noopener">CMU L1 p.9</a>：</p>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><td>Environment</td><td>a repository, website, application, or workflow</td></tr>
+        <tr><td>State / Observations</td><td>messages, file contents, webpages, screenshots, and tool results</td></tr>
+        <tr><td>Actions</td><td>replies, file edits, shell commands, API calls, and mouse or keyboard events</td></tr>
+        <tr><td>Reward</td><td>passing test cases, satisfying LLM-as-a-judge rubrics, positive user feedback</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Agent、助理、bot 的差別</h3>
+  <p>CS2680 第 1 講的選讀投影片引用 Google Cloud 的整理：Agent 主動、以目標為導向、自己做決定；AI 助理回應使用者的要求，可以建議動作，但由使用者決定；bot 依預先定義的規則回應觸發 <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=49" target="_blank" rel="noopener">CS2680 L1 p.49–50</a>。</p>
+  <p>綜合以上，本頁之後用的骨架是：<strong>目標、環境、可觀察的狀態、可執行的動作、回饋、何時結束</strong>。</p>
+</section>
+
+<section id="tools">
+  <h2><span class="num">3</span>動作也是 token：工具呼叫怎麼運作</h2>
+  <p>LLM 只會讀 token、吐 token。它要對環境做事，靠的是工具呼叫，而工具呼叫本身也只是一串 token。</p>
+  <ol>
+    <li><strong>定義工具。</strong>工具是一個有型別的介面：名稱、描述，加上參數的 JSON Schema；chat template 會把它轉成文字放進 prompt <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=11" target="_blank" rel="noopener">CMU L1 p.11</a>。</li>
+    <li><strong>模型提出呼叫。</strong>模型輸出一段指名工具與參數的 token，例如 <code>read_file</code> 加上 <code>{"path":"test.py"}</code> <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=12" target="_blank" rel="noopener">CMU L1 p.12</a>。</li>
+    <li><strong>Harness 執行。</strong>外層程式解析、驗證並執行這個呼叫，再把結果包成 observation token 送回模型 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=13" target="_blank" rel="noopener">CMU L1 p.13</a>。</li>
+  </ol>
+  <p>CS329Z 把一次呼叫拆成 Select → Arguments → Validate → Execute：從脈絡裡的工具 schema 選工具、依任務填參數、用 schema 檢查或 constrained decoding 驗證、在沙箱中執行，結果再回到脈絡 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=58" target="_blank" rel="noopener">CS329Z L1 p.58</a>。</p>
+  <p>重點是<strong>模型從不直接碰環境</strong>。分析 Claude Code 原始碼的論文寫道："The model never directly accesses the filesystem, runs shell commands, or makes network requests." <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive into Claude Code §3.1</a> CS146S 的講者在示範影片裡說得更白：寫在 system prompt 裡的是「你可以使用這些工具」，但真正執行的是我們 <a class="src" href="https://www.youtube.com/watch?v=s7ZzkdvCMDY&amp;t=1076s" target="_blank" rel="noopener">CS146S 影片 17:56</a>。</p>
+
+  <h3>在 API 層長什麼樣子</h3>
+  <p>以 Anthropic Messages API 為例：request 帶一份 <code>tools</code>（每個有 name、description、input_schema）；模型回傳 <code>tool_use</code> 區塊（含 id、name、input）；使用者端執行後，在下一則 user 訊息放 <code>tool_result</code>，用 <code>tool_use_id</code> 對回原本的呼叫。回應的 <code>stop_reason</code> 會是 <code>tool_use</code>、<code>end_turn</code>、<code>max_tokens</code> 等值，harness 據此決定要不要繼續 <a class="src" href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener">Messages API</a>。</p>
+  <p>JSON 不是唯一的格式。CMU 第 1 講提到，模型也可以直接寫 bash 或 Python 當作動作，講者說之後幾講會看到，這種做法常常比產生 JSON 更有效率，但也有取捨 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=1313s" target="_blank" rel="noopener">CMU L1 錄影 21:53</a>。mini-swe-agent 就只給模型一個 bash 工具 <a class="src" href="https://github.com/swe-agent/mini-swe-agent" target="_blank" rel="noopener">mini-swe-agent README</a>。</p>
+
+  <h3>會用工具，還不等於 Agent</h3>
+  <p>Toolformer 讓模型以自監督的方式學會「何時呼叫哪個 API、帶什麼參數」：先讓模型在文字中插入候選呼叫並實際執行，只保留那些「把呼叫和結果放進前文後，後續 token 的預測損失明顯下降」的呼叫，再拿來微調 <a class="src" href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Schick et al. §2</a>。以 6.7B 的 GPT-J 微調成的 Toolformer，在數學題上多半會呼叫計算機，ASDiv 分數從原始 GPT-J 的 7.5 提升到 40.4，高於 GPT-3 175B 的 14.0；關掉 API 呼叫時則是 14.8 <a class="src" href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Table 4</a>。</p>
+  <p>但 Toolformer 每筆輸入最多只呼叫一次 API，作者的理由是避免模型「一直呼叫 API 卻不產生輸出」 <a class="src" href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">§4.2</a>；它也不能把一個工具的輸出接到另一個工具，不能依結果改寫查詢 <a class="src" href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">§7</a>。它有行動與回饋，卻只有一步，沒有迴圈。</p>
+
+  <h3>工具要配合模型的能力</h3>
+  <p>Claude Code 團隊的 Thariq 說，建構 harness 最難的部分之一是設計動作空間，原則是 "give it tools that are shaped to its own abilities"，而方法是讀模型的輸出、做實驗 <a class="src" href="https://x.com/trq212/status/2027463795355095314" target="_blank" rel="noopener">Lessons from Building Claude Code</a>。Anthropic 在做 SWE-bench agent 時也發現，花在調工具的時間比調整體 prompt 還多 <a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building Effective Agents，附錄 2</a>。工具設計是單元 02 的主題。</p>
+</section>
+
+<section id="loop">
+  <h2><span class="num">4</span>Agent 就是放在迴圈裡的模型</h2>
+  <p>CMU 第 1 講的標題直接寫："An agent is a model in a loop." <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=14" target="_blank" rel="noopener">CMU L1 p.14</a> 每一步，模型讀進任務、可用工具與至今的歷史，產生推理和一或多個工具呼叫；呼叫在環境中執行，結果加進歷史，環境也因此改變；然後重複 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=1497s" target="_blank" rel="noopener">CMU L1 錄影 24:57</a>。</p>
+
+  <figure>
+    <div class="diagram">
+      <svg viewBox="0 0 720 300" role="img" aria-labelledby="loop-title loop-desc">
+        <title id="loop-title">Agent 迴圈</title>
+        <desc id="loop-desc">脈絡送入模型，模型提出工具呼叫，harness 在環境中執行，觀察結果回到脈絡；模型不再呼叫工具或達到上限時停止。</desc>
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="ahm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-mute" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+        <rect class="box" x="16" y="86" width="176" height="112" rx="10"/>
+        <text class="t-title" x="32" y="114">脈絡</text>
+        <text class="t-body" x="32" y="140">任務與 system prompt</text>
+        <text class="t-body" x="32" y="160">工具清單</text>
+        <text class="t-body" x="32" y="180">至今的動作與觀察</text>
+
+        <rect class="box-hot" x="270" y="20" width="180" height="92" rx="10"/>
+        <text class="t-title" x="286" y="48">模型（LLM）</text>
+        <text class="t-body" x="286" y="74">推理：下一步做什麼</text>
+        <text class="t-body" x="286" y="94">輸出：回覆或工具呼叫</text>
+
+        <rect class="box" x="530" y="20" width="174" height="92" rx="10"/>
+        <text class="t-title" x="546" y="48">Harness</text>
+        <text class="t-body" x="546" y="74">解析、驗證、權限</text>
+        <text class="t-body" x="546" y="94">執行工具</text>
+
+        <rect class="box" x="530" y="170" width="174" height="80" rx="10"/>
+        <text class="t-title" x="546" y="198">環境</text>
+        <text class="t-body" x="546" y="222">檔案、shell、網頁、</text>
+        <text class="t-body" x="546" y="240">API、使用者</text>
+
+        <rect class="box-stop" x="276" y="168" width="168" height="56" rx="10"/>
+        <text class="t-title" x="292" y="192">停止</text>
+        <text class="t-body" x="292" y="212">回覆使用者、交出結果</text>
+
+        <path class="arrow" d="M192 112 C 225 90, 240 70, 266 66" marker-end="url(#ah)"/>
+        <text class="t-label" x="200" y="74">送入模型</text>
+        <path class="arrow" d="M450 66 L526 66" marker-end="url(#ah)"/>
+        <text class="t-label" x="460" y="58">工具呼叫</text>
+        <path class="arrow" d="M617 112 L617 166" marker-end="url(#ah)"/>
+        <text class="t-label" x="626" y="144">執行</text>
+        <path class="arrow" d="M530 232 L470 232 C 460 232, 456 270, 446 270 L 120 270 C 104 270, 104 260, 104 202" marker-end="url(#ah)"/>
+        <text class="t-label" x="160" y="290">觀察：工具結果、錯誤訊息、畫面，接回脈絡</text>
+        <path class="arrow-mute" d="M360 112 L360 164" marker-end="url(#ahm)"/>
+        <text class="t-mute" x="370" y="138">不再呼叫工具</text>
+        <text class="t-mute" x="370" y="154">或達到上限</text>
+      </svg>
+    </div>
+    <figcaption>本頁依 CMU L1 p.13–14、CS329Z L1 p.30、Anthropic〈Building Effective Agents〉的 autonomous agent 圖，以及 CS146S 9/24 投影片 p.7 重畫。只有「模型」那一格是 LLM，其他都是外層程式與環境。</figcaption>
+  </figure>
+
+  <h3>ReAct：把推理和行動交錯</h3>
+  <p>ReAct 把 Agent 寫成標準的序列決策：時間 t 時收到觀察 o<sub>t</sub>，依照到目前為止的脈絡 c<sub>t</sub> 選出動作 a<sub>t</sub>。它的關鍵一步，是把動作空間擴充為「原本的動作 ∪ 語言」：</p>
+  <blockquote><span class="en">"An action ât ∈ L in the language space, which we will refer to as a thought or a reasoning trace, does not affect the external environment, thus leading to no observation feedback."</span><span class="zh">思考也是一種動作，只是它只更新脈絡，不改變環境，也不會換來觀察。</span><footer><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Yao et al., ReAct §2</a></footer></blockquote>
+  <p>CS329Z 第 1 講用 HotpotQA 的例子示範 Thought / Act / Obs 交錯：問 Apple Remote 原本控制的程式還能用什麼裝置操作。模型先搜尋 Apple Remote，得知是 Front Row；搜尋 Front Row 找不到，改搜 Front Row (software)；最後 <code>Finish[keyboard function keys]</code>。只靠推理的 CoT 則回答了錯的答案 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=35" target="_blank" rel="noopener">CS329Z L1 p.35–36</a>。</p>
+  <p>論文的數字值得一起看，因為它同時說明了迴圈的好處和限制 <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct Table 1–4</a>：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>任務</th><th>結果</th><th>讀法</th></tr></thead>
+      <tbody>
+        <tr><td>FEVER（事實查核）</td><td>ReAct 60.9 &gt; CoT 56.3</td><td>需要外部事實時，行動有幫助</td></tr>
+        <tr><td>HotpotQA（多跳問答）</td><td>ReAct 27.4 &lt; CoT 29.4；兩者依規則切換時最好，35.1</td><td>只靠內部知識就能推理時，迴圈不一定划算</td></tr>
+        <tr><td>HotpotQA 錯誤分析</td><td>CoT 的失敗有 56% 是幻覺，ReAct 是 0%；ReAct 的失敗有 47% 是推理錯誤，包括重複同樣的動作跳不出來</td><td>接觸環境減少幻覺，但迴圈本身會打轉</td></tr>
+        <tr><td>ALFWorld（文字遊戲環境）</td><td>ReAct 71%，Act（沒有思考）45%，模仿學習的 BUTLER 37%（都是多次試驗中最好的一次；ReAct 平均 57%）</td><td>長時程任務需要推理來追蹤子目標</td></tr>
+        <tr><td>WebShop（購物網站）</td><td>成功率 ReAct 40.0，Act 30.1，人類專家 59.6</td><td>仍明顯落後人類</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>迴圈在程式裡的樣子</h3>
+  <p>CMU 第 1 講用 mini-swe-agent 的程式碼展示「最小的 ReAct 迴圈」 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=15" target="_blank" rel="noopener">CMU L1 p.15</a>：<code>run()</code> 先放入 system 與任務訊息，接著 <code>while True: self.step()</code>；<code>step()</code> 就是 <code>execute_actions(query())</code>，先問模型，再執行它提出的動作並把觀察加回訊息。mini-swe-agent 的 README 把設計原則寫得很清楚：只有 bash 一個工具、歷史完全線性（每一步只是把訊息往後加）、每個動作用 <code>subprocess.run</code> 獨立執行 <a class="src" href="https://github.com/swe-agent/mini-swe-agent" target="_blank" rel="noopener">mini-swe-agent README</a>。CMU 的作業 1 就是實作並擴充一個類似的控制器 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=15" target="_blank" rel="noopener">CMU L1 p.15</a>。</p>
+  <p>CS146S 第 1 週用大約 200 行 Python 做出一個 coding agent，只有 <code>read_file</code>、<code>list_files</code>、<code>edit_file</code> 三個工具 <a class="src" href="https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view?usp=drive_link" target="_blank" rel="noopener">CS146S 9/22 Completed code</a>。它有兩層迴圈：外層等使用者輸入，內層讓模型一直工作；模型回應裡有 <code>tool:</code> 開頭的行就執行工具、把 <code>tool_result(...)</code> 加回對話，沒有就把回應印出來、回到外層。投影片把同樣的步驟畫成使用者、harness、LLM 與工具四方的關係（工具名稱寫作 Read_file、List_dir、Edit_file） <a class="src" href="https://docs.google.com/presentation/d/1uztIhjHAG6O_9QOD1N_3wdhwhABml1fANXEN2dGwdbg/edit?usp=drive_link" target="_blank" rel="noopener">CS146S 9/22 p.12–13</a>。講者在影片裡指出，還沒接上工具時，這個迴圈 "It's just a chatbot really" <a class="src" href="https://www.youtube.com/watch?v=s7ZzkdvCMDY&amp;t=1013s" target="_blank" rel="noopener">CS146S 影片 16:53</a>；接上工具後，請它修改 <code>hello.py</code>，模型會自己先讀檔再編輯 <a class="src" href="https://www.youtube.com/watch?v=s7ZzkdvCMDY&amp;t=2536s" target="_blank" rel="noopener">影片 42:16</a>，步驟數由模型決定。</p>
+  <p>正式產品也是同一個骨架。分析 Claude Code 原始碼的論文開宗明義："The core of the system is a simple while-loop that calls the model, runs tools, and repeats. Most of the code, however, lives in the systems around this loop" <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive into Claude Code，摘要</a>，並說這個迴圈遵循 ReAct 的模式 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">§4.1</a>。</p>
+
+  <h3>從模型到 Agent 的階梯</h3>
+  <p>把這一節和第 1 節的教材依序排起來，每一階都比前一階多一樣東西：</p>
+  <ol class="ladder">
+    <li><div><h4>Transformer 解碼器</h4><p>給定前文，產生下一個 token 的分布。<span class="gap">沒有工具，也沒有環境。</span> <a class="src" href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Vaswani et al.</a></p></div></li>
+    <li><div><h4>GPT-3 的 few-shot</h4><p>只用文字描述任務和示範，不更新權重就能完成任務。<span class="gap">仍是一次呼叫。</span> <a class="src" href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">Brown et al.，摘要</a></p></div></li>
+    <li><div><h4>Chain-of-thought</h4><p>先寫推理再回答，困難題目明顯進步。<span class="gap">沒有外部資訊；ReAct 對 HotpotQA 的錯誤分析中，CoT 的失敗有 56% 來自幻覺。</span> <a class="src" href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Wei et al.</a> <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct Table 2</a></p></div></li>
+    <li><div><h4>Toolformer</h4><p>生成途中呼叫 API，把結果接回前文。<span class="gap">每筆輸入最多一次呼叫，不能串接，也不能互動。</span> <a class="src" href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Schick et al.</a></p></div></li>
+    <li><div><h4>ReAct</h4><p>Thought、Action、Observation 交錯的閉迴圈，問答任務用 <code>finish[]</code> 結束。<span class="gap">會重複打轉，搜尋失敗時容易偏離。</span> <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">Yao et al.</a></p></div></li>
+    <li><div><h4>mini-swe-agent 與 Claude Code</h4><p>以 shell 為動作空間、線性歷史，加上步數、花費上限與人工確認；正式產品再加上權限、脈絡壓縮、子代理。<span class="gap">這些外圍機制是單元 02、05、08 的主題。</span> <a class="src" href="https://github.com/swe-agent/mini-swe-agent" target="_blank" rel="noopener">mini-swe-agent</a> <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive into Claude Code</a></p></div></li>
+  </ol>
+</section>
+
+<section id="stop">
+  <h2><span class="num">5</span>什麼時候停：停止條件與人的位置</h2>
+  <p>迴圈一定要有出口。Anthropic 的說法是：任務通常在完成時結束，但也常加上停止條件（例如最大迭代次數）來維持控制；執行中，Agent 可以在檢查點或遇到阻礙時暫停，等人類回饋 <a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building Effective Agents</a>。CMU 第 1 講則提到，可以設計一個「完成任務」的工具呼叫，例如傳訊息給使用者，作為結束的訊號 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=1558s" target="_blank" rel="noopener">CMU L1 錄影 25:58</a>。</p>
+  <p>本單元的教材裡，各系統的停止條件如下：</p>
+  <div class="table-wrap wide">
+    <table>
+      <thead><tr><th>系統</th><th>正常結束</th><th>上限與防呆</th><th>人的位置</th></tr></thead>
+      <tbody>
+        <tr><td>Toolformer</td><td>生成結束</td><td>每筆輸入最多呼叫 1 次 API <a class="src" href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">§4.2</a></td><td>無</td></tr>
+        <tr><td>ReAct</td><td><code>finish[answer]</code>（問答任務）</td><td>ReAct→CoT-SC 版本：HotpotQA 7 步、FEVER 5 步內沒有答案，就改用 CoT-SC <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">§3.2</a></td><td>人類可以直接修改某一步的 thought，改變後續行為 <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">附錄 A.3</a></td></tr>
+        <tr><td>mini-swe-agent</td><td>動作輸出的第一行是 <code>COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT</code>，且 return code 為 0</td><td>花費上限（預設 3 美元）；步數與執行時間上限可設定（預設關閉）；連續 3 次格式錯誤也會停</td><td>互動模式預設的 <code>confirm</code> 下，未列入白名單的指令都要使用者確認 <a class="src" href="https://github.com/swe-agent/mini-swe-agent" target="_blank" rel="noopener">原始碼</a></td></tr>
+        <tr><td>CS146S 200 行 agent</td><td>模型回應裡沒有 <code>tool:</code> 行</td><td>沒有上限</td><td>Ctrl-C 結束整個程式 <a class="src" href="https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view?usp=drive_link" target="_blank" rel="noopener">程式碼</a></td></tr>
+        <tr><td>Claude Code</td><td>回應裡沒有 <code>tool_use</code></td><td>最大回合數、脈絡溢出、hook 介入、使用者中斷 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive §4.5</a></td><td>權限規則以拒絕優先、其次詢問 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">§3.1</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>CS329Z 第 3 講談 RAG 的失敗模式時，把「沒有停止規則」（缺乏明確的完成條件）列為迴圈端的問題，與「早期錯誤影響後續決策」、prompt injection 並列 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf#page=63" target="_blank" rel="noopener">CS329Z L3 p.63</a>。</p>
+
+  <h3>哪些事可以讓 Agent 自己做</h3>
+  <p>CMU 第 1 講請全班替六個任務投票：Autonomous、Ask first，還是 Never <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=4" target="_blank" rel="noopener">CMU L1 p.4</a>。</p>
+  <ul>
+    <li>診斷網店結帳為什麼開始失敗</li>
+    <li>撰寫並寄出產品發表信給 50,000 位顧客</li>
+    <li>收集稅務文件、準備並申報 2025 年的所得稅</li>
+    <li>把付款 API 從 Python 遷移到 Rust，且不能弄壞手機端結帳</li>
+    <li>喜歡的樂團來附近開演唱會時，幫我買票</li>
+    <li>根據一週的血糖紀錄調整胰島素劑量</li>
+  </ul>
+  <p>依錄影自動字幕，投票結果因任務而異：診斷網店問題時，多數人願意讓 Agent 自己做；寄信給五萬人時，「先問」勝出；報稅和調整胰島素，多數人選 Never <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=245s" target="_blank" rel="noopener">CMU L1 錄影 04:05</a>。CS2680 則把 AI 寫程式的自主程度分成 0 到 5 級，從完全手寫，到 AI 寫全部、用測試驗證，再到多個子代理平行分工 <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=26" target="_blank" rel="noopener">CS2680 L1 p.26</a>。</p>
+
+  <h3>案例：寫在 prompt 裡的「先確認」消失了</h3>
+  <p>CMU 第 1 講與 CS329Z 第 2 講都引用同一起事件 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=3" target="_blank" rel="noopener">CMU L1 p.3</a> <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=171" target="_blank" rel="noopener">CS329Z L2 p.171</a>：一位使用者請 OpenClaw 建議哪些郵件可以刪，並要求在使用者同意前不要動手。信箱太大，觸發了脈絡壓縮（compaction），Agent 失去了 "confirm before acting" 這條指令，開始自行刪信；使用者在對話中喊停也沒用，最後只能把主機上的行程（process）全部砍掉。CMU 的講者在錄影中講述這起事件 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=123s" target="_blank" rel="noopener">CMU L1 錄影 02:03</a>，並解讀為：模型壓縮了先前的脈絡，因此弄丟了不要刪信的指示 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=184s" target="_blank" rel="noopener">03:04</a>。</p>
+  <p>導讀觀點：停止條件和「何時要先問」如果只寫在 prompt 裡，就會跟著脈絡一起被壓縮、被稀釋。Dive into Claude Code 也區分了兩種控制：CLAUDE.md 這類寫進脈絡的指示，模型「是否遵守」是機率性的；權限規則由 harness 執行，才是確定的 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive §7.2</a>。</p>
+</section>
+
+<!-- ============ PART III ============ -->
+<div class="part-head">
+  <p>Part III · 系統</p>
+  <h2>什麼時候用迴圈，迴圈外還需要什麼</h2>
+  <p class="sub">能做出一個 Agent 不難，難的是判斷該不該用 Agent，以及讓它在真實環境裡可靠地運作。</p>
+</div>
+
+<section id="workflow">
+  <h2><span class="num">6</span>固定流程，還是自主迴圈？</h2>
+  <p>CS329Z 第 1 講用一個問題劃分兩者："Who decides the steps?" <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=56" target="_blank" rel="noopener">CS329Z L1 p.56</a></p>
+  <ul>
+    <li><strong>Workflow</strong>：程式碼決定步驟，例如 Agentless、AlphaCode 2。AlphaCode 2 對每一題產生最多一百萬個解，再過濾與評分。</li>
+    <li><strong>Agent</strong>：LLM 決定步驟，例如 SWE-agent。</li>
+  </ul>
+  <p>兩者都是 compound AI system，也就是「LLM 加上其他元件」。BAIR 的文章用另一種說法問同一件事：整體的控制邏輯應該寫在傳統程式碼裡，還是交給 AI 模型驅動 <a class="src" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" target="_blank" rel="noopener">Zaharia et al.</a>？文中的範例表正好可以對照：AlphaCode 2 的流程是固定的取樣、過濾、評分；ChatGPT Plus 則是 "the LLM determines when and how to call each tool as it responds"。CS329Z 的課程首頁把這看成一條光譜："the full spectrum from simple LLM pipelines to compound AI systems to autonomous agents" <a class="src" href="https://cs329z.stanford.edu/index.html" target="_blank" rel="noopener">CS329Z 首頁</a>。</p>
+
+  <h3>Anthropic 的判準</h3>
+  <p>Anthropic 把兩者合稱 agentic systems，但在架構上區分 <a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building Effective Agents</a>：</p>
+  <blockquote><span class="en">"Workflows are systems where LLMs and tools are orchestrated through predefined code paths. Agents, on the other hand, are systems where LLMs dynamically direct their own processes and tool usage, maintaining control over how they accomplish tasks."</span></blockquote>
+  <p>他們的建議依序是：</p>
+  <ol>
+    <li>先找最簡單的解法，必要時才增加複雜度，這可能代表根本不做 agentic system。很多應用只要把單次 LLM 呼叫配上檢索和 in-context 範例調好就夠了。</li>
+    <li>任務定義清楚、要可預測與一致時，用 workflow。</li>
+    <li>開放式問題、步數難以預測、沒辦法寫死路徑時，才用 Agent。代價是成本較高、錯誤會累積，因此要在沙箱裡大量測試並加上防護。</li>
+  </ol>
+  <p>文中列了五種常見的 workflow：</p>
+  <div class="table-wrap wide">
+    <table>
+      <thead><tr><th>模式</th><th>做法</th><th>適用情境</th></tr></thead>
+      <tbody>
+        <tr><td>Prompt chaining</td><td>把任務拆成固定的步驟，每一步處理上一步的輸出，中間可以加程式檢查</td><td>任務能乾淨地拆成固定子任務</td></tr>
+        <tr><td>Routing</td><td>先分類輸入，再交給專門的後續流程</td><td>有明確類別且分類準確，例如客服分流、簡單題交給小模型</td></tr>
+        <tr><td>Parallelization</td><td>拆成獨立子任務平行處理，或同一任務跑多次再投票</td><td>要速度，或要多個視角提高信心</td></tr>
+        <tr><td>Orchestrator-workers</td><td>中央 LLM 動態拆解任務、分派給 worker，再彙整結果</td><td>事先不知道需要哪些子任務</td></tr>
+        <tr><td>Evaluator-optimizer</td><td>一個 LLM 產生結果，另一個評估並回饋，反覆修改</td><td>有清楚的評估標準，迭代能帶來可量測的改善</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>用詞要對齊：Ng 的 "agent workflow"</h3>
+  <p>Andrew Ng 主張 agent workflow 帶來的進步可能超過下一代模型：在 HumanEval 上，GPT-3.5 zero-shot 是 48.1%，GPT-4 zero-shot 是 67.0%，而 GPT-3.5 放進 agent 迴圈最高可以到 95.1%。Ng 把設計模式分成 Reflection、Tool Use、Planning、Multi-agent collaboration 四類 <a class="src" href="https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance/" target="_blank" rel="noopener">Agentic Design Patterns Part 1</a>。要注意的是，Ng 所說的 agent workflow 泛指「多步、反覆修改」的流程。Ng 舉的寫作例子（擬大綱、決定要不要上網搜尋、寫初稿、檢查、修改）裡，「要不要搜尋」已經交給模型判斷；但只要步驟順序與修改輪數由程式寫死，依 Anthropic 的定義仍屬於 workflow，只有連「下一步做什麼」「改幾輪」都交給模型，才算 Agent。圖中 95.1% 這類數字來自不同團隊、不同方法，不是受控比較。</p>
+
+  <h3>高風險場景：把問題拆成可靠的 LLM 任務</h3>
+  <p>CS224V 的出發點是：今天的 AI Agent 還沒有被部署到醫療、科學、金融、法律這些高風險服務 <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=3" target="_blank" rel="noopener">CS224V L1 p.3</a>。這一講的基本概念是 "Decompose problems into reliable LLM tasks" <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=15" target="_blank" rel="noopener">CS224V L1 p.15</a>。例子是 WikiChat：用 7 個 prompt 組成固定流程（產生查詢並檢索、過濾文件、生成回答、抽出主張、逐一查證、起草、修飾），LLM 呼叫次數是 5 + n + c（n 為檢索到的文件數，c 為主張數） <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=19" target="_blank" rel="noopener">p.19</a>。在真實使用者評估中，GPT-4 的使用者評分 3.4（滿分 5）、事實正確率 42.9%；WikiChat 搭配 GPT-4 是 3.8 與 97.9% <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=24" target="_blank" rel="noopener">p.24</a>。</p>
+  <p>面向客戶的任務型 Agent 也一樣。CS224V 的 Genie Worksheet 主張 "Full specifications are necessary"，而且 "Not just functions to call!" <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=40" target="_blank" rel="noopener">p.40</a>；在真實使用者評估中，GPT-4 在餐廳訂位任務的完成率只有 54.5%，講者認為不夠好 <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=41" target="_blank" rel="noopener">p.41</a>。</p>
+
+  <h3>實務上多半是混合的</h3>
+  <ul>
+    <li>ReAct 論文效果最好的做法，是用固定規則在兩者之間切換：ReAct 在步數上限內沒有答案就改用 CoT-SC；CoT-SC 的多數答案不過半時改用 ReAct <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct §3.2</a>。</li>
+    <li>mini-swe-agent 把建議的工作流程（讀相關檔案、寫重現腳本、修改、驗證、測試邊界情況、提交）寫在 prompt 裡，但下一步實際做什麼由模型決定 <a class="src" href="https://github.com/SWE-agent/mini-swe-agent/blob/main/src/minisweagent/config/default.yaml" target="_blank" rel="noopener">mini-swe-agent default.yaml</a>。</li>
+    <li>Claude Code 的 plan mode 在自主迴圈裡疊上一層固定流程：分成五個階段、除了計畫檔之外只能用唯讀工具，回合只能以提問或送出計畫結束 <a class="src" href="https://drive.google.com/file/d/1ben7eiAjEre_6lNl_QrIVyJZF9X3hPKZ/view" target="_blank" rel="noopener">CS146S 9/24 plan_mode.md</a>。Claude Code 的核心迴圈則保持反應式，主要在委派子代理時用 orchestrator-workers 模式 <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive §4.1</a>。</li>
+    <li>CS329Z 第 3 講的檢索是另一個好例子：傳統的 retriever-reader 一定檢索、取固定的 K 篇 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf#page=13" target="_blank" rel="noopener">CS329Z L3 p.13</a>；agentic RAG 則讓 Agent 決定要不要檢索、查什麼、結果夠不夠好 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf#page=56" target="_blank" rel="noopener">p.56</a>。這是單元 03 的主題。</li>
+    <li>CMU 講者把框架分成兩類：coding agent 的動作空間很廣；LangGraph、CrewAI 這類 orchestrator 用宣告式的工作流程，限制較多但表達力較低。講者認為兩種各有適用的場合 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=3220s" target="_blank" rel="noopener">CMU L1 錄影 53:40</a>。</li>
+  </ul>
+
+  <h3>迴圈什麼時候真的有用</h3>
+  <p>Welleck 等人整理反覆修改（refinement）的研究後，結論是 "refinement presently works best for tasks that either have rich environment feedback or can be reliably evaluated by current language models"。例如 Reflexion 發現，在程式生成上若不執行程式碼，修改幾乎沒有帶來進步 <a class="src" href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">Welleck et al. §4.4</a>。ReAct 自己的分析也指向這點：FEVER 的真假常只差在細節，取得精確的新知識很關鍵；在 HotpotQA 上，搜尋沒拿到有用資訊的情況占錯誤的 23%，模型也很難從中恢復 <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct §3.3</a>。迴圈的價值取決於每一步能從環境拿到多少有用的新資訊。</p>
+
+  <div class="callout">
+    <h4>判斷清單</h4>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>問題</th><th>傾向</th><th>依據</th></tr></thead>
+        <tbody>
+          <tr><td>單次呼叫加檢索與範例就夠嗎？</td><td>夠的話，先不要做 agentic system</td><td><a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic</a></td></tr>
+          <tr><td>步驟能不能事先寫死？</td><td>能的話用 workflow</td><td><a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=56" target="_blank" rel="noopener">CS329Z L1 p.56</a> <a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic</a></td></tr>
+          <tr><td>每一步會從環境拿到新資訊嗎？例如測試結果、搜尋結果、錯誤訊息</td><td>不會的話，迴圈的幫助有限</td><td><a class="src" href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">Welleck §4.4</a> <a class="src" href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct Table 1</a></td></tr>
+          <tr><td>有沒有明確的成功標準？</td><td>沒有的話，迴圈很難判斷何時該停</td><td><a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic 附錄 1</a></td></tr>
+          <tr><td>出錯的代價多高？</td><td>代價高的話，寫清楚規格、固定關鍵步驟、加人工確認</td><td><a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=40" target="_blank" rel="noopener">CS224V L1 p.40</a> <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=4" target="_blank" rel="noopener">CMU L1 p.4</a></td></tr>
+          <tr><td>成本與延遲的預算是多少？</td><td>Agent 用延遲和成本換表現</td><td><a class="src" href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Anthropic</a> <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=41" target="_blank" rel="noopener">CS2680 L1 p.41</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">表格是本頁整理，每一列的依據附在右欄。</p>
+  </div>
+</section>
+
+<section id="system">
+  <h2><span class="num">7</span>Agent 是系統，不只是模型</h2>
+  <p>CMU 講者在錄影裡說，做出一個 Agent 並不難，難的是讓它真的能用 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=1803s" target="_blank" rel="noopener">CMU L1 錄影 30:03</a>。講者列出 Agent 需要的六種能力：準確的工具呼叫、長脈絡下的連貫性、可客製化、複雜任務管理、理解環境、安全 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=17" target="_blank" rel="noopener">CMU L1 p.17</a>。</p>
+
+  <h3>兩條路：訓練模型，或設計 harness</h3>
+  <p>每一種能力都可以從兩邊著手 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=18" target="_blank" rel="noopener">CMU L1 p.18</a>：</p>
+  <ul>
+    <li><strong>LLM training</strong>：透過 pretraining、SFT 或 RL 改變模型的行為，讓能力成為模型本身的一部分。</li>
+    <li><strong>Harness engineering</strong>：改變模型周圍的系統，包括 prompt、工具、記憶與控制流程，並提供脈絡、驗證、重試與安全邊界。能力來自模型與 harness 的組合。</li>
+  </ul>
+  <p>例如長脈絡的連貫性，harness 這邊可以做脈絡壓縮、動態查詢記憶、委派子代理，訓練這邊則是做長脈絡訓練 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=21" target="_blank" rel="noopener">CMU L1 p.21</a>。講者的看法是兩者都重要，而常見的順序是問題先在 harness 層被補起來，之後模型開發者才把它訓練進模型 <a class="src" href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1&amp;t=2235s" target="_blank" rel="noopener">CMU L1 錄影 37:15</a>。CS146S 的講者也說，大家在「投資模型還是投資 harness」之間來回擺盪 <a class="src" href="https://themodernsoftware.dev/materials/9-24-26-transcript.txt" target="_blank" rel="noopener">CS146S 9/24 逐字稿 57:04</a>。</p>
+
+  <h3>一個 Agent 系統有哪些部分</h3>
+  <p>CMU 第 1 講用一張圖說明 "Agents are systems, not just models"，再逐一介紹各部分與常見軟體 <a class="src" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf#page=26" target="_blank" rel="noopener">CMU L1 p.26–31</a>：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>部分</th><th>負責的事</th><th>投影片舉的軟體</th></tr></thead>
+      <tbody>
+        <tr><td>Harness</td><td>管理狀態、工具、記憶與控制流程；驗證動作、處理錯誤；執行權限與安全邊界</td><td>Claude Code、Codex、OpenHands、OpenCode、Pi；LangChain、CrewAI</td></tr>
+        <tr><td>Sandbox</td><td>隔離程式與工具的執行；限制運算、網路與檔案存取；建立可重現的環境</td><td>Docker、Apptainer、Modal、Sail</td></tr>
+        <tr><td>LM inference</td><td>穩定地提供生成；批次處理請求、重用 KV cache</td><td>vLLM、SGLang</td></tr>
+        <tr><td>Training systems</td><td>準備資料、收集 rollout、協調分散式 worker</td><td>SkyRL、Miles</td></tr>
+        <tr><td>Observability</td><td>記錄軌跡與指標；追蹤品質、成本與失敗</td><td>Laminar、MLFlow</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>CS329Z 則把 Agent 工程分成三層：系統（架構設計）、資料（訓練範例、示範、脈絡）、評估（以及指標） <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=55" target="_blank" rel="noopener">CS329Z L1 p.55</a>。</p>
+
+  <h3>從 Agent 往下看到推論服務</h3>
+  <p>CS2680 把 Agent 比喻成一種新的電腦 <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=38" target="_blank" rel="noopener">CS2680 L1 p.38</a>：</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>傳統電腦</th><th>Agent</th></tr></thead>
+      <tbody>
+        <tr><td>CPU</td><td>LLM</td></tr>
+        <tr><td>RAM／工作記憶體</td><td>Context window</td></tr>
+        <tr><td>周邊設備</td><td>Tools</td></tr>
+        <tr><td>作業系統</td><td>Agent harness</td></tr>
+        <tr><td>應用程式</td><td>Agent</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>它有不同的程式設計模型，也有不同的失敗模式 <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=38" target="_blank" rel="noopener">p.38</a>。傳統的 LLM 服務是一個請求、一次推論、一個回應；Agent 則是推論、工具、推論、工具、檢索、推論……一連串步驟，步驟之間有相依、延遲差異大、要等工具回應，狀態越來越大，任何一步都可能失敗 <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=39" target="_blank" rel="noopener">p.39</a>。CS2680 畫出的系統堆疊如下 <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=40" target="_blank" rel="noopener">p.40</a>。投影片的右側另外標示 Agent、Serving、Hardware 三層要共同設計：</p>
+  <div class="stack" role="list" aria-label="Agentic systems stack">
+    <div role="listitem"><b>Application / User</b></div>
+    <div role="listitem" class="hot"><b>Agent / Harness</b><span>planning · context · memory · tools · subagents</span></div>
+    <div role="listitem" class="split">
+      <div class="col"><div><b>Model</b></div><div><b>Serving System</b><span>batching · scheduling · routing · caching</span></div><div><b>Runtime / Kernels</b><span>CUDA · Triton · collectives</span></div></div>
+      <div class="col"><div><b>External Environment</b></div><div><b>Tools</b><span>web · files · APIs · humans</span></div><div><b>Systems</b><span>scheduling · caching</span></div></div>
+    </div>
+    <div role="listitem"><b>Hardware</b><span>GPU · CPU · memory · network · storage</span></div>
+  </div>
+  <p>這也改變了最佳化的目標："Throughput is the wrong objective for an agent." 要最大化的是任務成功率，限制條件是延遲、成本、資源、可靠性與資安；該看的指標是每個成功任務的花費、每個任務用掉的 token、端到端延遲，而不只是每秒產生多少 token <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=41" target="_blank" rel="noopener">p.41</a>。CS2680 也強調 "You cannot optimize what you cannot observe."：Agent 的追蹤紀錄是一層套一層的軌跡（session、turn、agent step、model request、tool call、subagent） <a class="src" href="https://cs2680.com/slides/1_intro.pdf#page=43" target="_blank" rel="noopener">p.43</a>。</p>
+
+  <h3>同一個模型，換一個 harness</h3>
+  <p>CS329Z 第 2 講引用 Terminal-Bench 2 的結果：同樣是 Claude Haiku 4.5，用 Pi 當 harness 成功率 47.8%，用 Codex 只有 31.1%。不過差距隨模型變強而縮小：Claude Opus 4.8 用 Pi 與 Codex 都是 72.2%，Claude Fable 5 則是 Claude Code 最高（75.6%） <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf#page=166" target="_blank" rel="noopener">CS329Z L2 p.166</a>。同一頁的標題是 "Avoid bloat"，例子是 Pi 只有 read、write、edit、bash 四個工具。CS146S 也把「更少但更強的工具」列為有效 harness 的第一條原則，並提醒工具太多會撐大脈絡 <a class="src" href="https://docs.google.com/presentation/d/1RZu-p18Qybbgm8WVP2RH04ESc4Bn377B-T9j5-TBFdQ/edit?usp=drive_link" target="_blank" rel="noopener">CS146S 9/24 p.16</a>。</p>
+  <p>CS146S 9/24 的投影片把今天的 coding agent 畫成一個三格的迴圈：脈絡視窗、模型挑下一個動作、harness 執行工具。周圍是放進脈絡的輸入（system prompt、AGENTS.md、工具清單、按需載入的 skills），以及 harness 的機制（壓縮歷史的 compaction、只用唯讀工具的 plan mode、各有獨立脈絡的子代理） <a class="src" href="https://docs.google.com/presentation/d/1RZu-p18Qybbgm8WVP2RH04ESc4Bn377B-T9j5-TBFdQ/edit?usp=drive_link" target="_blank" rel="noopener">CS146S 9/24 p.7</a>。這些機制分別是單元 02 與 05 的主題。</p>
+</section>
+
+<section id="reliability">
+  <h2><span class="num">8</span>可靠性：從 demo 到可以信任</h2>
+  <p>CS224V 用一連串事件說明 LLM 在高風險領域的幻覺：律師提交的書狀引用了 ChatGPT 編出的案例並遭到法院處分；Stanford 的研究發現 GPT-3.5、PaLM 2、Llama 2 在法律任務上的幻覺率達 69%–88% <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=4" target="_blank" rel="noopener">CS224V L1 p.4</a>。加上 RAG 也不夠：BBC 的研究中，51% 的 AI 新聞回答有明顯問題 <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=7" target="_blank" rel="noopener">p.7</a>。講者的經驗法則是："The Last 10% is 90% of the problem." <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=12" target="_blank" rel="noopener">p.12</a> 講者的三點建議是：不要相信 demo、理解底層技術、系統化地評估 <a class="src" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf#page=25" target="_blank" rel="noopener">p.25</a>。</p>
+  <p>CS329Z 第 1 講把建構 Agent 的主要挑戰整理成五項 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=61" target="_blank" rel="noopener">CS329Z L1 p.61</a>：</p>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><td>Reliability</td><td>錯誤在 Agent 的多步流程中累積</td></tr>
+        <tr><td>Training</td><td>獎勵稀疏、時程長、rollout 昂貴</td></tr>
+        <tr><td>Long-horizon</td><td>脈絡不斷變長，也逐漸偏移</td></tr>
+        <tr><td>Safety</td><td>完成任務不等於行為安全</td></tr>
+        <tr><td>Evaluation</td><td>要評估什麼、怎麼評估</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>可靠性可以再拆成三個問題：同一個任務跑兩次結果是否一致、遇到 prompt 或工具的小變動是否穩定、失敗時是否以可理解且可恢復的方式失敗 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=62" target="_blank" rel="noopener">p.62</a>。安全方面，一個例子是在畫面上放彈出視窗，就能讓視覺語言 Agent 分心而無法完成原本的任務，攻擊成功率 87% <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf#page=66" target="_blank" rel="noopener">p.66</a>。</p>
+  <p>錯誤累積可以用一個簡單的數字理解：如果每一步有 95% 的機率做對，100 步的任務全部做對的機率只有約 0.6% <a class="src" href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive §11，引用 Huyen</a>。這是為什麼第 6 節建議能寫死的步驟就寫死，而第 5 節的停止條件與人工檢查點不能省。評估與安全分別是單元 06 與 08 的主題。</p>
+</section>
+
+<!-- ============ COURSES ============ -->
+<section id="courses">
+  <h2><span class="num">9</span>七門課的切入點</h2>
+  <p>同一個單元，七門課各自從不同角度進入。下表的第二欄是 Agent Atlas 為每門課標的角色，第三欄是各課程首頁或課表的原文。</p>
+  <div class="table-wrap wide">
+    <table>
+      <thead><tr><th>課程</th><th>角色</th><th>課程怎麼描述 Agent</th><th>本單元對應</th></tr></thead>
+      <tbody>
+        <tr><td>CMU 11-768<br><span class="note">Fall 2026</span></td><td>基礎與完整實作</td><td>"systems that use large language models to perceive, reason, plan, and act over many steps"</td><td>第 1 講 What Is an Agent?（8/25）：投影片、錄影、ReAct、Toolformer、mini-swe-agent</td></tr>
+        <tr><td>Stanford CS329Z<br><span class="note">Fall 2026</span></td><td>系統工程與評估</td><td>"the full spectrum from simple LLM pipelines to compound AI systems to autonomous agents"</td><td>第 1 講 Agent 系統導論（9/23）、第 2 講 LLMs for Builders（9/28）與課表五篇閱讀中的四篇；另引用第 3 講 RAG（9/30）與第 9 講 Optimization（10/21）的個別投影片</td></tr>
+        <tr><td>Stanford CS224V<br><span class="note">Fall 2026</span></td><td>知識與可靠對話</td><td>"LLMs hallucinate. How to turn LLMs into useful, dependable agents? Concept of computational thinking."（第 1 講課表描述）</td><td>Introduction（9/23）；閱讀清單 §1 的兩篇必讀：Attention、Chain-of-Thought</td></tr>
+        <tr><td>Stanford CS329A<br><span class="note">Autumn 2025</span></td><td>推理與自我改進</td><td>"AI agents that can continuously improve themselves through interaction with themselves and the environment"</td><td>第 1 講與客座講次只有標題，沒有公開教材</td></tr>
+        <tr><td>Harvard CS2680<br><span class="note">Fall 2026</span></td><td>模型部署與效能最佳化</td><td>"This course follows one agentic system from the agent loop down through the serving stack."</td><td>Course overview（9/2）</td></tr>
+        <tr><td>CMU 11-664/763<br><span class="note">Fall 2025</span></td><td>解碼策略與推論演算法</td><td>"Inference-time algorithms can be applied on top of an already-trained model to improve generation quality, lower latency, or induce additional controllability."</td><td>8/26、8/28 的課堂程式與 Welleck et al. survey；兩堂都沒有公開投影片</td></tr>
+        <tr><td>Stanford CS146S<br><span class="note">Fall 2026</span></td><td>人與 Agent 協作開發、驗證與交付</td><td>"developers collaborate with increasingly capable coding agents"</td><td>9/22 用 200 行建構 coding agent、9/24 拆解 system prompt 與 harness、作業 1</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">來源：<a href="https://www.cmu-agents.com/#/" target="_blank" rel="noopener">CMU 首頁</a>、<a href="https://cs329z.stanford.edu/index.html" target="_blank" rel="noopener">CS329Z 首頁</a>、<a href="https://web.stanford.edu/class/cs224v/schedule.html" target="_blank" rel="noopener">CS224V 課表</a>、<a href="https://cs329a.stanford.edu/index.html#intro" target="_blank" rel="noopener">CS329A 首頁</a>、<a href="https://cs2680.com/" target="_blank" rel="noopener">CS2680 首頁</a>、<a href="https://www.phontron.com/class/lminference-fall2025/course_details" target="_blank" rel="noopener">11-664/763 課程介紹</a>、<a href="https://themodernsoftware.dev/" target="_blank" rel="noopener">CS146S 首頁</a>，2026-10-24 讀取。</p>
+</section>
+
+<!-- ============ PRACTICE ============ -->
+<section id="practice">
+  <h2>動手練習</h2>
+  <p>Agent Atlas 為這個單元設計的練習是：畫出一個小型助理的輸入、工具、環境與停止條件，並從 11-664/763 的機率與生成入門補足模型推論的基本假設。</p>
+
+  <h3>練習 1：替你的助理填一張表</h3>
+  <p>下表先用兩個本單元讀過的 Agent 示範，最右欄留給你自己的助理。CS329Z 作業 2 用的 4-tuple（request、environment、stopping criteria、scorer）也可以當成另一種填法 <a class="src" href="https://cs329z.stanford.edu/logistics.html" target="_blank" rel="noopener">CS329Z logistics</a>。</p>
+  <div class="table-wrap wide">
+    <table>
+      <thead><tr><th>項目</th><th>mini-swe-agent</th><th>CS146S 200 行 agent</th><th>你的助理</th></tr></thead>
+      <tbody>
+        <tr><td>輸入</td><td>任務描述（例如 GitHub issue）＋system prompt</td><td>終端機裡的使用者輸入＋列出工具的 system prompt</td><td></td></tr>
+        <tr><td>環境</td><td>一個程式庫，本機或 Docker 容器</td><td>本機檔案系統（沒有沙箱）</td><td></td></tr>
+        <tr><td>可觀察的東西</td><td>指令的 return code 與輸出（過長會截斷）</td><td>檔案內容、目錄列表、編輯結果</td><td></td></tr>
+        <tr><td>動作</td><td>一個 bash 指令</td><td><code>read_file</code>、<code>list_files</code>、<code>edit_file</code></td><td></td></tr>
+        <tr><td>正常結束</td><td>輸出第一行是完成字串，且 return code 為 0</td><td>回應裡沒有工具呼叫</td><td></td></tr>
+        <tr><td>上限與防呆</td><td>花費上限；步數、時間上限（預設關閉）；連續格式錯誤</td><td>沒有</td><td></td></tr>
+        <tr><td>人的位置</td><td><code>confirm</code> 模式下確認未列入白名單的指令</td><td>每一輪由使用者輸入開始；中途只能按 Ctrl-C 結束整個程式</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>填完之後問自己：如果它一直不停，哪一格會先擋住它？如果它做了不可逆的事，哪一格本來應該擋住它？CS329Z 第 9 講的 auto-research 迴圈（讀程式、提出修改、跑實驗、指標變好就保留、否則還原、記錄、重複）也可以拿來練習：圖上只寫了「重複」，停止條件該怎麼補 <a class="src" href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf#page=113" target="_blank" rel="noopener">CS329Z L9 p.113</a>？</p>
+
+  <h3>練習 2：補模型推論的基本假設</h3>
+  <p>讀 11-664/763 的課堂程式，對照第 1 節的五個假設：</p>
+  <ul>
+    <li><a href="https://github.com/neubig/lminference-fall2025-code/tree/main/02-generation-basics" target="_blank" rel="noopener"><code>02-generation-basics/probability.py</code></a>：用一個 17 個詞的 bigram 模型示範條件機率、抽樣迴圈，以及 temperature 造成的估計偏差。</li>
+    <li><a href="https://github.com/neubig/lminference-fall2025-code/tree/main/02-generation-basics" target="_blank" rel="noopener"><code>02-generation-basics/generation.py</code></a>：用 GPT-2 比較 T = 0、0.5、1.0、1.5 的生成。</li>
+    <li><a href="https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro" target="_blank" rel="noopener"><code>01-lm-intro/qwen_completions.py</code></a>：同一個 prompt 抽樣 100 次，比較高機率與低機率的輸出長什麼樣子。</li>
+  </ul>
+  <p>想動手的話，用你常用的模型 API，把同一個 prompt 在不同 temperature 下各跑幾次，記錄輸出有多不一樣。</p>
+
+  <h3>選做：自己寫一個迴圈，或拆解一個真的</h3>
+  <ul>
+    <li>照著 CS146S 的影片，用你熟悉的語言重寫那 200 行 agent，再替它加上步數上限和「改檔前先問」的確認步驟 <a class="src" href="https://www.youtube.com/watch?v=s7ZzkdvCMDY" target="_blank" rel="noopener">影片</a>。</li>
+    <li>CS146S 作業 1 要學生用 mitmproxy 攔截一個真實的 Claude Code session，逐段註解 system prompt、分析兩個工具的介面，並把每個觀察標成 OBSERVED 或 INFERRED <a class="src" href="https://github.com/mihail911/modern-software-dev-assignments/blob/master/week1/assignment.md" target="_blank" rel="noopener">作業 1 規格</a>。這是親眼看到迴圈每一輪的好方法。依本讀書會 <a href="../../../README.md#注意事項">README 的注意事項</a>，請不要公開張貼作業解答；作業規格也要求絕對不要貼出原始的攔截紀錄或 HTTP headers，因為裡面有 API 金鑰。</li>
+  </ul>
+</section>
+
+<!-- ============ DISCUSSION ============ -->
+<section id="discussion">
+  <h2>聚會討論題</h2>
+  <ol class="questions">
+    <li>CoT、Toolformer、ReAct 各自多了什麼、少了什麼？你會從哪一個開始稱它為 Agent？</li>
+    <li>你每天用的 AI 工具裡，哪些依 Anthropic 的定義是 workflow，哪些是 Agent？Ng 所說的 "agent workflow" 又落在哪裡？</li>
+    <li>CMU 那六個任務，你會怎麼分成 Autonomous、Ask first、Never？分界的理由是任務的什麼性質？</li>
+    <li>郵件刪除事件裡，「先確認再動作」寫在 prompt 中。如果由你設計 harness，你會把這條規則放在哪一層？</li>
+    <li>WikiChat 用固定的 7 步流程把事實正確率拉到 97.9%。高風險場景是否都應該避免自主迴圈？什麼情況下例外？</li>
+    <li>CMU 說能力可以靠訓練或 harness 來補，CS146S 說大家在兩者之間擺盪。哪些問題你認為會一直留在 harness？</li>
+    <li>CS2680 說 throughput 是錯的目標。你的 side project 要用什麼指標判斷 Agent 有沒有變好？</li>
+  </ol>
+</section>
+
+<!-- ============ REFERENCES ============ -->
+<section id="references" class="refs">
+  <h2>參考資源</h2>
+  <p>以下是本頁實際引用的資料，依課程分組。<span class="tag core">核心</span>建議會前先讀；<span class="tag ext">延伸</span>讀相關段落即可；<span class="tag ctx">脈絡</span>是課程首頁或行政頁，只用來說明課程定位；<span class="tag must">原課必讀</span>表示原課程把它標為必讀。單元 01 其餘標記的資料，以及沒有放進本頁的原因，見 <a href="not-included.md">not-included</a>。</p>
+
+  <h3>CMU 11-768 AI Agents <small>Fall 2026</small></h3>
+  <ul>
+    <li><a href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf" target="_blank" rel="noopener">Lecture 1 slides: What Are Agents? And How Do They Work?</a><span class="tag core">核心</span><span class="why">Agent 的定義、工具呼叫、「迴圈中的模型」、六種能力與兩種補強方式、Agent 系統的組成。本頁第 1–7 節。</span></li>
+    <li><a href="https://www.youtube.com/watch?v=UwfjzyLnvMg&amp;list=PLSN0qpDfUvTM&amp;index=1" target="_blank" rel="noopener">Lecture 1 recording</a><span class="tag core">核心</span><span class="why">投影片沒有寫出來的論點：自主程度投票、郵件事件的解讀、harness 與訓練的先後、coding agent 與 orchestrator 的差別。本頁只能依自動字幕轉述。</span></li>
+    <li><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: Synergizing Reasoning and Acting in Language Models</a>（Yao et al., ICLR 2023）<span class="tag core">核心</span><span class="why">Thought、Action、Observation 迴圈的原型，以及它比 CoT 好和不如 CoT 的地方。本頁第 4–6 節。</span></li>
+    <li><a href="https://github.com/swe-agent/mini-swe-agent" target="_blank" rel="noopener">mini-swe-agent</a><span class="tag core">核心</span><span class="why">約 100 行的 Agent 類別，只用 bash；停止條件、上限與確認模式都看得到。本頁第 3–6 節與練習 1。</span></li>
+    <li><a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Toolformer: Language Models Can Teach Themselves to Use Tools</a>（Schick et al., 2023）<span class="tag ext">延伸</span><span class="why">讓模型自己學會呼叫 API；適合拿來說明「會用工具」和「Agent 迴圈」的差別。本頁第 3–5 節。</span></li>
+    <li><a href="https://www.cmu-agents.com/#/schedule" target="_blank" rel="noopener">課表與教材</a><span class="tag ctx">脈絡</span><span class="why">確認第 1 講的教材清單。</span></li>
+  </ul>
+
+  <h3>Stanford CS329Z Engineering AI Agents <small>Fall 2026</small></h3>
+  <ul>
+    <li><a href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" target="_blank" rel="noopener">Lecture 1 slides: Intro to Agentic Systems</a><span class="tag core">核心</span><span class="why">Agent 歷史、元件圖、ReAct 範例、workflow 與 Agent 的分界、主要挑戰。本頁第 2–4、6–8 節。</span></li>
+    <li><a href="https://www.anthropic.com/engineering/building-effective-agents" target="_blank" rel="noopener">Building Effective Agents</a>（Anthropic, 2024）<span class="tag core">核心</span><span class="why">workflow 與 Agent 的定義、五種 workflow、何時用 Agent、停止條件與人工檢查點。本頁第 2、3、5、6 節。</span></li>
+    <li><a href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" target="_blank" rel="noopener">The Shift from Models to Compound AI Systems</a>（Zaharia et al., BAIR, 2024）<span class="tag core">核心</span><span class="why">模型與系統的定義；控制邏輯寫在程式裡還是交給模型。本頁第 2、6 節。</span></li>
+    <li><a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener">Lecture 2 slides: LLMs for Builders</a><span class="tag ext">延伸</span><span class="why">176 頁，本頁引用 p.7–9、p.18–22（語言模型與取樣）、p.85、p.87、p.91、p.163–164、p.166、p.171（脈絡長度、脈絡工程與 compaction 事故）。其餘大多屬後續單元。</span></li>
+    <li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" target="_blank" rel="noopener">Effective Context Engineering for AI Agents</a>（Anthropic, 2025）<span class="tag ext">延伸</span><span class="why">「LLMs autonomously using tools in a loop」的定義；自主程度隨模型能力擴大。主體屬單元 05。</span></li>
+    <li><a href="https://www.deeplearning.ai/the-batch/how-agents-can-improve-llm-performance/" target="_blank" rel="noopener">Agentic Design Patterns Part 1</a>（Andrew Ng, 2024）<span class="tag ext">延伸</span><span class="why">四種設計模式與 HumanEval 的對比；注意用詞與 Anthropic 不同。本頁第 6 節。</span></li>
+    <li><a href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf" target="_blank" rel="noopener">Lecture 3 slides: RAG</a><span class="tag ext">延伸</span><span class="why">只引用 p.13、p.56 的固定檢索與 agentic RAG 對照，以及 p.63 的迴圈失敗模式；其餘屬單元 03，專題說明屬 12。</span></li>
+    <li><a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">Lecture 9 slides: Optimization</a><span class="tag ext">延伸</span><span class="why">只在練習 1 引用 p.113 的 auto-research 迴圈；其餘屬單元 07。</span></li>
+    <li><a href="https://cs329z.stanford.edu/logistics.html" target="_blank" rel="noopener">課務說明</a>、<a href="https://cs329z.stanford.edu/index.html" target="_blank" rel="noopener">課程首頁與課表</a><span class="tag ctx">脈絡</span><span class="why">作業 2 的 4-tuple 框架；課程對 Agent 光譜的描述。</span></li>
+  </ul>
+
+  <h3>Stanford CS224V Agentic AI <small>Fall 2026</small></h3>
+  <ul>
+    <li><a href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf" target="_blank" rel="noopener">Lecture 1 slides: Introduction</a><span class="tag core">核心</span><span class="why">高風險場景的幻覺、把問題拆成可靠的 LLM 任務、WikiChat 與 Genie Worksheet。本頁第 1、6、8 節。課程首頁提醒，公開的投影片少了課堂上的重要細節。</span></li>
+    <li><a href="https://arxiv.org/abs/2201.11903" target="_blank" rel="noopener">Chain-of-Thought Prompting Elicits Reasoning in Large Language Models</a>（Wei et al., 2022）<span class="tag ext">延伸</span><span class="tag must">原課必讀</span><span class="why">「推理也是 token」與約 100B 參數的規模門檻；它不接觸環境的限制，本頁用 ReAct 的錯誤分析說明。本頁第 1、4 節。</span></li>
+    <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention Is All You Need</a>（Vaswani et al., 2017）<span class="tag ext">延伸</span><span class="tag must">原課必讀</span><span class="why">LLM 這個元件的內部：自迴歸解碼與 O(n²) 的 self-attention。本頁第 1、4 節。</span></li>
+    <li><a href="https://arxiv.org/abs/2005.14165" target="_blank" rel="noopener">Language Models are Few-Shot Learners</a>（Brown et al., 2020）<span class="tag ext">延伸</span><span class="why">只用文字描述任務就能讓模型完成任務，這是用 prompt 組裝 Agent 的前提。本頁只讀了摘要。</span></li>
+    <li><a href="https://web.stanford.edu/class/cs224v/CS224V_Readings.pdf" target="_blank" rel="noopener">官方閱讀清單</a>、<a href="https://web.stanford.edu/class/cs224v/schedule.html" target="_blank" rel="noopener">課表</a>、<a href="https://web.stanford.edu/class/cs224v/index.html" target="_blank" rel="noopener">課程首頁</a><span class="tag ctx">脈絡</span><span class="why">整份閱讀清單有 13 篇必讀，第 1 節「LLM 入門」只有 Attention 與 CoT 兩篇。</span></li>
+  </ul>
+
+  <h3>Stanford CS329A Self-Improving AI Agents <small>Autumn 2025</small></h3>
+  <ul>
+    <li><a href="https://cs329a.stanford.edu/index.html#intro" target="_blank" rel="noopener">課程首頁</a><span class="tag ctx">脈絡</span><span class="why">只用來說明課程定位；標記在本單元的兩個講次沒有公開教材。</span></li>
+  </ul>
+
+  <h3>Harvard CS2680 Modern AI Systems <small>Fall 2026</small></h3>
+  <ul>
+    <li><a href="https://cs2680.com/slides/1_intro.pdf" target="_blank" rel="noopener">Lecture 1 slides: Course overview</a><span class="tag core">核心</span><span class="why">Agent 的定義、「奇怪的電腦」、Agent 作為新的電腦、為什麼 Agent 是系統問題、系統堆疊與最佳化目標。本頁第 1、2、5–7 節。</span></li>
+    <li><a href="https://cs2680.com/" target="_blank" rel="noopener">課程首頁</a><span class="tag ctx">脈絡</span><span class="why">「從 agent loop 一路往下到 serving stack」的課程定位。</span></li>
+  </ul>
+
+  <h3>CMU 11-664/763 Inference Algorithms for Language Modeling <small>Fall 2025</small></h3>
+  <ul>
+    <li><a href="https://github.com/neubig/lminference-fall2025-code/tree/main/02-generation-basics" target="_blank" rel="noopener">02-generation-basics 課堂程式</a><span class="tag core">核心</span><span class="why">條件機率、抽樣迴圈、temperature。本頁第 1 節與練習 2。</span></li>
+    <li><a href="https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro" target="_blank" rel="noopener">01-lm-intro 課堂程式</a><span class="tag ext">延伸</span><span class="why">同一個 prompt 抽樣 100 次的實驗。另一份 Llama 3.1 FLOPs 分析屬單元 10。</span></li>
+    <li><a href="https://arxiv.org/abs/2406.16838" target="_blank" rel="noopener">From Decoding to Meta-Generation: Inference-time Algorithms for Large Language Models</a>（Welleck et al., 2024）<span class="tag ext">延伸</span><span class="why">本頁引用 §2.2、§3.1、§3.3、§4.4；§4.1（串接式流程）、§5（結合其他模型、工具與環境資訊）、§8 也和本單元相關，可以接著讀。</span></li>
+    <li><a href="https://www.phontron.com/class/lminference-fall2025/course_details" target="_blank" rel="noopener">課程介紹</a><span class="tag ctx">脈絡</span><span class="why">課程對「推論時演算法」的定位。</span></li>
+  </ul>
+
+  <h3>Stanford CS146S The Modern Software Developer <small>Fall 2026</small></h3>
+  <ul>
+    <li><a href="https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view?usp=drive_link" target="_blank" rel="noopener">9/22 Completed code</a><span class="tag core">核心</span><span class="why">約 200 行的 coding agent，三個工具、兩層迴圈。本頁第 4、5 節與練習 1。</span></li>
+    <li><a href="https://www.youtube.com/watch?v=s7ZzkdvCMDY" target="_blank" rel="noopener">Building a Coding Agent</a>（YouTube，44:30）<span class="tag core">核心</span><span class="why">逐步寫出上面那份程式；「沒有工具就只是 chatbot」。</span></li>
+    <li><a href="https://docs.google.com/presentation/d/1uztIhjHAG6O_9QOD1N_3wdhwhABml1fANXEN2dGwdbg/edit?usp=drive_link" target="_blank" rel="noopener">9/22 slides</a><span class="tag ext">延伸</span><span class="why">p.12–13：使用者、harness、LLM、工具的關係與實作步驟。</span></li>
+    <li><a href="https://arxiv.org/abs/2604.14228" target="_blank" rel="noopener">Dive into Claude Code</a>（Liu et al., 2026）<span class="tag ext">延伸</span><span class="why">本單元相關的是摘要、§3.1、§4.1、§4.5、§7、§11：正式產品的迴圈、停止條件與控制方式。其餘屬單元 02、05、06、08、11。</span></li>
+    <li><a href="https://x.com/trq212/status/2027463795355095314" target="_blank" rel="noopener">Lessons from Building Claude Code: Seeing like an Agent</a>（Thariq）<span class="tag ext">延伸</span><span class="why">動作空間的設計要配合模型能力；主體屬單元 02。</span></li>
+    <li><a href="https://docs.google.com/presentation/d/1RZu-p18Qybbgm8WVP2RH04ESc4Bn377B-T9j5-TBFdQ/edit?usp=drive_link" target="_blank" rel="noopener">9/24 slides</a>、<a href="https://themodernsoftware.dev/materials/9-24-26-transcript.txt" target="_blank" rel="noopener">9/24 逐字稿</a><span class="tag ext">延伸</span><span class="why">p.7 的迴圈與 harness 全貌、p.16 的 harness 原則；逐字稿中關於模型與 harness 的取捨。</span></li>
+    <li><a href="https://drive.google.com/file/d/1ben7eiAjEre_6lNl_QrIVyJZF9X3hPKZ/view" target="_blank" rel="noopener">9/24 plan_mode.md</a><span class="tag ext">延伸</span><span class="why">在自主迴圈中加上固定階段的實例。本頁第 6 節。</span></li>
+    <li><a href="https://github.com/mihail911/modern-software-dev-assignments/blob/master/week1/assignment.md" target="_blank" rel="noopener">Assignment 1 規格</a>、<a href="https://github.com/mihail911/modern-software-dev-assignments/blob/master/week1/writeup.md" target="_blank" rel="noopener">writeup 模板</a><span class="tag ext">延伸</span><span class="why">選做練習；請勿公開解答與攔截紀錄。</span></li>
+    <li><a href="https://platform.claude.com/docs/en/api/messages" target="_blank" rel="noopener">Anthropic Messages API reference</a><span class="tag ext">延伸</span><span class="why">作業 1 的參考資料；<code>tool_use</code>、<code>tool_result</code>、<code>stop_reason</code> 在 API 層的樣子。本頁第 3 節。</span></li>
+    <li><a href="https://themodernsoftware.dev/" target="_blank" rel="noopener">課程首頁</a><span class="tag ctx">脈絡</span><span class="why">課程定位。</span></li>
+  </ul>
+</section>
+
+<footer class="end">
+  <p>原始教材的版權屬於各課程作者。本頁只引用短句並附上連結，請回到原始資料閱讀完整內容。</p>
+  <p>課程網站：<a href="https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/" target="_blank" rel="noopener">Agent Atlas｜AI Agents 統一課程資源</a>。未納入本頁的資料與原因：<a href="not-included.md">not-included</a>。</p>
+</footer>
+
+</main>
+</div>
+</body>
+</html>
