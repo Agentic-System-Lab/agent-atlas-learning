@@ -122,6 +122,8 @@ def test_calculator_keeps_huge_floats_as_float():
     ("(-8) ** (1/3)", "複數"),
     ("10**999 * 10**999 * 10**999", "結果超過 2000 位數"),
     ("1e308 * 10", "超出浮點數範圍"),
+    ("1e308*10 - 1e308*10", "超出浮點數範圍"),  # inf - inf is nan
+    ("(1e308*10) * 0", "超出浮點數範圍"),
 ])
 def test_calculator_errors_are_tool_errors(expr, message):
     with pytest.raises(ToolError, match=message):

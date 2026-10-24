@@ -352,6 +352,7 @@ def test_rejected_call_is_not_run_and_the_model_is_told():
     run.decide("call_1_0", False)
     thread.join(5)
     assert of_type(events, "approval")[0]["approved"] is False
+    assert of_type(events, "approval")[0]["stopped"] is False
     assert of_type(events, "tool_start") == []
     [result] = of_type(events, "tool_result")
     assert result["ok"] is False and "拒絕" in result["result"]
@@ -364,9 +365,13 @@ def test_stop_while_waiting_for_approval():
     run.stop()
     thread.join(5)
     assert not thread.is_alive()
-    assert of_type(events, "approval")[0]["approved"] is False
+    [approval] = of_type(events, "approval")
+    assert approval["approved"] is False and approval["stopped"] is True and approval["timed_out"] is False
     assert of_type(events, "tool_start") == []
-    assert end_of(events)["stop_reason"] == "user_stopped"
+    end = end_of(events)
+    assert end["stop_reason"] == "user_stopped"
+    # the next turn's history says the run was stopped, not that the user rejected the call
+    assert json.loads(end["messages"][2]["content"]) == {"error": "使用者停止了這次執行，這個工具呼叫沒有執行"}
 
 
 def test_unanswered_approval_times_out(monkeypatch):
@@ -375,9 +380,11 @@ def test_unanswered_approval_times_out(monkeypatch):
     thread.join(5)
     assert not thread.is_alive()
     [approval] = of_type(events, "approval")
-    assert approval["approved"] is False and approval["timed_out"] is True
+    assert approval["approved"] is False and approval["timed_out"] is True and approval["stopped"] is False
     assert of_type(events, "tool_start") == []
-    assert end_of(events)["stop_reason"] == "approval_timeout"
+    end = end_of(events)
+    assert end["stop_reason"] == "approval_timeout"
+    assert json.loads(end["messages"][2]["content"]) == {"error": "等待使用者確認逾時，這個工具呼叫沒有執行"}
 
 
 def test_answered_approval_is_not_a_timeout():

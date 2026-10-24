@@ -324,6 +324,27 @@ def test_approval_timeout_is_shown(monkeypatch):
     assert render.footer(data).endswith("停止：等待確認逾時")
 
 
+@pytest.mark.parametrize("answer, label, not_label", [
+    (None, "⏹ 執行被停止，這個呼叫沒有執行", "你拒絕了"),
+    (False, "你拒絕了，harness 把拒絕當作觀察送回模型", "執行被停止"),
+])
+def test_stopping_is_not_shown_as_rejecting(answer, label, not_label):
+    fake = FakeLLM([tool_call("get_current_time"), ANSWER])
+    events = []
+    run = Run(fake, [], "幾點？", RunSettings(approve_tools=True), events.append)
+    thread = threading.Thread(target=run.run, daemon=True)
+    thread.start()
+    for _ in range(500):
+        if any(e["type"] == "approval_request" for e in events):
+            break
+        threading.Event().wait(0.01)
+    run.stop() if answer is None else run.decide("call_1_0", answer)
+    thread.join(5)
+    data = render.build(events)
+    html = render.step_html(data["steps"][0], data, live=False)
+    assert label in html and not_label not in html
+
+
 def test_step_card_marks_truncated_results(monkeypatch):
     monkeypatch.setattr(TOOLS["calculator"], "fn", lambda expression: {"r": "x" * 5000})
     data = render.build(record_run([tool_call("calculator", expression="1"), ANSWER])[1])

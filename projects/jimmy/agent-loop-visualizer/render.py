@@ -131,7 +131,14 @@ def build(events: list[dict]) -> dict:
             elif kind == "approval_request":
                 step["calls"][ev["call_id"]]["approval"] = "pending"
             elif kind == "approval":
-                approval = "approved" if ev["approved"] else "timeout" if ev.get("timed_out") else "rejected"
+                if ev["approved"]:
+                    approval = "approved"
+                elif ev.get("timed_out"):
+                    approval = "timeout"
+                elif ev.get("stopped"):
+                    approval = "stopped"
+                else:
+                    approval = "rejected"
                 step["calls"][ev["call_id"]]["approval"] = approval
             elif kind == "tool_start":
                 step["calls"][ev["call_id"]]["started"] = True
@@ -481,6 +488,8 @@ def step_html(step: dict, data: dict, live: bool) -> str:
                 body.append('<p class="check bad">✗ 你拒絕了，harness 把拒絕當作觀察送回模型</p>')
             elif c["approval"] == "timeout":
                 body.append('<p class="check bad">✗ 等待確認逾時，harness 當作拒絕並停止迴圈</p>')
+            elif c["approval"] == "stopped":
+                body.append('<p class="check warn">⏹ 執行被停止，這個呼叫沒有執行</p>')
         parts.append(
             '<section class="stage stage-harness"><h4 class="stage-title">Harness <small>解析 · 驗證 · 權限</small></h4>'
             f'{"".join(body)}</section>'

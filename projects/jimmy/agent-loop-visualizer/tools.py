@@ -121,7 +121,7 @@ def calculator(expression: str) -> dict:
         raise ToolError(str(e)) from e
     if isinstance(result, complex):  # (-8) ** (1/3)
         raise ToolError("結果是複數，只支援實數運算")
-    if isinstance(result, float) and math.isinf(result):  # 1e308 * 10 overflows without raising
+    if isinstance(result, float) and not math.isfinite(result):  # 1e308 * 10 overflows without raising; inf - inf is nan
         raise ToolError("結果超出浮點數範圍")
     if _digits(result) > MAX_DIGITS:  # products of large powers, e.g. 10**999 * 10**999 * 10**999
         raise ToolError(f"結果超過 {MAX_DIGITS} 位數")

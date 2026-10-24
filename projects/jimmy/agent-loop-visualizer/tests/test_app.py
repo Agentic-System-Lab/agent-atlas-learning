@@ -329,7 +329,9 @@ def test_stop_button(at, outputs):
     click(at, "停止這次執行")
     settle(at)
     assert any(c.endswith("停止：使用者中斷") for c in captions(at))
-    assert "停止：使用者中斷" in page_html(at)
+    html = page_html(at)
+    assert "停止：使用者中斷" in html
+    assert "執行被停止，這個呼叫沒有執行" in html and "你拒絕了" not in html
     assert not at.chat_input[0].disabled
 
 
@@ -361,6 +363,7 @@ def test_another_tab_can_stop_a_leftover_run(at, new_tab, outputs):
     leftover.thread.join(5)
     assert not leftover.live
     assert leftover.events[-1]["stop_reason"] == "user_stopped"
+    assert "使用者停止了這次執行" in leftover.events[-1]["messages"][2]["content"]
 
     reloaded.run()
     assert len(reloaded.warning) == 0 and not reloaded.chat_input[0].disabled
@@ -380,3 +383,31 @@ def test_unanswered_approval_frees_the_model(at, new_tab, outputs, monkeypatch):
     outputs.append(ANSWER)
     ask(other, "換我")
     assert len(other.session_state["runs"]) == 1
+
+
+def test_a_tab_that_has_not_redrawn_cannot_start_a_second_run(at, new_tab, outputs):
+    """A tab opened before another tab's run started still shows an enabled input. Streamlit drops
+    what it submits, because the input is disabled on the redraw, and the redraw shows why."""
+    stale = new_tab()
+    start_waiting_for_approval(at, outputs)
+    assert not stale.chat_input[0].disabled  # its last drawing is from before the run
+
+    submit(stale, "我也想問")
+    assert stale.session_state["runs"] == []
+    assert len(stale.warning) == 1 and stale.chat_input[0].disabled
+
+
+def test_toast_when_two_tabs_start_at_once(at, new_tab, outputs):
+    """Two tabs can pass the busy check at the same moment; the lock lets only one of them start."""
+    start_waiting_for_approval(at, outputs)
+    leftover = at.session_state["runs"][0]
+    slot = leftover._slot
+    slot.run = None  # the moment between the other tab taking the lock and registering its run
+    try:
+        racing = new_tab()
+        assert not racing.chat_input[0].disabled
+        submit(racing, "我也想問")
+        assert [t.value for t in racing.toast] == ["另一個 agent 正在執行（可能在別的分頁），請稍等。"]
+        assert racing.session_state["runs"] == []
+    finally:
+        slot.run = leftover

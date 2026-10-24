@@ -203,9 +203,17 @@ class Run:
         if self.settings.approve_tools:
             self.emit("approval_request", step=step, call_id=cid, name=call["name"], arguments=args)
             approved = self._wait_for_decision(cid)
-            self.emit("approval", step=step, call_id=cid, approved=approved, timed_out=self._timed_out)
+            # Nobody answered when the wait timed out or the run was stopped; only then is it not a rejection.
+            stopped = cid not in self._decisions and not self._timed_out
+            self.emit("approval", step=step, call_id=cid, approved=approved, timed_out=self._timed_out, stopped=stopped)
             if not approved:
-                return self._observe(step, cid, call["name"], {"error": "使用者拒絕執行這個工具呼叫"}, ok=False, ms=0)
+                if self._timed_out:
+                    error = "等待使用者確認逾時，這個工具呼叫沒有執行"
+                elif stopped:
+                    error = "使用者停止了這次執行，這個工具呼叫沒有執行"
+                else:
+                    error = "使用者拒絕執行這個工具呼叫"
+                return self._observe(step, cid, call["name"], {"error": error}, ok=False, ms=0)
 
         self.emit("tool_start", step=step, call_id=cid, name=call["name"], environment=tool.environment)
         start = time.perf_counter()
