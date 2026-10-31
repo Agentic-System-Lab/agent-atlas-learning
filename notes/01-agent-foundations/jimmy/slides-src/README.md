@@ -4,7 +4,8 @@
 
 ## 檔案
 
-- `slides/unit-01-agent-foundations/index.tsx`：43 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`
+- `slides/unit-01-agent-foundations/index.tsx`：48 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`
+- `slides/unit-01-agent-foundations/assets/`：第 35 頁 Agent Loop 可視化的截圖，取自[專案](https://github.com/Agentic-System-Lab/agent-loop-visualizer)的 `docs/screenshot-zh.png`
 - `finalize-export.mjs`：把 open-slide 匯出的 HTML 整理成單一檔案，見下面「重新產生 slides.html」
 - `package.json`、`package-lock.json`、`tsconfig.json`、`open-slide.config.ts`：open-slide 工作區設定
 
@@ -23,14 +24,14 @@ npm run dev
 ## 重新產生 slides.html
 
 1. `npm run dev`，打開這份投影片。
-2. 右上角的 Download 選單 → Export as HTML。open-slide 介面的樣式會帶進 Geist 字型，所以下載下來的是 zip。
+2. 右上角的 Download 選單 → Export as HTML。投影片用了一張截圖，open-slide 介面的樣式也會帶進 Geist 字型，所以下載下來的是 zip。
 3. 解壓縮後執行：
 
    ```bash
    npm run finalize -- <解壓縮出的 unit-01-agent-foundations.html> ../slides.html
    ```
 
-`finalize-export.mjs` 會拿掉投影片沒用到的 Geist `@font-face`，並把頁面語言設成 `zh-Hant-TW`，產生一個可以離線打開的 HTML 檔。
+`finalize-export.mjs` 會拿掉投影片沒用到的 Geist `@font-face`，把截圖從解壓縮出的 `assets/` 內嵌成 data URI，並把頁面語言設成 `zh-Hant-TW`，產生一個可以離線打開的 HTML 檔。
 
 ## 用 coding agent 修改
 

@@ -6,13 +6,13 @@
 
 ## 重點整理
 
-- [導讀投影片](slides.html)：1 小時分享用的 43 頁投影片，分成為什麼是現在、Agent 是什麼、固定流程還是自主迴圈、打開 LLM、Agent 是系統、難題與討論六段，有現場投票和 10 分鐘小練習。24 頁在頁尾上方標了這個主題之後會在哪個單元深入，最後四頁是參考資料。
+- [導讀投影片](slides.html)：90 分鐘分享用的 48 頁投影片，分成為什麼是現在、Agent 是什麼、固定流程還是自主迴圈、打開 LLM、Agent 是系統、Agent Loop 可視化、難題與討論七段，有現場投票、10 分鐘小練習和 15 分鐘的專案 demo。25 頁在頁尾上方標了這個主題之後會在哪個單元深入，最後四頁是參考資料。
 - [投影片大綱與參考資料](slides-outline.md)：每一段的時間分配、重點與來源，以及投影片引用的完整參考資料。原始碼與講者備註在 [slides-src](slides-src/README.md)。
 
 ## 我的理解與疑問
 
-聚會要討論的問題在[投影片](slides.html)第 39 頁。
+聚會要討論的問題在[投影片](slides.html)第 44 頁。
 
 ## 延伸閱讀
 
-- [Agent Loop 可視化](https://github.com/cyyeh/agent-loop-visualizer)：在本機跑 Gemma 4 E2B，一步一步看到投影片第 14 頁的迴圈，包括每個 token 的機率、工具呼叫、工具結果與停止原因。
+- [Agent Loop 可視化](https://github.com/Agentic-System-Lab/agent-loop-visualizer)：在本機跑 Gemma 4 E2B 或 Qwen3.5 0.8B，一步一步看到投影片第 14 頁的迴圈，包括每個 token 的機率、工具呼叫、工具結果與停止原因。投影片第 34–38 頁是分享時的 demo：專案介紹、畫面和投影片的對應、四個實驗，以及會後怎麼自己跑。

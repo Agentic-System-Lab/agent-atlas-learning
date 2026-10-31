@@ -7,6 +7,7 @@ import {
   useSlidePageNumber,
 } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
+import visualizerShot from './assets/agent-loop-visualizer.png';
 
 export const design: DesignSystem = {
   palette: { bg: '#f4f0e6', text: '#18212b', accent: '#b73d23' },
@@ -323,7 +324,7 @@ const Cover: Page = () => (
       <div style={{ display: 'flex', gap: 64, marginTop: 80 }}>
         <CoverMeta k="日期" v="2026-11-01（日）" />
         <CoverMeta k="導讀" v="Jimmy Yeh" />
-        <CoverMeta k="長度" v="65 分鐘＋討論" />
+        <CoverMeta k="長度" v="90 分鐘，含 demo" />
       </div>
     </div>
   </div>
@@ -345,7 +346,7 @@ const AgendaRow = ({
       display: 'grid',
       gridTemplateColumns: '100px 620px 1fr 150px',
       alignItems: 'baseline',
-      padding: '16px 0',
+      padding: '12px 0',
       borderBottom: `2px solid ${c.line}`,
     }}
   >
@@ -359,7 +360,7 @@ const AgendaRow = ({
 );
 
 const Agenda: Page = () => (
-  <Frame part="00 · 開場" title="今天的路線：開場加六段，65 分鐘" source="時間是建議分配，後面留 25 分鐘討論">
+  <Frame part="00 · 開場" title="今天的路線：開場加七段，90 分鐘" source="時間是建議分配；第 07 段含最後 12 分鐘的討論">
     <div style={{ borderTop: `2px solid ${c.line}` }}>
       <AgendaRow num="00" title="開場" hint="今天要回答的問題" mins="4 min" />
       <AgendaRow num="01" title="為什麼是現在" hint="Agent 做得到與還做不到的事" mins="6 min" />
@@ -367,7 +368,8 @@ const Agenda: Page = () => (
       <AgendaRow num="03" title="固定流程，還是自主迴圈？" hint="誰決定下一步＋10 分鐘小練習" mins="17 min" />
       <AgendaRow num="04" title="打開 LLM" hint="機率、取樣、推論成本、context" mins="9 min" />
       <AgendaRow num="05" title="Agent 是系統，不只是模型" hint="訓練 vs. harness、系統堆疊" mins="7 min" />
-      <AgendaRow num="06" title="難題與討論" hint="教訓、重點整理、討論題" mins="8 min" />
+      <AgendaRow num="06" title="Agent Loop 可視化" hint="現場 demo：在筆電上跑一次迴圈" mins="15 min" />
+      <AgendaRow num="07" title="難題與討論" hint="教訓、重點整理、12 分鐘討論" mins="18 min" />
     </div>
   </Frame>
 );
@@ -410,7 +412,7 @@ const SourceCard = ({ course, title, angle }: { course: string; title: string; a
 );
 
 const Sources: Page = () => (
-  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 40–43 頁">
+  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 45–48 頁">
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
       <SourceCard course="CMU 11-768 · L1" title="What Are Agents?" angle="Agent＝模型＋迴圈＋harness" />
       <SourceCard course="Stanford CS329Z · L1" title="Intro to Agentic Systems" angle="歷史、組成、複合系統與挑戰" />
@@ -1792,10 +1794,232 @@ const Serving: Page = () => (
   </Frame>
 );
 
-/* ---------- 06 · 難題與討論 ---------- */
+/* ---------- 06 · Agent Loop 可視化 ---------- */
 
 const Part06: Page = () => (
-  <Divider num="06" title="難題、教訓與討論" question="做 demo 很容易，做到可靠很難" />
+  <Divider num="06" title="Agent Loop 可視化" question="把前面講的迴圈、token 與機率，在筆電上實際跑一次" />
+);
+
+const Fact = ({ k, v }: { k: string; v: string }) => (
+  <div style={{ padding: '14px 0', borderBottom: `2px solid ${c.line}` }}>
+    <div style={label(c.muted)}>{k}</div>
+    <p style={{ ...p(28, undefined, 600), marginTop: 6 }}>{v}</p>
+  </div>
+);
+
+const Visualizer: Page = () => (
+  <Frame
+    part="06 · Agent Loop 可視化"
+    title="Agent Loop 可視化：把聊天框背後的迴圈攤開"
+    source="Jimmy Yeh 的專案 agent-loop-visualizer（Apache 2.0）；截圖取自專案 README"
+    deeper={
+      <>
+        <b>單元 02</b> 自己寫 harness 時，可以對照專案的 simple_harness.py；畫面上的 vLLM 與 MTP 推測解碼在<b>單元 10</b>。
+      </>
+    }
+  >
+    <div style={{ display: 'flex', gap: 48, alignItems: 'flex-start' }}>
+      <img
+        src={visualizerShot}
+        alt="Agent Loop 可視化的畫面：左邊是對話，右邊是迴圈圖，滑鼠停在 <|tool_call> token 上，浮窗顯示它的機率與前 5 名候選"
+        style={{
+          display: 'block',
+          flexShrink: 0,
+          width: 880,
+          height: 550,
+          borderRadius: 'var(--osd-radius)',
+          border: `2px solid ${c.line}`,
+        }}
+      />
+      <div style={{ flex: 1 }}>
+        <Fact k="模型" v="Gemma 4 E2B 或 Qwen3.5 0.8B，跑在自己的筆電上" />
+        <Fact k="HARNESS" v="迴圈是自己寫的，也可以換成 pi 這個 coding agent" />
+        <Fact k="看得到" v="每個 token 的機率、tool call、工具結果、停止原因" />
+        <Fact k="怎麼做到" v="自己寫解碼迴圈：generate() 不會交出每一步的機率分布" />
+      </div>
+    </div>
+  </Frame>
+);
+
+const ScreenRow = ({ part, shows, page }: { part: string; shows: string; page: string }) => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '180px 1fr 400px',
+      gap: 24,
+      alignItems: 'baseline',
+      padding: '14px 0',
+      borderBottom: `2px solid ${c.line}`,
+    }}
+  >
+    <span style={{ fontSize: 30, fontWeight: 800 }}>{part}</span>
+    <span style={p(28, c.ink2)}>{shows}</span>
+    <span style={{ fontSize: 26, fontWeight: 700, color: 'var(--osd-accent)' }}>{page}</span>
+  </div>
+);
+
+const ScreenMap: Page = () => (
+  <Frame
+    part="06 · Agent Loop 可視化"
+    title="畫面上的每一格，都是今天講過的一頁"
+    source="畫面說明取自專案 README「畫面上看得到什麼」；對應的頁碼為 AI 協助整理"
+  >
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '180px 1fr 400px',
+        gap: 24,
+        paddingBottom: 12,
+        borderBottom: '3px solid var(--osd-text)',
+      }}
+    >
+      <span style={label(c.muted)}>畫面</span>
+      <span style={label(c.muted)}>看得到什麼</span>
+      <span style={label('var(--osd-accent)')}>對應投影片</span>
+    </div>
+    <ScreenRow part="迴圈圖" shows="現在走到脈絡、模型、harness、環境、停止的哪一格" page="第 14 頁：模型在迴圈裡" />
+    <ScreenRow part="脈絡" shows="模型讀到的完整字串：system prompt、工具 schema、對話、工具結果" page="第 13、28 頁：context" />
+    <ScreenRow part="模型" shows="每個 token 的機率、排名、前 5 名候選，top-k／top-p 剃掉了哪些" page="第 25 頁：機率與取樣" />
+    <ScreenRow part="Harness" shows="解析 tool call、驗證 schema、標出重複的呼叫、等你允許或拒絕" page="第 13、21 頁：harness" />
+    <ScreenRow part="環境" shows="工具實際回傳的結果與耗時" page="第 11 頁：觀察" />
+    <ScreenRow part="停止" shows="停止原因與停止 token；步數上限、token 上限、使用者中斷" page="第 14 頁：停止條件" />
+    <ScreenRow part="模型分頁" shows="每一步的 prefill 時間與 tok/s、參數量、所有特殊 token" page="第 26 頁：請求的生命週期" />
+  </Frame>
+);
+
+const ExpCard = ({
+  n,
+  title,
+  page,
+  ask,
+  watch,
+}: {
+  n: string;
+  title: string;
+  page: string;
+  ask: string;
+  watch: string;
+}) => (
+  <div style={{ ...card, padding: '24px 32px' }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+      <span style={{ fontFamily: mono, fontSize: 32, fontWeight: 700, color: 'var(--osd-accent)' }}>{n}</span>
+      <span style={{ fontSize: 32, fontWeight: 800 }}>{title}</span>
+      <span style={{ ...label(c.blue), marginLeft: 'auto' }}>{page}</span>
+    </div>
+    <p style={{ ...p(26, c.ink2), marginTop: 12 }}>
+      <b style={{ color: c.teal }}>做　</b>
+      {ask}
+    </p>
+    <p style={{ ...p(26, c.ink2), marginTop: 6 }}>
+      <b style={{ color: c.teal }}>看　</b>
+      {watch}
+    </p>
+  </div>
+);
+
+const Experiments: Page = () => (
+  <Frame
+    part="06 · Agent Loop 可視化 · 現場 demo"
+    title="四個實驗，各自對應前面的一頁"
+    source="實驗取自專案 README「可以試試看的實驗」（共 12 個）；對應的頁碼為 AI 協助整理"
+  >
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+      <ExpCard
+        n="①"
+        title="只是聊天機器人？"
+        page="第 13–14 頁"
+        ask="關掉「使用工具」問「台北現在幾點？」，再打開工具問一次"
+        watch="模型寫出 <|tool_call>，harness 執行，結果接回脈絡"
+      />
+      <ExpCard
+        n="②"
+        title="同一題，答案不同"
+        page="第 25 頁"
+        ask="同一個問題，temperature 設 0 和 1.5 各跑一次"
+        watch="token 的顏色，以及浮窗裡還剩幾個候選"
+      />
+      <ExpCard
+        n="③"
+        title="人的位置"
+        page="第 8、21 頁"
+        ask="打開「執行工具前先問我」，然後按「拒絕」"
+        watch="擋下來的是 harness；模型只在下一步看到一則錯誤觀察"
+      />
+      <ExpCard
+        n="④"
+        title="迴圈會打轉"
+        page="第 15 頁"
+        ask="問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」"
+        watch="E2B 常重複同一個搜尋，harness 標出一模一樣的呼叫"
+      />
+    </div>
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'baseline',
+        gap: 24,
+        marginTop: 24,
+        padding: '18px 32px',
+        background: c.sunk,
+        borderRadius: 'var(--osd-radius)',
+      }}
+    >
+      <span style={{ ...label(c.ink2), flexShrink: 0 }}>時間夠再試</span>
+      <span style={p(26, c.ink2)}>換模型、harness 不變（Gemma 對 Qwen）· 圖片也是 token（收據範例）· MTP 推測解碼</span>
+    </div>
+  </Frame>
+);
+
+const RunCard = ({ k, children }: { k: string; children: ReactNode }) => (
+  <div style={{ ...card, flex: 1, padding: '28px 32px' }}>
+    <div style={label(c.teal)}>{k}</div>
+    <div style={{ ...p(26, c.ink2), marginTop: 10 }}>{children}</div>
+  </div>
+);
+
+const RunIt: Page = () => (
+  <Frame
+    part="06 · Agent Loop 可視化"
+    title="會後自己跑：一台筆電就夠"
+    source="取自專案 README「快速開始」與「已知限制」"
+  >
+    <CodeBlock
+      caption="需要 uv 0.13.4 以上；第一次啟動會自動下載模型（Qwen3.5 0.8B 約 1.8 GB）"
+      code={`git clone https://github.com/Agentic-System-Lab/agent-loop-visualizer
+cd agent-loop-visualizer
+uv sync
+MODEL_ID=Qwen/Qwen3.5-0.8B uv run streamlit run streamlit_app.py`}
+    />
+    <div style={{ display: 'flex', gap: 28, marginTop: 32 }}>
+      <RunCard k="機器">
+        macOS（Apple Silicon）、有 CUDA 的 Linux，或只用 CPU（很慢）。Qwen3.5 0.8B 用 8 GB 記憶體就跑得動，Gemma 4 E2B
+        建議 16 GB 以上。
+      </RunCard>
+      <RunCard k="實驗">
+        README 有 12 個實驗，每個都寫了要按什麼、看什麼；今天只跑了 4 個，還有 MTP、圖片 token、在 Docker 沙箱裡寫程式。
+      </RunCard>
+      <RunCard k="程式">
+        「運作說明」頁把一輪對話的 18 個階段對到程式碼的檔名與行號，點一下就在 GitHub 打開那幾行。
+      </RunCard>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 24, marginTop: 28 }}>
+      <span style={{ ...label(c.ink2), flexShrink: 0 }}>運作說明</span>
+      <a
+        href="https://agentic-system-lab.github.io/agent-loop-visualizer/zh/"
+        target="_blank"
+        rel="noopener"
+        style={{ fontFamily: mono, fontSize: 24, color: 'var(--osd-accent)', textDecoration: 'none' }}
+      >
+        agentic-system-lab.github.io/agent-loop-visualizer/zh
+      </a>
+    </div>
+  </Frame>
+);
+
+/* ---------- 07 · 難題與討論 ---------- */
+
+const Part07: Page = () => (
+  <Divider num="07" title="難題、教訓與討論" question="做 demo 很容易，做到可靠很難" />
 );
 
 const ChallengeRow = ({ k, v }: { k: string; v: string }) => (
@@ -1807,7 +2031,7 @@ const ChallengeRow = ({ k, v }: { k: string; v: string }) => (
 
 const Challenges: Page = () => (
   <Frame
-    part="06 · 難題與討論"
+    part="07 · 難題與討論"
     title="打造 agent 的五個難題"
     source="來源：Stanford CS329Z L1（Key Challenges）；彈出視窗攻擊：Zhang, Yu & Yang, 2024"
     deeper={
@@ -1846,7 +2070,7 @@ const LessonCard = ({ n, text, gloss }: { n: string; text: string; gloss: string
 
 const Lessons: Page = () => (
   <Frame
-    part="06 · 難題與討論"
+    part="07 · 難題與討論"
     title="未來的模型還是會幻覺，題目越難越嚴重"
     source="來源：Stanford CS224V L1（三個教訓；說明為 AI 協助補充）；CS329Z L1 引用 Shen & Tamkin, 2026"
     deeper={
@@ -1878,7 +2102,7 @@ const Takeaway = ({ n, text }: { n: string; text: string }) => (
 );
 
 const Takeaways: Page = () => (
-  <Frame part="06 · 難題與討論" title="帶走五件事" source="AI 協助整理">
+  <Frame part="07 · 難題與討論" title="帶走五件事" source="AI 協助整理">
     <Takeaway n="1" text="Agent＝模型在迴圈裡：觀察、推理、行動、接收回饋，直到停止條件成立。" />
     <Takeaway n="2" text="Tool call 也只是 token；真正去執行、去驗證的是 harness。" />
     <Takeaway n="3" text="先問「誰決定下一步」：步驟固定就用 workflow，要邊看邊調整才用 agent。" />
@@ -1903,7 +2127,7 @@ const Level = ({ n, text }: { n: string; text: string }) => (
 
 const Discussion: Page = () => (
   <Frame
-    part="06 · 難題與討論"
+    part="07 · 難題與討論"
     title="討論題"
     source="Agentic Coding Levels 出自 Harvard CS2680 L1"
     deeper={
@@ -1936,10 +2160,11 @@ const NextItem = ({ title, desc }: { title: string; desc: string }) => (
 );
 
 const Next: Page = () => (
-  <Frame part="06 · 難題與討論" title="謝謝！下一站：單元 02 工具使用與 Agent Harness" source="完整連結見最後四頁「參考資料」">
+  <Frame part="07 · 難題與討論" title="謝謝！下一站：單元 02 工具使用與 Agent Harness" source="完整連結見最後四頁「參考資料」">
     <div style={{ display: 'flex', gap: 56 }}>
       <div style={{ flex: 1 }}>
         <div style={label(c.teal)}>會後動手（挑一個）</div>
+        <NextItem title="跑 Agent Loop 可視化" desc="今天 demo 了 4 個實驗，README 還有 8 個可以自己試" />
         <NextItem title="讀 mini-swe-agent 的主迴圈" desc="對照今天的迴圈圖，換一個模型跑跑看" />
         <NextItem title="How to Build an Agent" desc="只用 read_file、list_files、edit_file 三個工具寫出 coding agent" />
         <NextItem title="11-664/763 的 01-lm-intro notebook" desc="補上機率、取樣與生成的基礎" />
@@ -2003,7 +2228,7 @@ const RefPapers: Page = () => (
       <Ref title="Voyager" meta="Wang et al. · 2023 · 第 17 頁" href="https://arxiv.org/abs/2305.16291" shown="arxiv.org/abs/2305.16291" />
       <Ref title="WikiChat" meta="Semnani et al. · EMNLP Findings 2023 · 第 20 頁" href="https://arxiv.org/abs/2305.14292" shown="arxiv.org/abs/2305.14292" />
       <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 27 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
-      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 35 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
+      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 40 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
       <Ref title="AI Agents That Matter" meta="Kapoor et al. · TMLR 2025 · 延伸閱讀" href="https://arxiv.org/abs/2407.01502" shown="arxiv.org/abs/2407.01502" />
     </div>
   </Frame>
@@ -2028,7 +2253,8 @@ const RefTools: Page = () => (
       <Ref title="LLM Powered Autonomous Agents" meta="Lilian Weng · Lil'Log, 2023 · 第 16 頁與延伸閱讀" href="https://lilianweng.github.io/posts/2023-06-23-agent/" shown="lilianweng.github.io/posts/2023-06-23-agent" />
       <Ref title="The Shift from Models to Compound AI Systems" meta="Zaharia et al. · BAIR Blog, 2024 · 第 19 頁" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" shown="bair.berkeley.edu/blog/2024/02/18/compound-ai-systems" />
       <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 28 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
-      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 36 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
+      <Ref title="Agent Loop 可視化（agent-loop-visualizer）" meta="Jimmy Yeh · Apache 2.0 · 第 34–38 頁與會後動手" href="https://github.com/Agentic-System-Lab/agent-loop-visualizer" shown="github.com/Agentic-System-Lab/agent-loop-visualizer" />
+      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 41 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
       <Ref title="How to Build an Agent" meta="Thorsten Ball · Amp · 會後動手" href="https://ampcode.com/how-to-build-an-agent" shown="ampcode.com/how-to-build-an-agent" />
     </div>
   </Frame>
@@ -2074,6 +2300,11 @@ export default [
   NewComputer,
   Serving,
   Part06,
+  Visualizer,
+  ScreenMap,
+  Experiments,
+  RunIt,
+  Part07,
   Challenges,
   Lessons,
   Takeaways,
@@ -2088,7 +2319,7 @@ export default [
 export const notes: (string | undefined)[] = [
   `【0:00】開場。今天導讀單元 01「Agent 基礎與 LLM 系統觀」。
 先講結論：agent 不是一個更聰明的模型，而是「模型＋迴圈＋周邊系統」。今天就沿著這條線走。`,
-  `【0:01】路線圖。65 分鐘是開場加六段，第 03 段有 10 分鐘小練習，最後留 25 分鐘討論。
+  `【0:01】路線圖。90 分鐘是開場加七段：第 03 段有 10 分鐘小練習，第 06 段是 15 分鐘的 Agent Loop 可視化 demo，最後留 12 分鐘討論。
 提醒大家可以隨時在聊天室丟問題，我會在每段結尾挑來回答。`,
   `【0:02】學習目標直接取自 Agent Atlas 單元 01。
 最下面那句是整個單元的主軸：環境、動作、停止條件，三個缺一不可。今天會反覆回到這句話。`,
@@ -2119,7 +2350,8 @@ ReAct 比 ChatGPT 還早一個多月出來，值得一提。`,
 這也是為什麼單元 02 叫「工具使用與 Agent Harness」。`,
   `【0:15】把上一頁接成迴圈：模型推理 → tool call → harness 執行 → 觀察結果回到 context → 再推理。
 停止條件是迴圈唯一的出口，沒設好就會無限跑或亂停。
-右邊程式碼是示意，對照 mini-swe-agent 的 run / step / query / execute_actions。CMU 作業 1 就是寫這個 controller。`,
+右邊程式碼是示意，對照 mini-swe-agent 的 run / step / query / execute_actions。CMU 作業 1 就是寫這個 controller。
+預告一句：第 06 段的 demo 會把這張圖在筆電上實際跑一次。`,
   `【0:17】ReAct 的例子，按方向鍵一步步揭露右邊。
 左邊只推理：模型憑記憶回答，答錯了。右邊每次搜尋都拿到新觀察，第二步失敗後還能修正查詢。
 重點：觀察讓推理有事實可依，這就是「迴圈」的價值。`,
@@ -2147,7 +2379,8 @@ Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。
   `【0:41】第四段：打開 LLM。前面把模型當黑盒子，現在看它怎麼產生下一步、每一步花多少成本。預計 9 分鐘。`,
   `【0:41】語言模型定義的是 token 序列的機率分布，用連乘拆成「給定前文，下一個 token 的機率」。所以模型每一步輸出的，是整個詞彙表上的機率分布，左邊長條是其中最高的幾個。
 左邊是 CS329Z 的例子「The class was about ___」。取樣方式決定挑哪個：greedy、temperature、top-k、top-p。
-推論：agent 天生帶有隨機性，同一個任務要跑多次才能評估可靠性。`,
+推論：agent 天生帶有隨機性，同一個任務要跑多次才能評估可靠性。
+demo 的實驗 ② 會現場比較 temperature 0 和 1.5，這裡不用講太細。`,
   `【0:43】CS2680 L9：一個請求的六個階段。最重要的是 prefill 和 decode：
 prefill 一次處理整個 prompt，受算力限制，決定首字延遲；decode 一個 token 一次，受記憶體頻寬限制，決定吐字速度。
 下面的 tokenize 例子提醒大家：計費和記憶體都是算 token，不是算字。`,
@@ -2169,17 +2402,32 @@ Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
 右邊是 CMU 列的零件和代表軟體。後面的單元基本上就是一層一層打開這張圖。`,
   `【0:55】傳統 serving 是一問一答；agent serving 是推論和工具交錯的長鏈，步驟相依、延遲不穩、隨時可能失敗。
 所以要最佳化的不是每秒幾個 token，而是每個成功任務花多少錢、多少時間。單元 10 會再深入。`,
-  `【0:57】最後一段：難題、教訓與討論。`,
-  `【0:57】CS329Z 列的五個難題，每個都對應到後面的單元：評估（06）、訓練（07）、長程任務（04、05）、安全與可靠性（08）。
+  `【0:57】第六段：實際跑一次。前面講的迴圈、tool call、機率與 prefill，在我自己寫的 Agent Loop 可視化裡都看得到。預計 15 分鐘，含最後 2 分鐘提問。`,
+  `【0:57】先用截圖介紹，約 2 分鐘。一般的聊天 app 只讓你看到問題和答案；這個網頁在每一步發生的當下把迴圈畫出來，細到模型寫下的每一個 token。
+模型跑在自己的筆電上，所以每個 token 的機率都拿得到；model.generate() 不會在每一步交出機率分布，所以解碼迴圈是自己寫的：每個 token 做一次 forward，套用 temperature、top-k、top-p 再抽樣。
+截圖裡滑鼠停在 <|tool_call> 這個特殊 token 上，機率 100%：接回第 13 頁「tool call 也是 token」。
+分享前先準備：啟動 app、選好 Gemma 4 E2B 並等它載入（第一次載入加暖機約 10–20 秒）；「讓模型寫程式」保持關閉就不需要 Docker；Wikipedia 工具要網路。現場跑不起來時，用這張截圖和後兩頁講完。`,
+  `【0:59】約 1 分鐘，不用逐列念。重點只有一句：畫面上的每一格都是今天講過的一頁，demo 時看到哪一格就回指那一頁。
+這張對應表是 AI 協助整理的（頁尾有標），依據是專案 README「畫面上看得到什麼」那張表。講完切到瀏覽器。`,
+  `【1:00】切到瀏覽器跑這四個實驗，約 10 分鐘，每個 2 分半。先在這頁停幾秒，讓大家知道路線。
+① 先關掉工具問「台北現在幾點？」，模型只能猜或說不知道；打開工具再問一次，指出 <|tool_call> token、harness 解析出的呼叫、工具結果接回脈絡，迴圈圖走一圈才停。
+② 同一題 temperature 0 和 1.5 各跑一次，滑過顏色深的 token，浮窗裡剩下的候選變多。接回第 25 頁：評估 agent 要跑不只一次。
+③ 打開「執行工具前先問我」再按拒絕：擋下來的是 harness，不是模型；模型只在下一步的脈絡裡看到一則錯誤觀察。接回第 8 頁的投票和第 21 頁第 3 題：權限寫在 harness 裡，不要只寫在 prompt 裡。
+④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 41 頁。
+時間夠再試：同一題換 Qwen，打開脈絡分頁比較兩種格式，harness 一樣（第 30 頁）；收據範例看一張圖佔幾百個 token（第 26 頁）。`,
+  `【1:10】這頁留在畫面上，開放 2 分鐘提問。Qwen3.5 0.8B 約 1.8 GB，8 GB 記憶體就跑得動，最適合會後自己試；Gemma 4 E2B 約 10 GB，建議 16 GB 以上記憶體。
+README 的 12 個實驗都寫了要按什麼、看什麼；想看程式，「運作說明」頁把一輪對話的 18 個階段對到程式碼的檔名與行號。`,
+  `【1:12】最後一段：難題、教訓與討論。剛才 demo 裡的小模型會打轉、會被 harness 擋下來，正好是這一段要講的事。`,
+  `【1:12】CS329Z 列的五個難題，每個都對應到後面的單元：評估（06）、訓練（07）、長程任務（04、05）、安全與可靠性（08）。
 右邊的例子：在畫面放個彈出視窗，就能讓操作電腦的 agent 87% 的時候被帶走。
-補充：可靠性可以拆成一致性、穩健性、可預測的失敗三面向（HAL）。`,
-  `【0:59】CS224V 的三個教訓：不要相信 demo、理解底層技術、系統性地評估。
+補充：可靠性可以拆成一致性、穩健性、可預測的失敗三面向（HAL）。剛才實驗 ④ 的重複搜尋就是可靠性問題的現場例子。`,
+  `【1:14】CS224V 的三個教訓：不要相信 demo、理解底層技術、系統性地評估。第一條也包括我剛才的 demo。
 下面這個研究是 CS329Z 第一堂引用的：用 AI 學新函式庫，測驗分數反而低 17%。
 這也呼應我們 repo 的 AI 使用原則：AI 幫你讀懂，但不代替你讀懂。`,
-  `【1:01】五個重點，快速念過，不展開。`,
-  `【1:03】導讀結束。下一次是單元 02「工具使用與 Agent Harness」，會把今天的迴圈真的寫出來。
-會後動手三選一，延伸閱讀三篇都是 CS329Z 第一堂的主閱讀。`,
-  `【1:05】進入 25 分鐘討論，這頁留在畫面上。可以先從 Q1 暖身：大家各自在 Agentic Coding Level 幾？`,
+  `【1:16】五個重點，快速念過，不展開，約 1 分鐘。`,
+  `【1:17】導讀結束。下一次是單元 02「工具使用與 Agent Harness」，會把今天的迴圈真的寫出來。
+會後動手四選一，第一個就是剛才的 Agent Loop 可視化；延伸閱讀三篇都是 CS329Z 第一堂的主閱讀。`,
+  `【1:18】進入 12 分鐘討論，這頁留在畫面上。時間不多：先用 Q1 暖身（大家各自在 Agentic Coding Level 幾？），再從 Q2–Q4 挑一題深入。`,
   `參考資料：課程投影片。分享時不用講，會後提醒大家連結都在這四頁和筆記裡。`,
   undefined,
   undefined,

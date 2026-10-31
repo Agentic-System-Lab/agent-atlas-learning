@@ -1,14 +1,14 @@
-# 單元 01 導讀投影片：65 分鐘大綱與參考資料
+# 單元 01 導讀投影片：90 分鐘大綱與參考資料
 
-- 投影片：[slides.html](slides.html)，43 頁。第 1–39 頁是 65 分鐘的導讀，第 40–43 頁是參考資料。可以直接在網站上打開，也可以下載後離線用瀏覽器打開；按 ← → 換頁，第 15、21 頁會逐步顯示，要多按幾次 →。
+- 投影片：[slides.html](slides.html)，48 頁。第 1–44 頁是 90 分鐘的分享（含 15 分鐘的專案 demo 與 12 分鐘討論），第 45–48 頁是參考資料。可以直接在網站上打開，也可以下載後離線用瀏覽器打開；按 ← → 換頁，第 15、21 頁會逐步顯示，要多按幾次 →。
 - 原始碼與講者備註：[slides-src](slides-src/README.md)。用 [open-slide](https://github.com/open-slide/open-slide) 寫成，每一頁的講者備註和時間點寫在 `index.tsx` 的 `notes`，`npm run dev` 打開後可以在 presenter mode 看到。
-- AI 使用說明：用 Claude Code（Claude Opus 5.5）讀六份課程投影片（見下方[參考資料](#參考資料)）與 Agent Atlas 單元 01 的導讀，規劃大綱，再用 open-slide 產生投影片與講者備註。數字與引用都對照過原始投影片，外部連結逐一打開確認過，並由獨立的 review agent 對照原文再檢查一次，提出的問題都已修正。第 9 頁的 45% 與「2026 年的現況」是另補的 2025–2026 報導（EBU、Charlotin 資料庫、ECRI），由 AI 協助查找，數字都打開原始頁面核對過。投影片中由 AI 綜合整理、不是課程原文的部分，頁尾都標了「AI 協助」；本頁的大綱與各段重點也由 AI 協助整理。
+- AI 使用說明：用 Claude Code（Claude Opus 5.5）讀六份課程投影片（見下方[參考資料](#參考資料)）與 Agent Atlas 單元 01 的導讀，規劃大綱，再用 open-slide 產生投影片與講者備註。數字與引用都對照過原始投影片，外部連結逐一打開確認過，並由獨立的 review agent 對照原文再檢查一次，提出的問題都已修正。第 9 頁的 45% 與「2026 年的現況」是另補的 2025–2026 報導（EBU、Charlotin 資料庫、ECRI），由 AI 協助查找，數字都打開原始頁面核對過。第 34–38 頁的 demo 介紹取自 [Agent Loop 可視化](https://github.com/Agentic-System-Lab/agent-loop-visualizer)專案的 README。投影片中由 AI 綜合整理、不是課程原文的部分，頁尾都標了「AI 協助」；本頁的大綱與各段重點也由 AI 協助整理。
 
-## 65 分鐘大綱
+## 90 分鐘大綱
 
 （AI 協助整理，已對照原文）
 
-整場的主軸是 Atlas 單元 01 導讀裡的一句話：LLM 提供語言與推理能力；Agent 系統還需要可觀察的環境、可執行的動作與停止條件。六段依序回答：為什麼現在談、agent 是什麼、什麼時候該用、模型裡面發生什麼、模型之外還有什麼、難在哪裡。
+整場的主軸是 Atlas 單元 01 導讀裡的一句話：LLM 提供語言與推理能力；Agent 系統還需要可觀察的環境、可執行的動作與停止條件。前五段依序回答：為什麼現在談、agent 是什麼、什麼時候該用、模型裡面發生什麼、模型之外還有什麼；第六段在筆電上把前面講的迴圈實際跑一次；最後一段談難在哪裡。
 
 | 時間 | 段落 | 頁 | 內容 | 主要來源 |
 |---|---|---|---|---|
@@ -18,17 +18,19 @@
 | 0:24–0:41 | 03 固定流程，還是自主迴圈？ | 18–23 | workflow 與 agent 的差別、WikiChat 用固定 workflow 拆成小步驟、四個判斷問題、10 分鐘小練習與題目範例 | CS329Z L1、CS224V L1 |
 | 0:41–0:50 | 04 打開 LLM | 24–28 | 機率與取樣、一個請求的生命週期、Llama 3 70B 的成本帳、context engineering | CS329Z L2、CS2680 L9 |
 | 0:50–0:57 | 05 Agent 是系統 | 29–33 | 訓練與 harness 兩條路、六種能力、agent 是一種新電腦、agent serving 的最佳化目標 | CMU L1、CS2680 L1 |
-| 0:57–1:05 | 06 難題與討論 | 34–39 | 五個難題、三個教訓、帶走五件事、下一站、討論題 | CS329Z L1、CS224V L1 |
-| 1:05–1:30 | 討論 | 39 | 討論題留在畫面上 | |
+| 0:57–1:12 | 06 Agent Loop 可視化 | 34–38 | 專案介紹、畫面上每一格對應前面哪一頁、現場跑四個實驗（有沒有工具、temperature、先問我再拒絕、迴圈打轉）、會後怎麼自己跑 | agent-loop-visualizer README |
+| 1:12–1:18 | 07 難題與討論 | 39–43 | 五個難題、三個教訓、帶走五件事、下一站 | CS329Z L1、CS224V L1 |
+| 1:18–1:30 | 討論 | 44 | 討論題留在畫面上 | |
 
 設計上的幾個考量：
 
 - **兩個互動點**：第 7 頁的現場投票（A–F 六件事該不該讓 agent 自己做，第 8 頁是 AI 協助整理的建議答案：重點不是能不能做，而是在什麼授權範圍下可以自主做到哪個階段）和第 22 頁的 10 分鐘小練習（畫出小型助理的輸入、工具、環境、停止條件與回饋；第 23 頁有 6 個題目範例可以挑）。討論題 Q2 再回到投票的分類標準。
-- **標出 AI 協助整理的部分**：第 8 頁的投票建議答案、第 12 頁分成三個時代的方式、第 19 頁的優缺點、第 21 頁的四個判斷問題、第 22 頁多加的「回饋」與研究助理範例、第 23 頁的題目範例、第 30 頁用同一個驗證器串起 harness 與 RLVR 的說法、第 36 頁三個教訓的說明、第 37 頁的五個重點，都是 AI 綜合整理，不是課程原文，頁尾都有註明。分享前請導讀人自己確認同意這些內容。
+- **專案 demo**：第 34–38 頁是 15 分鐘的 Agent Loop 可視化 demo，放在第 05 段之後：迴圈、tool call、機率與 prefill 都講過了，demo 把它們放在同一個畫面上跑一次；最後一個實驗（小模型重複同一個搜尋）正好接第 07 段的可靠性與「不要相信 demo」。第 35 頁的截圖取自專案 README，現場跑不起來時可以用它和後兩頁講完。分享前先啟動 app、載入 Gemma 4 E2B；「讓模型寫程式」保持關閉就不需要 Docker，Wikipedia 工具要網路。
+- **標出 AI 協助整理的部分**：第 8 頁的投票建議答案、第 12 頁分成三個時代的方式、第 19 頁的優缺點、第 21 頁的四個判斷問題、第 22 頁多加的「回饋」與研究助理範例、第 23 頁的題目範例、第 30 頁用同一個驗證器串起 harness 與 RLVR 的說法、第 36–37 頁畫面與實驗對應到哪一頁、第 41 頁三個教訓的說明、第 42 頁的五個重點，都是 AI 綜合整理，不是課程原文，頁尾都有註明。分享前請導讀人自己確認同意這些內容。
 - **時間最緊的一段**：第四段（第 25–28 頁）每頁只有約 2 分鐘，講者備註標了來不及時可以略過的部分。
-- **小練習給足時間**：練習 10 分鐘、分享 2 分鐘，只請 1 位分享。導讀因此是 65 分鐘，討論縮短為 25 分鐘，總長仍是 1.5 小時。
+- **時間怎麼挪出來**：小練習維持 10 分鐘、分享 2 分鐘，只請 1 位分享。為了放進 15 分鐘的 demo，第 01–05 段時間不變，第 07 段從 8 分鐘縮成 6 分鐘（帶走五件事與下一站各 1 分鐘），討論從 25 分鐘縮成 12 分鐘，總長仍是 1.5 小時。討論時間不多，講者備註建議用 Q1 暖身，再從 Q2–Q4 挑一題深入。
 - **沒涵蓋的部分**：Atlas 也建議讀 11-664/763 的機率與生成入門 notebook，這次 `raw/` 裡沒有，列為會後自學。
-- **每頁下方的「之後深入」**：24 頁在頁尾上方多了一行，指出這一頁的主題會在後面哪個單元深入，以及對應的講次或作業，例如第 14 頁的迴圈在單元 02 實作，第 26–27 頁的推論成本在單元 10 拆開。對應關係是 AI 協助整理的，依據是 Agent Atlas 單元 02–12 的學習目標、實作建議與課表（2026-10-30 版）。講者不用念，翻頁時提一句「這個之後單元 XX 會再講」就好。
+- **每頁下方的「之後深入」**：25 頁在頁尾上方多了一行，指出這一頁的主題會在後面哪個單元深入，以及對應的講次或作業，例如第 14 頁的迴圈在單元 02 實作，第 26–27 頁的推論成本在單元 10 拆開。對應關係是 AI 協助整理的，依據是 Agent Atlas 單元 02–12 的學習目標、實作建議與課表（2026-10-30 版）。講者不用念，翻頁時提一句「這個之後單元 XX 會再講」就好。
 
 ## 各段重點
 
@@ -41,6 +43,7 @@
 - **Workflow 還是 agent**：兩者都是複合 AI 系統，差別在誰決定步驟。程式碼決定的是 workflow（Agentless、AlphaCode 2），LLM 決定的是 agent（SWE-agent）。WikiChat 把對話拆成 7 個各司其職的 prompt，真實使用者評估的事實正確率從 GPT-4 的 42.9% 提高到 97.9%。（CS329Z L1、CS224V L1）
 - **LLM 的成本**：語言模型逐 token 預測下一個 token 的機率分布，取樣設定讓同一個 prompt 有不同答案。一個請求要經過 tokenize、排程、prefill、decode、detokenize、串流；prefill 決定首字延遲，decode 決定吐字速度。以 Llama 3 70B 為例，權重 141 GB、每個 token 的 KV cache 320 KB。（CS329Z L2、CS2680 L9）
 - **Agent 是系統**：能力可以靠訓練長在模型裡，也可以靠 harness 長在系統裡；同一個驗證器（測試、完全比對、系統狀態）兩條路都用得上，harness 拿來檢查與重試，訓練拿來當獎勵，就是 RLVR。完整的 agent 系統還包含推論、沙盒、訓練與監控。CS2680 把 LLM 比成 CPU、context window 比成 RAM、harness 比成作業系統，並主張要最佳化的是每個成功任務的成本，不是每秒幾個 token。（CMU L1、CS329Z L2、CS2680 L1）
+- **Agent Loop 可視化**：在筆電上跑 Gemma 4 E2B 或 Qwen3.5 0.8B，左邊是對話，右邊一步一步畫出迴圈：模型讀到的脈絡、寫下的每個 token（含機率與前 5 名候選）、harness 解析與驗證的 tool call、工具結果與停止原因。`generate()` 不會交出每一步的機率分布，所以解碼迴圈是自己寫的。四個實驗依序接回第 13–14、25、8 與 21、15 頁。（agent-loop-visualizer README）
 - **難題與教訓**：可靠性、訓練、長程任務、安全、評估是五個主要難題；彈出視窗就能讓操作電腦的 agent 87% 的時候偏離任務。CS224V 的三個教訓：不要相信 demo、理解底層技術、系統性地評估。（CS329Z L1、CS224V L1）
 
 ## 延伸閱讀
@@ -56,7 +59,7 @@
 
 ## 參考資料
 
-投影片第 40–43 頁列了同一份清單。
+投影片第 45–48 頁列了同一份清單。
 
 ### 課程投影片與講義
 
@@ -79,7 +82,7 @@
 - Wang et al. [Voyager: An Open-Ended Embodied Agent with Large Language Models](https://arxiv.org/abs/2305.16291). 2023. 第 17 頁。
 - Semnani et al. [WikiChat: Stopping the Hallucination of Large Language Model Chatbots by Few-Shot Grounding on Wikipedia](https://arxiv.org/abs/2305.14292). EMNLP Findings 2023. 第 20 頁。
 - Llama Team, Meta. [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783). 2024. 第 27 頁。
-- Zhang, Yu & Yang. [Attacking Vision-Language Computer Agents via Pop-ups](https://arxiv.org/abs/2411.02391). 2024. 第 35 頁。
+- Zhang, Yu & Yang. [Attacking Vision-Language Computer Agents via Pop-ups](https://arxiv.org/abs/2411.02391). 2024. 第 40 頁。
 - Kapoor et al. [AI Agents That Matter](https://arxiv.org/abs/2407.01502). TMLR 2025. 延伸閱讀。
 
 ### 文章、報導與工具
@@ -93,5 +96,6 @@
 - Lilian Weng. [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/). 2023. 第 16 頁。
 - Zaharia et al. [The Shift from Models to Compound AI Systems](https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/). BAIR Blog, 2024. 第 19 頁。
 - Anthropic. [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). 2025. 第 28 頁。
-- Shen & Tamkin. [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills). Anthropic, 2026. 第 36 頁。
+- Jimmy Yeh. [Agent Loop 可視化（agent-loop-visualizer）](https://github.com/Agentic-System-Lab/agent-loop-visualizer). Apache 2.0. 第 34–38 頁與會後動手。
+- Shen & Tamkin. [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills). Anthropic, 2026. 第 41 頁。
 - Thorsten Ball. [How to Build an Agent](https://ampcode.com/how-to-build-an-agent). Amp. 會後動手。
