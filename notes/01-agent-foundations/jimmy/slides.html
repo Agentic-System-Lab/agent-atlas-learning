@@ -2609,5 +2609,39 @@ MODEL_ID=Qwen/Qwen3.5-0.8B uv run streamlit run streamlit_app.py</pre></div><div
   go(0);
 })();
 </script>
+<!-- touch-nav:start -->
+<style>html, body { touch-action: manipulation; }</style>
+<script>
+(function () {
+  var start = null;
+  function zoomed() {
+    return window.visualViewport ? window.visualViewport.scale > 1.01 : false;
+  }
+  document.addEventListener('touchstart', function (e) {
+    start = null;
+    if (e.touches.length !== 1 || zoomed()) return;
+    if (e.target.closest && e.target.closest('a, button, input, select, textarea')) return;
+    start = { x: e.touches[0].clientX, y: e.touches[0].clientY, time: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchcancel', function () { start = null; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!start || e.touches.length) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - start.x;
+    var dy = t.clientY - start.y;
+    var quick = Date.now() - start.time < 700;
+    start = null;
+    if (!quick) return;
+    var key = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) key = dx < 0 ? 'ArrowRight' : 'ArrowLeft';
+    else if (Math.abs(dx) < 12 && Math.abs(dy) < 12) key = t.clientX < window.innerWidth / 2 ? 'ArrowLeft' : 'ArrowRight';
+    if (!key) return;
+    // Without this the browser follows up with a click on whatever the new page has under the finger.
+    e.preventDefault();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: key, cancelable: true }));
+  }, { passive: false });
+})();
+</script>
+<!-- touch-nav:end -->
 </body>
 </html>

@@ -35,6 +35,8 @@ npm run dev
 
 `finalize-export.mjs` 會拿掉投影片沒用到的 Geist `@font-face`，把圖片從解壓縮出的 `assets/` 內嵌成 data URI，並把頁面語言設成 `zh-Hant-TW`，產生一個可以離線打開的 HTML 檔。
 
+open-slide 匯出的播放器只認鍵盤，所以 `finalize-export.mjs` 也會加一小段觸控換頁的程式：點右半邊或往左滑等於按 →，點左半邊或往右滑等於按 ←，逐步顯示的頁面一樣一次走一步。點連結會照常打開；畫面放大時不換頁，方便拖動。這段程式只聽觸控事件，電腦上的鍵盤操作不受影響，滑鼠點擊也一樣不會換頁。對已經處理過的檔案再跑一次，會換掉舊的那段，不會重複加。
+
 ## 用 coding agent 修改
 
 open-slide 附帶給 coding agent 用的 skills（`create-slide`、`slide-authoring` 等），記錄了畫布尺寸、版面與講者備註的寫法。這些檔案沒有放進 git，需要時在這個資料夾執行 `npm run sync:skills`，會產生 `.agents/` 和 `.claude/`（已列在 `.gitignore`）。
