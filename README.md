@@ -29,13 +29,19 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 │   ├── template.md
 │   └── 2026-10-18/
 │       └── index.md
-└── projects/                     # 實作與整合專題：名字 / index.md
-    ├── template.md
-    └── jimmy/
-        └── index.md
+├── projects/                     # 實作與整合專題：名字 / index.md
+│   ├── template.md
+│   └── jimmy/
+│       └── index.md
+├── raw/                          # 課程原始資料，只留在本機，不會進 git
+│   └── README.md
+├── AGENTS.md                     # 給 AI agent 的說明
+└── CLAUDE.md                     # Claude Code 讀這份，內容引用 AGENTS.md
 ```
 
 每個資料夾的入口都是 `index.md`。同一個資料夾裡的其他檔案（拆開的子筆記、圖片、程式碼片段）怎麼命名由作者自己安排，記得從 `index.md` 連過去。
+
+`raw/` 用來放課程的投影片、講義、論文和逐字稿，讓 AI agent 幫你整理筆記時可以讀原文。除了 `raw/README.md`，裡面的檔案都列在 `.gitignore`，只會留在你自己的電腦上，怎麼放請看 [raw/README.md](raw/README.md)。`AGENTS.md` 寫了 agent 在這個 repo 裡要遵守的規則，Claude Code、Codex、Cursor 等工具會自動讀取。
 
 建議的單元資料夾名稱：
 
