@@ -1511,7 +1511,7 @@ const Cost: Page = () => (
     part="04 · 打開 LLM"
     title="Context 不是免費的：以 Llama 3 70B 為例"
     source="來源：Harvard CS2680 L9（數據依 Meta Llama 3 論文與 NVIDIA H200 規格估算）"
-    deeper={<><b>單元 10</b> 談怎麼省：KV cache 最佳化與模型架構、量化與剪枝、路由與負載平衡（CS2680）。</>}
+    deeper={<><b>單元 10</b> 談怎麼省：KV cache 最佳化與 GQA 等模型架構、量化與剪枝、路由與負載平衡（CS2680）。</>}
   >
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
       <BigStat num="141 GB" text="模型權重（BF16），光載入就要這麼多記憶體" />
