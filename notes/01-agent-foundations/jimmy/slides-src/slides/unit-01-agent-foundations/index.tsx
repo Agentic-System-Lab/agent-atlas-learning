@@ -413,7 +413,7 @@ const SourceCard = ({ course, title, angle }: { course: string; title: string; a
 );
 
 const Sources: Page = () => (
-  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 45–48 頁">
+  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 46–49 頁">
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
       <SourceCard course="CMU 11-768 · L1" title="What Are Agents?" angle="Agent＝模型＋迴圈＋harness" />
       <SourceCard course="Stanford CS329Z · L1" title="Intro to Agentic Systems" angle="歷史、組成、複合系統與挑戰" />
@@ -1858,6 +1858,434 @@ const Visualizer: Page = () => (
   </Frame>
 );
 
+// 一輪的動畫：按 → 之後先播一次「啟動時載入」（TURN_LOAD 秒），再循環播實驗 ① 的一輪：
+// 第 1 步呼叫工具，第 2 步直接回答。每一拍停在一格（box），走過一段箭頭（via）才到下一格；
+// say 表示這一拍換下一句字幕，依序對應頁面上的 say-0、say-1⋯⋯
+const TURN_LOAD = 4.2;
+const TURN_TRAVEL = 0.4;
+const TURN_FADE = 0.2;
+
+const turnBeats: { box: string; via?: string; secs: number; say?: true }[] = [
+  { box: 'ctx', secs: 2.6, say: true },
+  { box: 'tmpl', via: 'a-ctx', secs: 2.4, say: true },
+  { box: 'tok', via: 'a-tmpl', secs: 2.0, say: true },
+  { box: 'model', via: 'a-tok', secs: 2.8, say: true },
+  { box: 'parse', via: 'a-model', secs: 2.2, say: true },
+  { box: 'valid', via: 'a-parse', secs: 2.2, say: true },
+  { box: 'exec', via: 'a-valid', secs: 2.4, say: true },
+  { box: 'ctx', via: 'a-exec', secs: 2.4, say: true },
+  { box: 'ctx', secs: 1.8, say: true },
+  { box: 'tmpl', via: 'a-ctx', secs: 1.4, say: true },
+  { box: 'tok', via: 'a-tmpl', secs: 1.2 },
+  { box: 'model', via: 'a-tok', secs: 2.6, say: true },
+  { box: 'parse', via: 'a-model', secs: 1.8, say: true },
+  { box: 'stop', via: 'a-stop', secs: 3.2, say: true },
+];
+
+// 每一拍的起訖秒數。從 0.3 秒開始，迴圈的第一格才不會在播放載入時就亮著
+const turnTimes = (() => {
+  let t = TURN_FADE + 0.1;
+  return turnBeats.map((b) => {
+    const from = t + (b.via ? TURN_TRAVEL : 0);
+    t = from + b.secs;
+    return { ...b, from, to: t };
+  });
+})();
+const TURN_LOOP = turnTimes[turnTimes.length - 1].to + 0.6;
+
+// windows 的每一段套用 on，其餘時間是 off，前後各淡入淡出 TURN_FADE 秒
+const blink = (name: string, total: number, windows: [number, number][], off: string, on: string) => {
+  const at = (t: number) => `${((t / total) * 100).toFixed(3)}%`;
+  const frames = [`0% { ${windows[0][0] <= 0 ? on : off} }`];
+  for (const [a, b] of windows) {
+    if (a > 0) frames.push(`${at(a - TURN_FADE)} { ${off} }`, `${at(a)} { ${on} }`);
+    frames.push(`${at(b)} { ${on} }`, `${at(b + TURN_FADE)} { ${off} }`);
+  }
+  frames.push(`100% { ${off} }`);
+  return `@keyframes ${name} { ${frames.join(' ')} }`;
+};
+
+// 模型一個 token 一個 token 寫出來：從 start 起用 steps 一格格露出，到 end 淡出
+const typing = (name: string, start: number, end: number, steps: number) => {
+  const at = (t: number) => `${((t / TURN_LOOP) * 100).toFixed(3)}%`;
+  const full = 'clip-path: inset(0 0 0 0);';
+  return `@keyframes ${name} { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } ${at(start)} { opacity: 1; clip-path: inset(0 100% 0 0); animation-timing-function: steps(${steps}, end); } ${at(start + 1.8)} { opacity: 1; ${full} } ${at(end)} { opacity: 1; ${full} } ${at(end + TURN_FADE)} { opacity: 0; ${full} } 100% { opacity: 0; ${full} } }`;
+};
+
+const turnCss = (() => {
+  // 只有這一頁的 <Step> 揭露之後才播放；要求減少動態效果時，頁面停在靜態的圖。
+  // 縮圖、總覽和 inspector 會把動畫壓成 1ms 停在最後一格，那裡也不播，才看得到完整的圖
+  const run = '.u01-turn:not([data-osd-freeze-motion] *, [data-inspector-editing] *):has([data-osd-step="revealed"])';
+  const rules: string[] = [];
+  const play = (id: string, frames: string, secs: number, delay: number, times: string) =>
+    rules.push(frames, `${run} .u01-turn-${id} { animation: u01-turn-${id} ${secs}s linear ${delay}s ${times} both; }`);
+  const loop = (id: string, windows: [number, number][], off: string, on: string) =>
+    play(id, blink(`u01-turn-${id}`, TURN_LOOP, windows, off, on), TURN_LOOP, TURN_LOAD, 'infinite');
+  const once = (id: string, windows: [number, number][], off: string, on: string) =>
+    play(id, blink(`u01-turn-${id}`, TURN_LOAD, windows, off, on), TURN_LOAD, 0, '1');
+
+  const lightOff = `border-color: ${c.line}; background-color: ${c.card}; box-shadow: 0 0 0 0 rgba(183, 61, 35, 0);`;
+  const lightOn = 'border-color: #b73d23; background-color: #f4e2d9; box-shadow: 0 0 0 6px rgba(183, 61, 35, 0.16);';
+  const darkOff = `border-color: ${c.night}; box-shadow: 0 0 0 0 rgba(183, 61, 35, 0);`;
+  const darkOn = `border-color: ${c.nightAccent}; box-shadow: 0 0 0 6px rgba(183, 61, 35, 0.3);`;
+  const stopOn = `border-color: ${c.teal}; background-color: #dcebe6; box-shadow: 0 0 0 6px rgba(40, 111, 96, 0.16);`;
+  const hide = 'opacity: 0;';
+  const show = 'opacity: 1;';
+
+  const boxes: Record<string, [number, number][]> = {};
+  const arrows: Record<string, [number, number][]> = {};
+  for (const b of turnTimes) {
+    const list = (boxes[b.box] ??= []);
+    const last = list[list.length - 1];
+    if (last && last[1] === b.from) last[1] = b.to;
+    else list.push([b.from, b.to]);
+    if (b.via) (arrows[b.via] ??= []).push([b.from - TURN_TRAVEL, b.from]);
+  }
+  for (const [id, windows] of Object.entries(boxes)) {
+    loop(id, windows, id === 'model' ? darkOff : lightOff, id === 'model' ? darkOn : id === 'stop' ? stopOn : lightOn);
+  }
+  for (const [id, windows] of Object.entries(arrows)) loop(id, windows, hide, show);
+
+  const says = turnTimes.filter((b) => b.say);
+  says.forEach((b, i) => {
+    const end = i + 1 < says.length ? says[i + 1].from - 2 * TURN_FADE : TURN_LOOP - 2 * TURN_FADE;
+    loop(`say-${i}`, [[b.from, end]], hide, show);
+  });
+
+  // 第 1 步解析完先記下 assistant 訊息，執行完再接上 tool 訊息；一輪播完一起淡出
+  const [parse1, ctx1] = [turnTimes[4], turnTimes[7]];
+  loop('asst', [[parse1.from, TURN_LOOP - 0.5]], hide, show);
+  loop('tool', [[ctx1.from, TURN_LOOP - 0.5]], hide, show);
+  const [model1, model2] = [turnTimes[3], turnTimes[11]];
+  play('out1', typing('u01-turn-out1', model1.from, model2.from - 2 * TURN_FADE, 8), TURN_LOOP, TURN_LOAD, 'infinite');
+  play('out2', typing('u01-turn-out2', model2.from, TURN_LOOP - 0.5, 6), TURN_LOOP, TURN_LOAD, 'infinite');
+
+  once('hf', [[0, 1.6]], lightOff, lightOn);
+  once('a-hf', [[1.5, 2.0]], hide, show);
+  once('chip', [[1.9, 3.4]], lightOff, lightOn);
+  once('down', [[2.6, 3.9]], hide, show);
+  once('say-l1', [[0, 1.9 - 2 * TURN_FADE]], hide, show);
+  once('say-l2', [[1.9, TURN_LOAD - 2 * TURN_FADE]], hide, show);
+
+  rules.push(
+    '@keyframes u01-turn-march { to { stroke-dashoffset: -36; } }',
+    `${run} .u01-turn-frame { animation: u01-turn-march 1.2s linear infinite; }`,
+    `${run} .u01-turn-summary { opacity: 0; }`,
+  );
+  return `@media (prefers-reduced-motion: no-preference) {\n${rules.join('\n')}\n}`;
+})();
+
+const TurnBox = ({
+  id,
+  left,
+  top,
+  width,
+  height = 164,
+  title,
+  tag,
+  dark = false,
+  children,
+}: {
+  id: string;
+  left: number;
+  top: number;
+  width: number;
+  height?: number;
+  title: string;
+  tag?: string;
+  dark?: boolean;
+  children: ReactNode;
+}) => (
+  <div
+    className={`u01-turn-${id}`}
+    style={{
+      ...card,
+      position: 'absolute',
+      left,
+      top,
+      width,
+      height,
+      padding: '14px 20px',
+      ...(dark ? { background: c.night, borderColor: c.night, color: c.nightText } : {}),
+    }}
+  >
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+      <span style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.3 }}>{title}</span>
+      {tag && <span style={{ fontFamily: mono, fontSize: 22, color: dark ? c.nightMuted : c.muted }}>{tag}</span>}
+    </div>
+    {children}
+  </div>
+);
+
+const TurnLine = ({ children, code = false, dark = false }: { children: ReactNode; code?: boolean; dark?: boolean }) => (
+  <p
+    style={{
+      ...p(22, dark ? c.nightMuted : c.ink2),
+      lineHeight: 1.4,
+      marginTop: 6,
+      whiteSpace: 'nowrap',
+      ...(code ? { fontFamily: mono, color: dark ? c.nightAccent : 'var(--osd-accent)' } : {}),
+    }}
+  >
+    {children}
+  </p>
+);
+
+const TurnMsg = ({
+  id,
+  role,
+  color,
+  text,
+  dashed = false,
+}: {
+  id?: string;
+  role: string;
+  color: string;
+  text: string;
+  dashed?: boolean;
+}) => (
+  <div
+    className={id && `u01-turn-${id}`}
+    style={{
+      display: 'flex',
+      alignItems: 'baseline',
+      gap: 12,
+      padding: '7px 12px',
+      borderRadius: 10,
+      background: dashed ? 'transparent' : 'var(--osd-bg)',
+      border: `2px ${dashed ? 'dashed' : 'solid'} ${dashed ? c.ring : 'var(--osd-bg)'}`,
+    }}
+  >
+    <span style={{ width: 112, flexShrink: 0, fontSize: 22, fontWeight: 800, color, lineHeight: 1.3 }}>{role}</span>
+    <span style={{ fontSize: 22, color: c.ink2, lineHeight: 1.3, whiteSpace: 'nowrap' }}>{text}</span>
+  </div>
+);
+
+const TurnFile = ({ center, name }: { center: number; name: string }) => (
+  <span
+    className="u01-turn-chip"
+    style={{
+      ...card,
+      position: 'absolute',
+      top: 52,
+      left: center,
+      transform: 'translateX(-50%)',
+      padding: '8px 12px',
+      borderRadius: 10,
+      fontFamily: mono,
+      fontSize: 22,
+      lineHeight: 1.3,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    {name}
+  </span>
+);
+
+const TurnNote = ({ left, top, text }: { left: number; top: number; text: string }) => (
+  <span style={{ position: 'absolute', left, top, fontFamily: mono, fontSize: 22, lineHeight: 1.3, color: c.muted }}>{text}</span>
+);
+
+// 一段箭頭：灰色的底線上疊一條平常看不見的 accent 色線，動畫走到這一段時才亮
+const TurnArrow = ({ id, d, dashed = false }: { id: string; d: string; dashed?: boolean }) => (
+  <g fill="none" strokeDasharray={dashed ? '8 7' : undefined}>
+    <path d={d} stroke={c.muted} strokeWidth={3} markerEnd="url(#u01-turn-head)" />
+    <path className={`u01-turn-${id}`} d={d} stroke="#b73d23" strokeWidth={4} markerEnd="url(#u01-turn-head-hot)" style={{ opacity: 0 }} />
+  </g>
+);
+
+const TurnSay = ({ id, k, children }: { id: string; k: string; children: ReactNode }) => (
+  <div
+    className={`u01-turn-${id}`}
+    style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 24, padding: '0 28px', opacity: 0 }}
+  >
+    <span style={{ ...label(c.teal), flexShrink: 0 }}>{k}</span>
+    <span style={{ ...p(28), whiteSpace: 'nowrap' }}>{children}</span>
+  </div>
+);
+
+const Turn: Page = () => (
+  <Frame
+    part="06 · Agent Loop 可視化"
+    title="從載入模型到停止：一輪 agent loop 的全貌"
+    source="依專案的 simple_backend.py（載入）與 simple_harness.py（迴圈）整理，AI 協助；例子是實驗 ① 的「台北現在幾點？」"
+  >
+    <style>{turnCss}</style>
+    <div className="u01-turn" style={{ position: 'relative', width: 1640, height: 676 }}>
+      <svg width={1640} height={676} viewBox="0 0 1640 676" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+        <defs>
+          <marker id="u01-turn-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill={c.muted} />
+          </marker>
+          <marker id="u01-turn-head-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#b73d23" />
+          </marker>
+        </defs>
+        <rect
+          className="u01-turn-frame"
+          x={1}
+          y={164}
+          width={1638}
+          height={436}
+          rx={26}
+          fill="none"
+          stroke="#b73d23"
+          strokeWidth={2}
+          strokeDasharray="12 6"
+        />
+        <TurnArrow id="a-hf" d="M 382 62 H 420" />
+        <TurnArrow id="down" d="M 593 104 V 190" dashed />
+        <TurnArrow id="down" d="M 899 104 V 190" dashed />
+        <TurnArrow id="down" d="M 1343 104 V 190" dashed />
+        <TurnArrow id="a-ctx" d="M 414 282 H 448" />
+        <TurnArrow id="a-tmpl" d="M 730 282 H 764" />
+        <TurnArrow id="a-tok" d="M 1026 282 H 1060" />
+        <TurnArrow id="a-model" d="M 1205 366 V 402" />
+        <TurnArrow id="a-parse" d="M 1068 494 H 1034" />
+        <TurnArrow id="a-valid" d="M 772 494 H 738" />
+        <TurnArrow id="a-exec" d="M 456 494 H 422" />
+        <TurnArrow id="a-stop" d="M 1342 494 H 1376" />
+      </svg>
+
+      <div className="u01-turn-hf" style={{ ...card, position: 'absolute', left: 24, top: 0, width: 356, height: 124, padding: '12px 20px' }}>
+        <div style={label(c.muted)}>啟動時只做一次</div>
+        <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>Hugging Face Hub</div>
+        <div style={{ fontFamily: mono, fontSize: 22, lineHeight: 1.3, color: c.ink2, marginTop: 2 }}>google/gemma-4-E2B-it</div>
+      </div>
+      <div style={{ position: 'absolute', left: 430, top: 0, width: 1186, height: 124, background: c.sunk, borderRadius: 'var(--osd-radius)' }} />
+      <TurnNote left={454} top={12} text="snapshot_download → models/（固定 commit）" />
+      <TurnFile center={593} name="chat_template.jinja" />
+      <TurnFile center={899} name="tokenizer.json" />
+      <TurnFile center={1343} name="model.safetensors" />
+      <TurnNote left={660} top={128} text="AutoProcessor" />
+      <TurnNote left={990} top={128} text="AutoModelForMultimodalLM" />
+
+      <div
+        style={{
+          ...label('var(--osd-accent)'),
+          position: 'absolute',
+          left: 40,
+          top: 149,
+          padding: '0 12px',
+          background: 'var(--osd-bg)',
+        }}
+      >
+        HARNESS：每一步都跑這一圈
+      </div>
+
+      <div className="u01-turn-ctx" style={{ ...card, position: 'absolute', left: 24, top: 200, width: 388, height: 376, padding: '16px 18px' }}>
+        <div style={label(c.muted)}>CONTEXT（messages）</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+          <TurnMsg role="system" color={c.blue} text="可以呼叫工具的助理" />
+          <TurnMsg role="tools" color={c.muted} text="工具 schema ×4" dashed />
+          <TurnMsg role="user" color="var(--osd-text)" text="台北現在幾點？" />
+          <TurnMsg id="asst" role="assistant" color="var(--osd-accent)" text="tool call" />
+          <TurnMsg id="tool" role="tool" color={c.teal} text="現在的時間" />
+        </div>
+      </div>
+
+      <TurnBox id="tmpl" left={458} top={200} width={270} title="Chat template">
+        <TurnLine>messages → 一個字串</TurnLine>
+        <TurnLine code>{'<|turn>user …'}</TurnLine>
+      </TurnBox>
+      <TurnBox id="tok" left={774} top={200} width={250} title="Tokenizer">
+        <TurnLine>字串 → token id</TurnLine>
+        <TurnLine>模型只讀得到數字</TurnLine>
+      </TurnBox>
+      <TurnBox id="model" left={1070} top={200} width={546} title="模型" tag="Gemma 4 E2B" dark>
+        <TurnLine dark>prefill 讀完整段，decode 一次一個 token</TurnLine>
+        <div style={{ display: 'grid', marginTop: 10, padding: '6px 14px', borderRadius: 10, background: '#0f161d' }}>
+          <span
+            className="u01-turn-out1"
+            style={{ gridArea: '1 / 1', fontFamily: mono, fontSize: 22, lineHeight: 1.4, color: c.nightAccent, whiteSpace: 'nowrap' }}
+          >
+            {'<|tool_call>call:get_current_time{…}'}
+          </span>
+          <span
+            className="u01-turn-out2"
+            style={{ gridArea: '1 / 1', fontFamily: mono, fontSize: 22, lineHeight: 1.4, color: c.nightText, whiteSpace: 'nowrap', opacity: 0 }}
+          >
+            {'台北現在是 …<turn|>'}
+          </span>
+        </div>
+      </TurnBox>
+
+      <TurnBox id="exec" left={458} top={412} width={270} title="執行工具">
+        <TurnLine code>get_current_time</TurnLine>
+        <span
+          style={{
+            display: 'inline-block',
+            marginTop: 10,
+            padding: '2px 14px',
+            border: `2px dashed ${c.ring}`,
+            borderRadius: 999,
+            fontSize: 22,
+            lineHeight: 1.4,
+            color: c.ink2,
+          }}
+        >
+          可選：先問你
+        </span>
+      </TurnBox>
+      <TurnBox id="valid" left={774} top={412} width={250} title="驗證">
+        <TurnLine>工具存在嗎？</TurnLine>
+        <TurnLine>參數合 schema 嗎？</TurnLine>
+      </TurnBox>
+      <TurnBox id="parse" left={1070} top={412} width={270} title="解析">
+        <TurnLine>{'找 <|tool_call>'}</TurnLine>
+        <TurnLine>拆出名稱和參數</TurnLine>
+      </TurnBox>
+      <TurnBox id="stop" left={1386} top={412} width={230} title="停止">
+        <TurnLine>沒有 tool call</TurnLine>
+        <TurnLine>→ 回覆使用者</TurnLine>
+      </TurnBox>
+
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          top: 620,
+          width: 1640,
+          height: 56,
+          background: c.sunk,
+          borderRadius: 'var(--osd-radius)',
+        }}
+      >
+        <div
+          className="u01-turn-summary"
+          style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 24, padding: '0 28px' }}
+        >
+          <span style={{ ...label(c.ink2), flexShrink: 0 }}>按 → 播放</span>
+          <span style={{ ...p(28), whiteSpace: 'nowrap' }}>
+            載入只做一次；之後每一步，harness 都把這一圈從頭跑一次，直到沒有 tool call
+          </span>
+        </div>
+        <Steps>
+          <Step>
+            <div>
+              <TurnSay id="say-l1" k="啟動時">從 Hugging Face 下載模型資料夾，固定在同一個 commit</TurnSay>
+              <TurnSay id="say-l2" k="啟動時">載入 chat template、tokenizer 和權重；之後每一步都直接拿來用</TurnSay>
+              <TurnSay id="say-0" k="第 1 步">harness 排好 messages：system prompt、user prompt；工具 schema 另外帶著</TurnSay>
+              <TurnSay id="say-1" k="第 1 步">chat template 把 messages 和工具 schema 寫成一個字串，標好每段是誰說的</TurnSay>
+              <TurnSay id="say-2" k="第 1 步">tokenizer 把字串切成 token id：模型讀到的只有這串數字</TurnSay>
+              <TurnSay id="say-3" k="第 1 步">{'模型 prefill 讀完整段，再一次 decode 一個 token，寫出 <|tool_call>…'}</TurnSay>
+              <TurnSay id="say-4" k="第 1 步">harness 解析輸出：有一個 tool call，先記成一則 assistant 訊息</TurnSay>
+              <TurnSay id="say-5" k="第 1 步">驗證：有這個工具嗎？參數合 schema 嗎？不合就把錯誤當觀察送回去</TurnSay>
+              <TurnSay id="say-6" k="第 1 步">執行 get_current_time；打開「執行工具前先問我」時，會先停在這裡等你</TurnSay>
+              <TurnSay id="say-7" k="第 1 步">工具結果變成一則 tool 訊息，接回 context</TurnSay>
+              <TurnSay id="say-8" k="第 2 步">同一圈再跑一次，這次 context 多了兩則訊息</TurnSay>
+              <TurnSay id="say-9" k="第 2 步">重新寫成字串、切成 token：前面不變，後面多了 tool call 和工具結果</TurnSay>
+              <TurnSay id="say-10" k="第 2 步">模型讀到工具結果，這次直接寫出回答</TurnSay>
+              <TurnSay id="say-11" k="第 2 步">解析輸出：沒有 tool call</TurnSay>
+              <TurnSay id="say-12" k="第 2 步">沒有 tool call 就停下來，把回答交給使用者；步數或 token 用完也會停</TurnSay>
+            </div>
+          </Step>
+        </Steps>
+      </div>
+    </div>
+  </Frame>
+);
+
 const ScreenRow = ({ part, shows, page }: { part: string; shows: string; page: string }) => (
   <div
     style={{
@@ -2243,7 +2671,7 @@ const RefPapers: Page = () => (
       <Ref title="Voyager" meta="Wang et al. · 2023 · 第 17 頁" href="https://arxiv.org/abs/2305.16291" shown="arxiv.org/abs/2305.16291" />
       <Ref title="WikiChat" meta="Semnani et al. · EMNLP Findings 2023 · 第 20 頁" href="https://arxiv.org/abs/2305.14292" shown="arxiv.org/abs/2305.14292" />
       <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 27 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
-      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 40 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
+      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 41 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
       <Ref title="AI Agents That Matter" meta="Kapoor et al. · TMLR 2025 · 延伸閱讀" href="https://arxiv.org/abs/2407.01502" shown="arxiv.org/abs/2407.01502" />
     </div>
   </Frame>
@@ -2268,8 +2696,8 @@ const RefTools: Page = () => (
       <Ref title="LLM Powered Autonomous Agents" meta="Lilian Weng · Lil'Log, 2023 · 第 16 頁與延伸閱讀" href="https://lilianweng.github.io/posts/2023-06-23-agent/" shown="lilianweng.github.io/posts/2023-06-23-agent" />
       <Ref title="The Shift from Models to Compound AI Systems" meta="Zaharia et al. · BAIR Blog, 2024 · 第 19 頁" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" shown="bair.berkeley.edu/blog/2024/02/18/compound-ai-systems" />
       <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 28 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
-      <Ref title="Agent Loop 可視化（agent-loop-visualizer）" meta="Jimmy Yeh · Apache 2.0 · 第 34–38 頁與會後動手" href="https://github.com/Agentic-System-Lab/agent-loop-visualizer" shown="github.com/Agentic-System-Lab/agent-loop-visualizer" />
-      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 41 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
+      <Ref title="Agent Loop 可視化（agent-loop-visualizer）" meta="Jimmy Yeh · Apache 2.0 · 第 34–39 頁與會後動手" href="https://github.com/Agentic-System-Lab/agent-loop-visualizer" shown="github.com/Agentic-System-Lab/agent-loop-visualizer" />
+      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 42 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
       <Ref title="How to Build an Agent" meta="Thorsten Ball · Amp · 會後動手" href="https://ampcode.com/how-to-build-an-agent" shown="ampcode.com/how-to-build-an-agent" />
     </div>
   </Frame>
@@ -2316,6 +2744,7 @@ export default [
   Serving,
   Part06,
   Visualizer,
+  Turn,
   ScreenMap,
   Experiments,
   RunIt,
@@ -2420,14 +2849,18 @@ Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
   `【0:57】先用截圖介紹，約 2 分鐘。一般的聊天 app 只讓你看到問題和答案；這個網頁在每一步發生的當下把迴圈畫出來，細到模型寫下的每一個 token。
 模型跑在自己的筆電上，所以每個 token 的機率都拿得到；model.generate() 不會在每一步交出機率分布，所以解碼迴圈是自己寫的：每個 token 做一次 forward，套用 temperature、top-k、top-p 再抽樣。
 截圖裡滑鼠停在 <|tool_call> 這個特殊 token 上，機率 100%：接回第 13 頁「tool call 也是 token」。
-分享前先準備：啟動 app、選好 Gemma 4 E2B 並等它載入（第一次載入加暖機約 10–20 秒）；「讓模型寫程式」保持關閉就不需要 Docker；Wikipedia 工具要網路。現場跑不起來時，用這張截圖和後兩頁講完。`,
-  `【0:59】約 1 分鐘，不用逐列念。重點只有一句：畫面上的每一格都是今天講過的一頁，demo 時看到哪一格就回指那一頁。
+分享前先準備：啟動 app、選好 Gemma 4 E2B 並等它載入（第一次載入加暖機約 10–20 秒）；「讓模型寫程式」保持關閉就不需要 Docker；Wikipedia 工具要網路。現場跑不起來時，用這張截圖和後三頁講完。`,
+  `【0:59】一輪的全貌，約 2 分鐘。先講靜態的圖：上面一排只在啟動時做一次，從 Hugging Face 下載固定 commit 的資料夾，載入 chat template、tokenizer 和權重；下面的虛線框是 harness，每一步都把這一圈從頭跑一次。深色那格才是模型，其他都是 harness 的程式。
+按一次 → 開始播放：先播一次載入，接著循環播實驗 ① 的「台北現在幾點？」。第 1 步模型寫出 <|tool_call>，harness 解析、驗證、執行 get_current_time，結果變成 tool 訊息接回 context；第 2 步同一圈再跑一次，模型直接回答，沒有 tool call 就停。一輪約 35 秒，下方字幕跟著走，可以邊播邊講。
+三個重點：模型讀到的只有 token id，看不到 messages；先問你、停止條件都寫在 harness 裡，不在模型裡（接第 21 頁第 3 題）；第 2 步的字串前面不變、只多了新訊息（接第 28 頁的「往後追加」）。
+這張圖是 AI 協助依專案的 simple_backend.py 與 simple_harness.py 整理的（頁尾有標），講之前先確認自己同意。`,
+  `【1:01】約 1 分鐘，不用逐列念。重點只有一句：畫面上的每一格都是今天講過的一頁，demo 時看到哪一格就回指那一頁。
 這張對應表是 AI 協助整理的（頁尾有標），依據是專案 README「畫面上看得到什麼」那張表。講完切到瀏覽器。`,
-  `【1:00】切到瀏覽器跑這四個實驗，約 10 分鐘，每個 2 分半。先在這頁停幾秒，讓大家知道路線。
+  `【1:02】切到瀏覽器跑這四個實驗，約 8 分鐘，每個 2 分鐘。先在這頁停幾秒，讓大家知道路線。
 ① 先關掉工具問「台北現在幾點？」，模型只能猜或說不知道；打開工具再問一次，指出 <|tool_call> token、harness 解析出的呼叫、工具結果接回脈絡，迴圈圖走一圈才停。
 ② 同一題 temperature 0 和 1.5 各跑一次，滑過顏色深的 token，浮窗裡剩下的候選變多。接回第 25 頁：評估 agent 要跑不只一次。
 ③ 打開「執行工具前先問我」再按拒絕：擋下來的是 harness，不是模型；模型只在下一步的脈絡裡看到一則錯誤觀察。接回第 8 頁的投票和第 21 頁第 3 題：權限寫在 harness 裡，不要只寫在 prompt 裡。
-④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 41 頁。
+④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 42 頁。
 時間夠再試：同一題換 Qwen，打開脈絡分頁比較兩種格式，harness 一樣（第 30 頁）；收據範例看一張圖佔幾百個 token（第 26 頁）。`,
   `【1:10】這頁留在畫面上，開放 2 分鐘提問。Qwen3.5 0.8B 約 1.8 GB，8 GB 記憶體就跑得動，最適合會後自己試；Gemma 4 E2B 約 10 GB，建議 16 GB 以上記憶體。
 README 的 12 個實驗都寫了要按什麼、看什麼；想看程式，「運作說明」頁把一輪對話的 18 個階段對到程式碼的檔名與行號。`,

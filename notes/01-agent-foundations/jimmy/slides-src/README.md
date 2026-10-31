@@ -4,7 +4,7 @@
 
 ## 檔案
 
-- `slides/unit-01-agent-foundations/index.tsx`：48 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`
+- `slides/unit-01-agent-foundations/index.tsx`：49 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`。第 36 頁的動畫只用 CSS：按 → 揭露這一頁的 step 後才開始播，`turnBeats` 定好每一拍停在哪一格、停幾秒，`turnCss` 依它產生 keyframes；縮圖、總覽和編輯模式裡只顯示靜態的圖
 - `slides/unit-01-agent-foundations/assets/`：投影片用到的兩張圖片
   - `aima-cover.jpg`：第 11 頁 AIMA 第四版的封面，取自 [AIMA 官網](https://aima.cs.berkeley.edu/)的 `cover.jpg`，縮小到 315×400
   - `agent-loop-visualizer.png`：第 35 頁 Agent Loop 可視化的截圖，取自[專案](https://github.com/Agentic-System-Lab/agent-loop-visualizer)的 `docs/screenshot-zh.png`
