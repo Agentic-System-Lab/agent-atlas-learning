@@ -348,7 +348,7 @@ const AgendaRow = ({
 );
 
 const Agenda: Page = () => (
-  <Frame part="00 · 開場" title="今天的路線：60 分鐘，六段" source="時間是建議分配，後面留 30 分鐘討論">
+  <Frame part="00 · 開場" title="今天的路線：開場加六段，60 分鐘" source="時間是建議分配，後面留 30 分鐘討論">
     <div style={{ borderTop: `2px solid ${c.line}` }}>
       <AgendaRow num="00" title="開場" hint="今天要回答的問題" mins="4 min" />
       <AgendaRow num="01" title="為什麼是現在" hint="Agent 做得到與還做不到的事" mins="6 min" />
@@ -399,7 +399,7 @@ const SourceCard = ({ course, title, angle }: { course: string; title: string; a
 );
 
 const Sources: Page = () => (
-  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="教材版權屬於各課程作者；連結整理在筆記的「參考來源」">
+  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 38–40 頁">
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
       <SourceCard course="CMU 11-768 · L1" title="What Are Agents?" angle="Agent＝模型＋迴圈＋harness" />
       <SourceCard course="Stanford CS329Z · L1" title="Intro to Agentic Systems" angle="歷史、組成、複合系統與挑戰" />
@@ -501,11 +501,11 @@ const StatCard = ({ num, text, color }: { num: string; text: string; color: stri
 );
 
 const Reality: Page = () => (
-  <Frame part="01 · 為什麼是現在" title="但在醫療、法律、金融，agent 還沒準備好" source="來源：Stanford CS224V L1（Monica Lam）整理的研究與報導">
+  <Frame part="01 · 為什麼是現在" title="幻覺還很普遍，高風險服務還沒用上 agent" source="來源：Stanford CS224V L1（Monica Lam）整理的研究與報導">
     <div style={{ display: 'flex', gap: 40 }}>
       <StatCard num="51%" text="BBC（2025）：AI 助理回答新聞相關問題，有重大問題的比例" color="#b73d23" />
       <StatCard num="69–88%" text="Stanford（2024）：GPT-3.5、PaLM 2、Llama 2 在法律任務上的幻覺率" color={c.orange} />
-      <StatCard num="~10%" text="NYT（2026-04）：即使用了 RAG，大規模消費級產品估計的幻覺率" color={c.blue} />
+      <StatCard num="~10%" text="NYT（2026-04）：Google 搜尋的 AI Overviews 估計的幻覺率" color={c.blue} />
     </div>
     <div style={{ marginTop: 56 }}>
       <p style={p(48, undefined, 800)}>「最後 10% 是 90% 的問題。」</p>
@@ -578,7 +578,7 @@ const Era = ({ span, title, children }: { span: string; title: string; children:
 );
 
 const History: Page = () => (
-  <Frame part="02 · Agent 是什麼" title="Agent 不是新詞：五十年的三個時代" source="來源：Stanford CS329Z L1（History of Agents）">
+  <Frame part="02 · Agent 是什麼" title="Agent 不是新詞：五十年的三個時代" source="來源：Stanford CS329Z L1（History of Agents）；分成三個時代是 AI 協助整理">
     <div style={{ display: 'flex', gap: 56 }}>
       <Era span="1973–1995" title="符號與多 agent">
         <HistoryItem year="1973" text="Hewitt 等人的 Actor 形式化，AI 文獻首次索引到 agent" />
@@ -776,12 +776,12 @@ const ReAct: Page = () => (
           </Step>
           <Step>
             <div style={{ marginTop: 18 }}>
-              <ReActStep act="Search[Front Row (software)]" obs="可以用 Apple Remote 或鍵盤功能鍵控制" />
+              <ReActStep act="Search[Front Row (software)]" obs="Front Row 是已停產的媒體中心軟體⋯⋯" />
             </div>
           </Step>
           <Step>
             <div style={{ marginTop: 18 }}>
-              <ReActStep act="Finish[keyboard function keys]" obs="答對 ✓" done />
+              <ReActStep act="Finish[keyboard function keys]" obs="推理：它可以用 Apple Remote 或鍵盤功能鍵控制。答對 ✓" done />
             </div>
           </Step>
         </Steps>
@@ -970,7 +970,7 @@ const WorkflowVsAgent: Page = () => (
     <p style={{ ...p(32, undefined, 500), marginTop: 56 }}>
       兩者都是<b>複合 AI 系統</b>（compound AI system）：LLM 再加上其他元件。差別只在誰掌控流程。
     </p>
-    <p style={{ ...p(24, c.muted), marginTop: 8 }}>優缺點為導讀人整理。</p>
+    <p style={{ ...p(24, c.muted), marginTop: 8 }}>優缺點為 AI 協助整理。</p>
   </Frame>
 );
 
@@ -1003,7 +1003,7 @@ const WikiChat: Page = () => (
   <Frame part="03 · 固定流程，還是自主迴圈" title="把問題拆成可靠的小步驟：WikiChat" source="來源：Stanford CS224V L1；Semnani et al., WikiChat, EMNLP Findings 2023">
     <div style={{ display: 'flex', gap: 56 }}>
       <div style={{ width: 860, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ ...label(c.muted), marginBottom: 8 }}>7 個 PROMPT，每個只做一件小事</div>
+        <div style={{ ...label(c.muted), marginBottom: 8 }}>固定 WORKFLOW：7 個 PROMPT，每個只做一件小事</div>
         <PipeStep n="1" text="從使用者輸入產生查詢，檢索維基百科" />
         <PipeStep n="2" text="逐一過濾檢索到的文件" />
         <PipeStep n="3" text="讓 LLM 自己產生回答" />
@@ -1053,7 +1053,7 @@ const GuideRow = ({ n, q, a }: { n: string; q: string; a: string }) => (
 );
 
 const Guide: Page = () => (
-  <Frame part="03 · 固定流程，還是自主迴圈" title="什麼時候該用 agent？四個判斷問題" source="導讀人整理，綜合 Atlas 單元 01、CS329Z L1 與 CS224V L1">
+  <Frame part="03 · 固定流程，還是自主迴圈" title="什麼時候該用 agent？四個判斷問題" source="AI 協助整理，綜合 Atlas 單元 01、CS329Z L1 與 CS224V L1">
     <Steps>
       <Step>
         <GuideRow n="1" q="步驟能事先寫清楚嗎？" a="能 → 先用固定流程，便宜、穩定、好測試" />
@@ -1089,7 +1089,7 @@ const ExampleRow = ({ k, v }: { k: string; v: string }) => (
 );
 
 const Exercise: Page = () => (
-  <Frame part="03 · 小練習 · 5 分鐘" title="畫出你的小型助理" source="練習出自 Agent Atlas 單元 01 的實作建議；範例為導讀人示範">
+  <Frame part="03 · 小練習 · 5 分鐘" title="畫出你的小型助理" source="改編自 Agent Atlas 單元 01 的實作建議（另加「回饋」一項）；範例為 AI 協助示範">
     <div style={{ display: 'flex', gap: 56 }}>
       <div style={{ width: 760, flexShrink: 0 }}>
         <p style={{ ...p(32, c.ink2), marginBottom: 12 }}>挑一個你想做的助理，寫下這五件事：</p>
@@ -1441,7 +1441,7 @@ const Chip = ({ text }: { text: string }) => (
 );
 
 const Serving: Page = () => (
-  <Frame part="05 · Agent 是系統" title="Agent serving：要優化的是任務，不是吞吐量" source="來源：Harvard CS2680 L1（Why are agents a systems problem? / What are we optimizing?）">
+  <Frame part="05 · Agent 是系統" title="Agent serving：要最佳化的是任務，不是吞吐量" source="來源：Harvard CS2680 L1（Why are agents a systems problem? / What are we optimizing?）">
     <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
       <span style={{ width: 300, fontSize: 30, fontWeight: 800 }}>傳統 LLM serving</span>
       <div style={{ display: 'flex', gap: 8 }}>
@@ -1521,7 +1521,7 @@ const LessonCard = ({ n, text, gloss }: { n: string; text: string; gloss: string
 );
 
 const Lessons: Page = () => (
-  <Frame part="06 · 難題與討論" title="未來的模型還是會幻覺，題目越難越嚴重" source="來源：Stanford CS224V L1（三個教訓，說明為導讀人補充）；CS329Z L1 引用 Shen & Tamkin, 2026">
+  <Frame part="06 · 難題與討論" title="未來的模型還是會幻覺，題目越難越嚴重" source="來源：Stanford CS224V L1（三個教訓；說明為 AI 協助補充）；CS329Z L1 引用 Shen & Tamkin, 2026">
     <div style={{ display: 'flex', gap: 32 }}>
       <LessonCard n="1" text="不要相信 demo" gloss="demo 通常是挑過的那一次" />
       <LessonCard n="2" text="理解底層技術" gloss="知道它為什麼會錯、錯在哪" />
@@ -1545,7 +1545,7 @@ const Takeaway = ({ n, text }: { n: string; text: string }) => (
 );
 
 const Takeaways: Page = () => (
-  <Frame part="06 · 難題與討論" title="帶走五件事" source="導讀人整理">
+  <Frame part="06 · 難題與討論" title="帶走五件事" source="AI 協助整理">
     <Takeaway n="1" text="Agent＝模型在迴圈裡：觀察、推理、行動、接收回饋，直到停止條件成立。" />
     <Takeaway n="2" text="Tool call 也只是 token；真正去執行、去驗證的是 harness。" />
     <Takeaway n="3" text="先問「誰決定下一步」：步驟固定就用 workflow，要邊看邊調整才用 agent。" />
@@ -1613,18 +1613,22 @@ const Next: Page = () => (
 
 /* ---------- 參考資料 ---------- */
 
-const Ref = ({ title, meta, href, shown }: { title: string; meta: string; href: string; shown: string }) => (
+const Ref = ({ title, meta, href, shown }: { title: string; meta: string; href?: string; shown: string }) => (
   <div style={{ padding: '14px 0', borderBottom: `2px solid ${c.line}` }}>
     <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.35 }}>{title}</div>
     <div style={{ ...p(22, c.ink2), lineHeight: 1.4, marginTop: 2 }}>{meta}</div>
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener"
-      style={{ display: 'block', marginTop: 2, fontFamily: mono, fontSize: 20, color: 'var(--osd-accent)', textDecoration: 'none' }}
-    >
-      {shown}
-    </a>
+    {href ? (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener"
+        style={{ display: 'block', marginTop: 2, fontFamily: mono, fontSize: 20, color: 'var(--osd-accent)', textDecoration: 'none' }}
+      >
+        {shown}
+      </a>
+    ) : (
+      <div style={{ marginTop: 2, fontFamily: mono, fontSize: 20, color: c.muted }}>{shown}</div>
+    )}
   </div>
 );
 
@@ -1638,7 +1642,7 @@ const RefSlides: Page = () => (
       <Ref title="Stanford CS329Z · Lecture 2" meta="LLMs for Builders · Diyi Yang, Michael Ryan, John Yang · Fall 2026" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" shown="web.stanford.edu/class/cs329z/slides/lecture02.pdf" />
       <Ref title="Stanford CS224V Agentic AI · Lecture 1" meta="Introduction · Monica Lam · Fall 2026" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf" shown="web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf" />
       <Ref title="Harvard CS2680 · Lecture 1" meta="Course Overview · Juncheng Yang · Fall 2026" href="https://cs2680.com/slides/1_intro.pdf" shown="cs2680.com/slides/1_intro.pdf" />
-      <Ref title="Harvard CS2680 · Lecture 9" meta="LLM Serving Basics I: Introduction to LLM · Juncheng Yang" href="https://cs2680.com/slides/9_llm_serving_basics_1.pdf" shown="cs2680.com/slides/9_llm_serving_basics_1.pdf" />
+      <Ref title="Harvard CS2680 · Lecture 9" meta="LLM Serving Basics I: Introduction to LLM · Juncheng Yang · Fall 2026" href="https://cs2680.com/slides/9_llm_serving_basics_1.pdf" shown="cs2680.com/slides/9_llm_serving_basics_1.pdf" />
       <Ref title="Agent Atlas · 單元 01" meta="Agent 基礎與 LLM 系統觀：學習目標、實作建議與導讀" href="https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/" shown="ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site" />
       <Ref title="CMU 11-664/763 · 01-lm-intro（本次未涵蓋）" meta="Introduction to Language Models and Inference · 課堂 notebook" href="https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro" shown="github.com/neubig/lminference-fall2025-code/…/01-lm-intro" />
     </div>
@@ -1649,6 +1653,7 @@ const RefPapers: Page = () => (
   <Frame part="參考資料 · 2 / 3" title="投影片中引用的論文" source="依投影片出現順序排列；書目資訊以 arXiv 或期刊頁面為準">
     <div style={refGrid}>
       <Ref title="Large Legal Fictions" meta="Dahl, Magesh, Suzgun & Ho · Journal of Legal Analysis 16(1), 2024 · 第 8 頁" href="https://doi.org/10.1093/jla/laae003" shown="doi.org/10.1093/jla/laae003" />
+      <Ref title="Artificial Intelligence: A Modern Approach" meta="Russell & Norvig · 教科書 · 第 10 頁的 agent 定義" href="https://aima.cs.berkeley.edu/" shown="aima.cs.berkeley.edu（教科書官網）" />
       <Ref title="Toolformer" meta="Schick et al. · NeurIPS 2023 · 第 12 頁" href="https://arxiv.org/abs/2302.04761" shown="arxiv.org/abs/2302.04761" />
       <Ref title="ReAct: Synergizing Reasoning and Acting" meta="Yao et al. · ICLR 2023 · 第 13–14 頁" href="https://arxiv.org/abs/2210.03629" shown="arxiv.org/abs/2210.03629" />
       <Ref title="Generative Agents" meta="Park et al. · 2023 · 第 16 頁" href="https://arxiv.org/abs/2304.03442" shown="arxiv.org/abs/2304.03442" />
@@ -1657,19 +1662,19 @@ const RefPapers: Page = () => (
       <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 25 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
       <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 33 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
       <Ref title="AI Agents That Matter" meta="Kapoor et al. · TMLR 2025 · 延伸閱讀" href="https://arxiv.org/abs/2407.01502" shown="arxiv.org/abs/2407.01502" />
-      <Ref title="Artificial Intelligence: A Modern Approach" meta="Russell & Norvig · 第 10 頁的 agent 定義（教科書，無連結）" href="https://aima.cs.berkeley.edu/" shown="aima.cs.berkeley.edu" />
     </div>
   </Frame>
 );
 
 const RefArticles: Page = () => (
-  <Frame part="參考資料 · 3 / 3" title="文章、報導與工具" source="NYT（2026-04-07）幻覺率報導為 CS224V L1 轉引，投影片未附連結">
+  <Frame part="參考資料 · 3 / 3" title="文章、報導與工具" source="依投影片出現順序排列">
     <div style={refGrid}>
       <Ref title="Building a C compiler with a team of parallel Claudes" meta="Nicholas Carlini · Anthropic, 2026 · 第 6 頁" href="https://www.anthropic.com/engineering/building-c-compiler" shown="anthropic.com/engineering/building-c-compiler" />
       <Ref title="BBC research: issues with AI assistants' answers" meta="BBC Media Centre · 2025 · 第 8 頁" href="https://www.bbc.com/mediacentre/2025/bbc-research-shows-issues-with-answers-from-artificial-intelligence-assistants" shown="bbc.com/mediacentre/2025/bbc-research-shows-issues-…" />
+      <Ref title="How Accurate Are Google's A.I. Overviews?" meta="The New York Times · 2026-04-07 · 第 8 頁" shown="CS224V L1 轉引，投影片未附連結" />
       <Ref title="mini-swe-agent" meta="SWE-agent team · 第 13 頁與會後動手" href="https://github.com/swe-agent/mini-swe-agent" shown="github.com/swe-agent/mini-swe-agent" />
-      <Ref title="The Shift from Models to Compound AI Systems" meta="Zaharia et al. · BAIR Blog, 2024 · 第 18 頁" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" shown="bair.berkeley.edu/blog/2024/02/18/compound-ai-systems" />
       <Ref title="LLM Powered Autonomous Agents" meta="Lilian Weng · Lil'Log, 2023 · 第 15 頁與延伸閱讀" href="https://lilianweng.github.io/posts/2023-06-23-agent/" shown="lilianweng.github.io/posts/2023-06-23-agent" />
+      <Ref title="The Shift from Models to Compound AI Systems" meta="Zaharia et al. · BAIR Blog, 2024 · 第 18 頁" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" shown="bair.berkeley.edu/blog/2024/02/18/compound-ai-systems" />
       <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 26 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
       <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 34 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
       <Ref title="How to Build an Agent" meta="Thorsten Ball · Amp · 會後動手" href="https://ampcode.com/how-to-build-an-agent" shown="ampcode.com/how-to-build-an-agent" />
@@ -1728,7 +1733,7 @@ export default [
 export const notes: (string | undefined)[] = [
   `【0:00】開場。今天導讀單元 01「Agent 基礎與 LLM 系統觀」。
 先講結論：agent 不是一個更聰明的模型，而是「模型＋迴圈＋周邊系統」。今天就沿著這條線走。`,
-  `【0:01】路線圖。60 分鐘分六段，第 03 段有 5 分鐘小練習，最後留 30 分鐘討論。
+  `【0:01】路線圖。60 分鐘是開場加六段，第 03 段有 5 分鐘小練習，最後留 30 分鐘討論。
 提醒大家可以隨時在聊天室丟問題，我會在每段結尾挑來回答。`,
   `【0:02】學習目標直接取自 Agent Atlas 單元 01。
 最下面那句是整個單元的主軸：環境、動作、停止條件，三個缺一不可。今天會反覆回到這句話。`,
@@ -1742,7 +1747,7 @@ export const notes: (string | undefined)[] = [
 收到後挑兩三個意見分歧的題目問理由（常見分歧：B 寄信、E 買票）。
 帶出問題：我們分類時其實在看什麼？風險高低、能不能撤回、結果能不能驗證。這個問題會在討論題 Q2 再回來。`,
   `【0:09】反過來看 CS224V：高風險場域還沒有真正部署 agent。
-三個數字都來自 Monica Lam 的整理。最後那句「最後 10% 是 90% 的問題」出自她的經驗法則圖：直接套用 LLM 很快到 70% 正確率，加上專業支援約 85%，要到 95% 得靠研究，時間大多花在這裡。`,
+三個數字都來自 Monica Lam 的整理；第三個是 NYT 對 Google AI Overviews 的報導，不是所有產品的平均。最後那句「最後 10% 是 90% 的問題」出自她的經驗法則圖：直接套用 LLM 很快到 70% 正確率，加上專業支援約 85%，要到 95% 得靠研究，時間大多花在這裡。`,
   `【0:10】第二段：agent 到底是什麼。預計 14 分鐘。`,
   `【0:10】從教科書定義開始：感知環境、對環境行動。這個定義很寬，恆溫器也算。
 右邊是 CMU 把它換成 LLM agent 的說法：環境可能是一個 repo，觀察是檔案內容和工具結果，行動是改檔案、下指令，回饋可以是測試有沒有過。`,
@@ -1760,21 +1765,22 @@ ReAct 比 ChatGPT 還早一個多月出來，值得一提。`,
 重點：觀察讓推理有事實可依，這就是「迴圈」的價值。`,
   `【0:19】CS329Z 的組成圖：LLM 核心、規劃與推理、記憶、工具、環境。
 右邊灰字對應 ReAct trace 的各部分：Think 是規劃、整段 trace 是記憶、Act 是工具、Obs 來自環境。
-CS2680 的版本是 plan、act、observe、adapt、deliver 五步，意思相同。`,
+CS2680 L1 用 plan、act、observe、adapt、deliver 五個步驟描述 agent 怎麼運作，可以和這五個組成互相對照：一個講零件，一個講流程。`,
   `【0:21】記憶三種：情節（經驗）、語意（知識）、程序（技能）。
 不用細講，知道「context window 不是記憶」就好。單元 05 會深入。`,
   `【0:24】第三段：固定流程，還是自主迴圈。預計 12 分鐘，含 5 分鐘練習。`,
   `【0:24】CS329Z 的分法很乾淨：兩者都是複合 AI 系統，差別在誰決定步驟。
 Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。Agent 例子：SWE-agent。
-優缺點是我自己整理的，歡迎挑戰。`,
+優缺點是 AI 協助整理的（頁尾有標），講之前先確認自己同意；也歡迎大家挑戰。`,
   `【0:26】CS224V 的 WikiChat 是「拆成可靠小步驟」的好例子：7 個 prompt，其中好幾步在查證。
 真實使用者評估最驚人：GPT-4 只有 42.9% 的陳述正確，使用者卻給 3.4 分，根本沒發現。
-這也說明為什麼「感覺不錯」不等於「正確」。`,
-  `【0:28】四個判斷問題，逐一揭露。這頁是我綜合三門課整理的決策表，不是哪門課的原文。
+這也說明為什麼「感覺不錯」不等於「正確」。
+記得點出：WikiChat 是固定 workflow，不是 agent，可以接回上一頁。`,
+  `【0:28】四個判斷問題，逐一揭露。這頁是 AI 協助綜合三門課整理的決策表（頁尾有標），不是哪門課的原文。
 最後一句是實務上最常見的做法：大部分寫死，只把需要判斷的節點交給模型。`,
   `【0:29】小練習 5 分鐘：每個人挑一個想做的助理，寫下輸入、工具、環境、停止條件、回饋。
-右邊是我用整合專題的研究助理做的示範。特別注意「停止條件」：要有成功的出口，也要有失敗與求助的出口。
-時間到請 1–2 位分享，我追問：停止條件夠清楚嗎？哪一步其實可以寫死？`,
+右邊是 AI 協助做的示範，用整合專題的研究助理當例子。特別注意「停止條件」：要有成功的出口，也要有失敗與求助的出口。
+練習 5 分鐘、分享 2 分鐘，時間很緊：只請 1 位分享，追問：停止條件夠清楚嗎？哪一步其實可以寫死？`,
   `【0:36】第四段：打開 LLM。前面把模型當黑盒子，現在看它怎麼產生下一步、每一步花多少成本。預計 9 分鐘。`,
   `【0:36】語言模型就是替 token 序列算機率，用連乘拆成「給定前文，下一個 token 的機率」。
 左邊是 CS329Z 的例子「The class was about ___」。取樣方式決定挑哪個：greedy、temperature、top-k、top-p。
@@ -1783,23 +1789,24 @@ Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。
 prefill 一次處理整個 prompt，受算力限制，決定首字延遲；decode 一個 token 一次，受記憶體頻寬限制，決定吐字速度。
 下面的 tokenize 例子提醒大家：計費和記憶體都是算 token，不是算字。`,
   `【0:40】用 Llama 3 70B 算帳（CS2680 L9 的估算）。
-光權重就 141 GB；每個 token 的 KV cache 320 KB；80K token 的 prompt 光 prefill 就約 10 秒；64 個請求同時跑要 1.7 TB 記憶體。
-agent 一輪輪加長 context，這些成本就一路累積。`,
+光權重就 141 GB；每個 token 的 KV cache 320 KB；80K token 的 prompt 光 prefill 就約 10 秒；64 個請求同時跑要 1,779 GB（約 1.8 TB）記憶體。
+agent 一輪輪加長 context，這些成本就一路累積。
+第四段時間最緊，來不及的話這頁只講 141 GB 和 320 KB 兩個數字。`,
   `【0:42】所以 context 要經營。CS329Z L2 的原則：工具少而精、用檢索、往後追加不要改前面（保住 KV cache）、用 eval 實測、適時壓縮。
 Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
   `【0:45】第五段：agent 是系統，不只是模型。預計 7 分鐘。`,
   `【0:45】CMU 的框架：能力可以靠訓練長在模型裡，也可以靠 harness 長在系統裡。
 我們大多數人能動手的是 harness，但知道訓練做了什麼，才知道 harness 該補哪裡。
-RLVR 補充：可驗證的獎勵，讓數學與程式進步特別快。`,
+RLVR 補充：用可驗證的獎勵訓練，特別適合數學與程式。`,
   `【0:47】六種能力，每種都有兩種做法。挑兩列講就好：
 長 context 一致性：harness 用壓縮、sub-agent；訓練用長 context SFT。
 安全：harness 用沙盒、限制憑證；訓練用 safety-aware RL。`,
   `【0:49】CS2680 的類比：LLM 是 CPU、context window 是 RAM、工具是周邊、harness 是作業系統、agent 是應用程式。
 右邊是 CMU 列的零件和代表軟體。後面的單元基本上就是一層一層打開這張圖。`,
   `【0:50】傳統 serving 是一問一答；agent serving 是推論和工具交錯的長鏈，步驟相依、延遲不穩、隨時可能失敗。
-所以要優化的不是每秒幾個 token，而是每個成功任務花多少錢、多少時間。單元 10 會再深入。`,
+所以要最佳化的不是每秒幾個 token，而是每個成功任務花多少錢、多少時間。單元 10 會再深入。`,
   `【0:52】最後一段：難題、教訓與討論。`,
-  `【0:52】CS329Z 列的五個難題，每個都對應到後面的單元：可靠性與評估（06）、訓練（07）、長程任務（04、05）、安全（08）。
+  `【0:52】CS329Z 列的五個難題，每個都對應到後面的單元：評估（06）、訓練（07）、長程任務（04、05）、安全與可靠性（08）。
 右邊的例子：在畫面放個彈出視窗，就能讓操作電腦的 agent 87% 的時候被帶走。
 補充：可靠性可以拆成一致性、穩健性、可預測的失敗三面向（HAL）。`,
   `【0:54】CS224V 的三個教訓：不要相信 demo、理解底層技術、系統性地評估。
