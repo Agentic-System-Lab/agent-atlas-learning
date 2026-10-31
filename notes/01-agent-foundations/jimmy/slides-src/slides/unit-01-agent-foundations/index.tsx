@@ -2164,7 +2164,6 @@ const Next: Page = () => (
         <NextItem title="跑 Agent Loop 可視化" desc="今天 demo 了 4 個實驗，README 還有 8 個可以自己試" />
         <NextItem title="讀 mini-swe-agent 的主迴圈" desc="對照今天的迴圈圖，換一個模型跑跑看" />
         <NextItem title="How to Build an Agent" desc="只用 read_file、list_files、edit_file 三個工具寫出 coding agent" />
-        <NextItem title="11-664/763 的 01-lm-intro notebook" desc="補上機率、取樣與生成的基礎" />
       </div>
       <div style={{ flex: 1 }}>
         <div style={label(c.blue)}>延伸閱讀</div>
@@ -2209,7 +2208,6 @@ const RefSlides: Page = () => (
       <Ref title="Harvard CS2680 · Lecture 1" meta="Course Overview · Juncheng Yang · Fall 2026" href="https://cs2680.com/slides/1_intro.pdf" shown="cs2680.com/slides/1_intro.pdf" />
       <Ref title="Harvard CS2680 · Lecture 9" meta="LLM Serving Basics I: Introduction to LLM · Juncheng Yang · Fall 2026" href="https://cs2680.com/slides/9_llm_serving_basics_1.pdf" shown="cs2680.com/slides/9_llm_serving_basics_1.pdf" />
       <Ref title="Agent Atlas · 單元 01" meta="Agent 基礎與 LLM 系統觀：學習目標、實作建議與導讀" href="https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/" shown="ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site" />
-      <Ref title="CMU 11-664/763 · 01-lm-intro（本次未涵蓋）" meta="Introduction to Language Models and Inference · 課堂 notebook" href="https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro" shown="github.com/neubig/lminference-fall2025-code/…/01-lm-intro" />
     </div>
   </Frame>
 );
@@ -2321,8 +2319,7 @@ export const notes: (string | undefined)[] = [
   `【0:02】學習目標直接取自 Agent Atlas 單元 01。
 最下面那句是整個單元的主軸：環境、動作、停止條件，三個缺一不可。今天會反覆回到這句話。`,
   `【0:03】這次讀了四門課的第一堂（CMU、CS329Z、CS224V、CS2680），再加兩堂講 LLM 本身的課。
-每門課切入點不同：CMU 從迴圈與 harness，CS329Z 從組成，CS224V 從可靠性，CS2680 從系統。
-11-664/763 的 notebook 這次沒讀，列為會後自學。`,
+每門課切入點不同：CMU 從迴圈與 harness，CS329Z 從組成，CS224V 從可靠性，CS2680 從系統。`,
   `【0:04】第一段：為什麼現在大家都在談 agent。`,
   `【0:05】CMU 第一堂開場的例子：16 個平行的 Claude，兩週寫出 10 萬行、能編譯 Linux kernel 的 C 編譯器。
 重點不是數字，而是「多個 agent 平行、長時間、自己驗證」這件事已經可行。`,
@@ -2423,7 +2420,7 @@ README 的 12 個實驗都寫了要按什麼、看什麼；想看程式，「運
 這也呼應我們 repo 的 AI 使用原則：AI 幫你讀懂，但不代替你讀懂。`,
   `【1:16】五個重點，快速念過，不展開，約 1 分鐘。`,
   `【1:17】導讀結束。下一次是單元 02「工具使用與 Agent Harness」，會把今天的迴圈真的寫出來。
-會後動手四選一，第一個就是剛才的 Agent Loop 可視化；延伸閱讀三篇都是 CS329Z 第一堂的主閱讀。`,
+會後動手三選一，第一個就是剛才的 Agent Loop 可視化；延伸閱讀三篇都是 CS329Z 第一堂的主閱讀。`,
   `【1:18】進入 12 分鐘討論，這頁留在畫面上。時間不多：先用 Q1 暖身（大家各自在 Agentic Coding Level 幾？），再從 Q2–Q4 挑一題深入。`,
   `參考資料：課程投影片。分享時不用講，會後提醒大家連結都在這四頁和筆記裡。`,
   undefined,

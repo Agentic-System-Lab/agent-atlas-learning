@@ -29,7 +29,6 @@
 - **標出 AI 協助整理的部分**：第 8 頁的投票建議答案、第 12 頁分成三個時代的方式、第 19 頁的優缺點、第 21 頁的四個判斷問題、第 22 頁多加的「回饋」與研究助理範例、第 23 頁的題目範例、第 30 頁用同一個驗證器串起 harness 與 RLVR 的說法、第 36–37 頁畫面與實驗對應到哪一頁、第 41 頁三個教訓的說明、第 42 頁的五個重點，都是 AI 綜合整理，不是課程原文，頁尾都有註明。分享前請導讀人自己確認同意這些內容。
 - **時間最緊的一段**：第四段（第 25–28 頁）每頁只有約 2 分鐘，講者備註標了來不及時可以略過的部分。
 - **時間怎麼挪出來**：小練習維持 10 分鐘、分享 2 分鐘，只請 1 位分享。為了放進 15 分鐘的 demo，第 01–05 段時間不變，第 07 段從 8 分鐘縮成 6 分鐘（帶走五件事與下一站各 1 分鐘），討論從 25 分鐘縮成 12 分鐘，總長仍是 1.5 小時。討論時間不多，講者備註建議用 Q1 暖身，再從 Q2–Q4 挑一題深入。
-- **沒涵蓋的部分**：Atlas 也建議讀 11-664/763 的機率與生成入門 notebook，這次 `raw/` 裡沒有，列為會後自學。
 - **每頁下方的「之後深入」**：25 頁在頁尾上方多了一行，指出這一頁的主題會在後面哪個單元深入，以及對應的講次或作業，例如第 14 頁的迴圈在單元 02 實作，第 26–27 頁的推論成本在單元 10 拆開。對應關係是 AI 協助整理的，依據是 Agent Atlas 單元 02–12 的學習目標、實作建議與課表（2026-10-30 版）。講者不用念，翻頁時提一句「這個之後單元 XX 會再講」就好。
 
 ## 各段重點
@@ -54,7 +53,6 @@
 - [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)（Anthropic, 2025）：實務上怎麼挑選、壓縮、管理 context，對應第 28 頁，也是 CS329Z 第二堂的主閱讀。
 - [mini-swe-agent](https://github.com/swe-agent/mini-swe-agent)：只用 bash、主迴圈很短的 coding agent，最適合拿來對照第 14 頁的迴圈圖，也是 CMU 第一堂列的閱讀。
 - [How to Build an Agent](https://ampcode.com/how-to-build-an-agent)（Thorsten Ball）：用 `read_file`、`list_files`、`edit_file` 三個工具一步步寫出 coding agent，適合當單元 02 的熱身。
-- [CMU 11-664/763 01-lm-intro notebook](https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro)：語言模型與推論入門的課堂程式碼，補機率、取樣與生成的基礎，這次投影片沒有涵蓋。
 - [CMU 11-768 Lecture 1 錄影](https://www.youtube.com/watch?v=UwfjzyLnvMg)：Graham Neubig 的第一堂課錄影，投影片裡的 demo 影片和互動題在錄影裡比較好懂。
 
 ## 參考資料
@@ -70,7 +68,6 @@
 - Juncheng Yang. [Course Overview](https://cs2680.com/slides/1_intro.pdf). Harvard CS2680 Modern AI Systems: Agents and System Optimizations, Lecture 1, Fall 2026.
 - Juncheng Yang. [LLM Serving Basics I: Introduction to LLM](https://cs2680.com/slides/9_llm_serving_basics_1.pdf). Harvard CS2680, Lecture 9, Fall 2026.
 - [Agent Atlas 單元 01：Agent 基礎與 LLM 系統觀](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)，學習目標、實作建議與導讀。
-- [01-lm-intro](https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro). CMU 11-664/763 Inference Algorithms for Language Modeling 課堂 notebook, Fall 2025. 本次沒有涵蓋。
 
 ### 投影片中引用的論文
 
