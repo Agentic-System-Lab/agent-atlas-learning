@@ -413,7 +413,7 @@ const SourceCard = ({ course, title, angle }: { course: string; title: string; a
 );
 
 const Sources: Page = () => (
-  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 46–49 頁">
+  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 47–50 頁">
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
       <SourceCard course="CMU 11-768 · L1" title="What Are Agents?" angle="Agent＝模型＋迴圈＋harness" />
       <SourceCard course="Stanford CS329Z · L1" title="Intro to Agentic Systems" angle="歷史、組成、複合系統與挑戰" />
@@ -1438,6 +1438,127 @@ const Probability: Page = () => (
   </Frame>
 );
 
+// 第 25 頁的前 6 名。只用這 6 個重新正規化，所以 T = 1 時 to 是 0.69，不是 0.32
+const tempTokens: [string, number][] = [
+  ['to', 0.3171],
+  ['as', 0.0491],
+  ['the', 0.036],
+  ['a', 0.033],
+  ['two', 0.0147],
+  ['how', 0.0124],
+];
+
+// 把 logit 取成 ln p，除以 T 再做 softmax，等於 p^(1/T) 再正規化；T = 0 當成 greedy，只留第一名
+const tempDist = (t: number) => {
+  const w = tempTokens.map(([, prob], i) => (t === 0 ? (i === 0 ? 1 : 0) : prob ** (1 / t)));
+  const sum = w.reduce((a, b) => a + b, 0);
+  return w.map((x) => x / sum);
+};
+
+const TempPanel = ({ t, name, desc }: { t: number; name: string; desc: string }) => {
+  const dist = tempDist(t);
+  return (
+    <div style={{ ...card, flex: 1, padding: '22px 26px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <span style={{ fontFamily: mono, fontSize: 32, fontWeight: 700 }}>{name}</span>
+        <span style={{ fontFamily: mono, fontSize: 24, fontWeight: 700, color: 'var(--osd-accent)' }}>
+          P(to) {dist[0].toFixed(2)}
+        </span>
+      </div>
+      <p style={{ ...p(24, c.ink2), marginTop: 4 }}>{desc}</p>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'flex-end',
+          gap: 10,
+          height: 200,
+          marginTop: 20,
+          borderBottom: `2px solid ${c.line}`,
+        }}
+      >
+        {dist.map((x, i) => (
+          <span
+            key={tempTokens[i][0]}
+            style={{
+              flex: 1,
+              height: Math.round(x * 200),
+              borderRadius: '6px 6px 0 0',
+              background: i === 0 ? 'var(--osd-accent)' : c.ring,
+            }}
+          />
+        ))}
+      </div>
+      <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+        {tempTokens.map(([token]) => (
+          <span key={token} style={{ flex: 1, textAlign: 'center', fontFamily: mono, fontSize: 20, fontWeight: 700 }}>
+            {token}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const Temperature: Page = () => (
+  <Frame
+    part="04 · 打開 LLM"
+    title="Temperature：把機率分布壓尖或攤平"
+    source="AI 協助整理：公式是標準的 temperature softmax；長條由第 25 頁 CS329Z L2 的機率換算"
+  >
+    <div
+      style={{
+        ...card,
+        background: c.sunk,
+        borderColor: c.sunk,
+        padding: '22px 40px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 56,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontFamily: mono, fontSize: 34, flexShrink: 0 }}>
+        <span>
+          p<sub>i</sub> =
+        </span>
+        <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <span style={{ padding: '0 12px 6px' }}>
+            exp(z<sub>i</sub> / T)
+          </span>
+          <span style={{ padding: '6px 12px 0', borderTop: '3px solid var(--osd-text)' }}>
+            Σ<sub>j</sub> exp(z<sub>j</sub> / T)
+          </span>
+        </span>
+      </div>
+      <div style={{ flex: 1 }}>
+        <p style={p(26, c.ink2)}>
+          <b style={{ color: 'var(--osd-text)' }}>
+            z<sub>i</sub>
+          </b>
+          ：模型給 token i 的原始分數（logit），先除以 T 再做 softmax
+        </p>
+        <p style={{ ...p(26, c.ink2), marginTop: 8 }}>
+          <span style={{ fontFamily: mono, color: 'var(--osd-text)' }}>
+            p<sub>i</sub> / p<sub>j</sub> = exp((z<sub>i</sub> − z<sub>j</sub>) / T)
+          </span>
+          ：T 縮放的是分數的差距
+        </p>
+      </div>
+    </div>
+    <div style={{ ...label(c.muted), marginTop: 32, marginBottom: 14 }}>
+      同一組分數、不同的 T（示意：第 25 頁的前 6 名，重新正規化）
+    </div>
+    <div style={{ display: 'flex', gap: 24 }}>
+      <TempPanel t={0} name="T → 0" desc="只剩第一名，就是 greedy" />
+      <TempPanel t={0.5} name="T = 0.5" desc="差距放大成 2 倍，更尖" />
+      <TempPanel t={1} name="T = 1" desc="模型原本的分布" />
+      <TempPanel t={1.5} name="T = 1.5" desc="更平；T → ∞ 時趨近均勻" />
+    </div>
+    <p style={{ ...p(30, undefined, 700), marginTop: 28 }}>
+      排名永遠不變：T 只決定第一名有多「獨大」。要穩定就調低，要多樣就調高。
+    </p>
+  </Frame>
+);
+
 const StageBox = ({ n, en, zh, hot = false }: { n: string; en: string; zh: string; hot?: boolean }) => (
   <div
     style={{
@@ -2366,12 +2487,12 @@ const ScreenMap: Page = () => (
       <span style={label('var(--osd-accent)')}>對應投影片</span>
     </div>
     <ScreenRow part="迴圈圖" shows="現在走到脈絡、模型、harness、環境、停止的哪一格" page="第 14 頁：模型在迴圈裡" />
-    <ScreenRow part="脈絡" shows="模型讀到的完整字串：system prompt、工具 schema、對話、工具結果" page="第 13、28 頁：context" />
+    <ScreenRow part="脈絡" shows="模型讀到的完整字串：system prompt、工具 schema、對話、工具結果" page="第 13、29 頁：context" />
     <ScreenRow part="模型" shows="每個 token 的機率、排名、前 5 名候選，top-k／top-p 剃掉了哪些" page="第 25 頁：機率與取樣" />
     <ScreenRow part="Harness" shows="解析 tool call、驗證 schema、標出重複的呼叫、等你允許或拒絕" page="第 13、21 頁：harness" />
     <ScreenRow part="環境" shows="工具實際回傳的結果與耗時" page="第 11 頁：觀察" />
     <ScreenRow part="停止" shows="停止原因與停止 token；步數上限、token 上限、使用者中斷" page="第 14 頁：停止條件" />
-    <ScreenRow part="模型分頁" shows="每一步的 prefill 時間與 tok/s、參數量、所有特殊 token" page="第 26 頁：請求的生命週期" />
+    <ScreenRow part="模型分頁" shows="每一步的 prefill 時間與 tok/s、參數量、所有特殊 token" page="第 27 頁：請求的生命週期" />
   </Frame>
 );
 
@@ -2422,7 +2543,7 @@ const Experiments: Page = () => (
       <ExpCard
         n="②"
         title="同一題，答案不同"
-        page="第 25 頁"
+        page="第 25–26 頁"
         ask="同一個問題，temperature 設 0 和 1.5 各跑一次"
         watch="token 的顏色，以及浮窗裡還剩幾個候選"
       />
@@ -2713,8 +2834,8 @@ const RefPapers: Page = () => (
       <Ref title="Generative Agents" meta="Park et al. · 2023 · 第 17 頁" href="https://arxiv.org/abs/2304.03442" shown="arxiv.org/abs/2304.03442" />
       <Ref title="Voyager" meta="Wang et al. · 2023 · 第 17 頁" href="https://arxiv.org/abs/2305.16291" shown="arxiv.org/abs/2305.16291" />
       <Ref title="WikiChat" meta="Semnani et al. · EMNLP Findings 2023 · 第 20 頁" href="https://arxiv.org/abs/2305.14292" shown="arxiv.org/abs/2305.14292" />
-      <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 27 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
-      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 41 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
+      <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 28 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
+      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 42 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
       <Ref title="AI Agents That Matter" meta="Kapoor et al. · TMLR 2025 · 延伸閱讀" href="https://arxiv.org/abs/2407.01502" shown="arxiv.org/abs/2407.01502" />
     </div>
   </Frame>
@@ -2738,9 +2859,9 @@ const RefTools: Page = () => (
       <Ref title="mini-swe-agent" meta="SWE-agent team · 第 14 頁與會後動手" href="https://github.com/swe-agent/mini-swe-agent" shown="github.com/swe-agent/mini-swe-agent" />
       <Ref title="LLM Powered Autonomous Agents" meta="Lilian Weng · Lil'Log, 2023 · 第 16 頁與延伸閱讀" href="https://lilianweng.github.io/posts/2023-06-23-agent/" shown="lilianweng.github.io/posts/2023-06-23-agent" />
       <Ref title="The Shift from Models to Compound AI Systems" meta="Zaharia et al. · BAIR Blog, 2024 · 第 19 頁" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" shown="bair.berkeley.edu/blog/2024/02/18/compound-ai-systems" />
-      <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 28 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
-      <Ref title="Agent Loop 可視化（agent-loop-visualizer）" meta="Jimmy Yeh · Apache 2.0 · 第 34–39 頁與會後動手" href="https://github.com/Agentic-System-Lab/agent-loop-visualizer" shown="github.com/Agentic-System-Lab/agent-loop-visualizer" />
-      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 42 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
+      <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 29 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
+      <Ref title="Agent Loop 可視化（agent-loop-visualizer）" meta="Jimmy Yeh · Apache 2.0 · 第 35–40 頁與會後動手" href="https://github.com/Agentic-System-Lab/agent-loop-visualizer" shown="github.com/Agentic-System-Lab/agent-loop-visualizer" />
+      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 43 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
       <Ref title="How to Build an Agent" meta="Thorsten Ball · Amp · 會後動手" href="https://ampcode.com/how-to-build-an-agent" shown="ampcode.com/how-to-build-an-agent" />
     </div>
   </Frame>
@@ -2777,6 +2898,7 @@ export default [
   Topics,
   Part04,
   Probability,
+  Temperature,
   Lifecycle,
   Cost,
   ContextEng,
@@ -2866,15 +2988,21 @@ Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。
   `【0:41】語言模型定義的是 token 序列的機率分布，用連乘拆成「給定前文，下一個 token 的機率」。所以模型每一步輸出的，是整個詞彙表上的機率分布，左邊長條是其中最高的幾個。
 左邊是 CS329Z 的例子「The class was about ___」。取樣方式決定挑哪個：greedy、temperature、top-k、top-p。
 推論：agent 天生帶有隨機性，同一個任務要跑多次才能評估可靠性。
-demo 的實驗 ② 會現場比較 temperature 0 和 1.5，這裡不用講太細。`,
-  `【0:43】CS2680 L9：一個請求的六個階段。最重要的是 prefill 和 decode：
+這頁約 1 分鐘；temperature 留到下一頁展開。`,
+  `【0:42】約 2 分鐘。上一頁說 temperature 調整分布的平坦程度，這頁看它在數學上做了什麼。
+模型最後輸出的是每個 token 的原始分數 zᵢ（logit），softmax 把分數變成機率；temperature 就是在 softmax 之前把所有分數除以 T。
+看右邊的比值：兩個 token 的機率比是 exp((zᵢ − zⱼ) / T)。T < 1 把差距放大，分布變尖；T > 1 把差距縮小，分布變平。T → 0 時第一名拿走全部，就是 greedy（實作上 temperature 0 不會真的除以 0，而是直接取機率最高的）；T → ∞ 時每個 token 一樣大。
+排名永遠不變：temperature 不會改變模型覺得哪個最好，只改變冷門 token 被抽到的機會。
+下面四格用上一頁的前 6 名畫：把 logit 取成 ln p，除以 T 再做 softmax，等於把機率變成 p^(1/T) 再正規化。只取 6 個重新正規化，所以 T = 1 時 to 是 0.69，不是上一頁的 0.32。to 從 1.00、0.95、0.69 降到 0.50。
+T = 1.5 是 demo 實驗 ② 用的值，到時候會在畫面上看到候選變多。這頁的圖與說明是 AI 協助整理的（頁尾有標），講之前先確認自己同意。`,
+  `【0:44】CS2680 L9：一個請求的六個階段。最重要的是 prefill 和 decode：
 prefill 一次處理整個 prompt，受算力限制，決定首字延遲；decode 一個 token 一次，受記憶體頻寬限制，決定吐字速度。
 下面的 tokenize 例子提醒大家：計費和記憶體都是算 token，不是算字。`,
-  `【0:45】用 Llama 3 70B 算帳（CS2680 L9 的估算）。
+  `【0:46】用 Llama 3 70B 算帳（CS2680 L9 的估算）。
 光權重就 141 GB；每個 token 的 KV cache 320 KB；80K token 的 prompt 光 prefill 就約 10 秒；64 個請求同時跑要 1,779 GB（約 1.8 TB）記憶體。
 agent 一輪輪加長 context，這些成本就一路累積。
 第四段時間最緊，來不及的話這頁只講 141 GB 和 320 KB 兩個數字。`,
-  `【0:47】所以 context 要經營。CS329Z L2 的原則：工具少而精、用檢索、往後追加不要改前面（保住 KV cache）、用 eval 實測、適時壓縮。
+  `【0:48】所以 context 要經營。CS329Z L2 的原則：工具少而精、用檢索、往後追加不要改前面（保住 KV cache）、用 eval 實測、適時壓縮。
 Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
   `【0:50】第五段：agent 是系統，不只是模型。預計 7 分鐘。`,
   `【0:50】CMU 的框架：能力可以靠訓練長在模型裡，也可以靠 harness 長在系統裡。
@@ -2898,16 +3026,16 @@ Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
 前 6 拍是載入：config.json 最先單獨下載，用 model_type 選出 Gemma 4 的 family，不支援的模型在下載 10 GB 權重之前就會被擋下；AutoProcessor 讀 chat_template.jinja、tokenizer.json 和 tokenizer_config.json（控制 token 的角色）；AutoModelForMultimodalLM 讀 config.json、model.safetensors 和 generation_config.json，後者給停止 token（<eos>、<turn|>、<|tool_response>）和抽樣預設值（temperature 1.0、top-p 0.95、top-k 64）。
 processor_config.json 不是不需要：AutoProcessor 啟動時就讀它，processor_class 決定用 Gemma4Processor，圖片、聲音、影片的設定決定網頁能收哪些附件。只是這一輪只有文字，encode() 只用 tokenizer，它的設定派不上用場；附上收據圖片時就會用到。README.md 是模型卡、.gitattributes 是 Hub 上 git 的設定，都會下載但 app 不讀。另外 tokenizer_config.json 裡描述怎麼讀回覆的 response_schema 也沒用到，解析靠的是 family 自己的 parser。時間不夠的話，載入只講 config.json 先下載、README.md 和 .gitattributes 沒用到。
 後 13 拍是實驗 ① 的「台北現在幾點？」：第 1 步模型寫出 <|tool_call>，碰到停止 token <|tool_response> 就停，harness 解析、驗證、執行 get_current_time，結果變成 tool 訊息接回 context；第 2 步同一圈再跑一次，模型直接回答，寫到 <turn|> 停止，沒有 tool call 就結束。每一拍，讀檔案的那一格和它的檔案一起亮。
-三個重點：模型讀到的只有 token id，看不到 messages；先問你、停止條件都寫在 harness 裡，不在模型裡（接第 21 頁第 3 題）；第 2 步的字串前面不變、只多了新訊息（接第 28 頁的「往後追加」）。
+三個重點：模型讀到的只有 token id，看不到 messages；先問你、停止條件都寫在 harness 裡，不在模型裡（接第 21 頁第 3 題）；第 2 步的字串前面不變、只多了新訊息（接第 29 頁的「往後追加」）。
 這張圖是 AI 協助依專案的 simple_backend.py 與 simple_harness.py 整理的（頁尾有標），講之前先確認自己同意。`,
   `【1:01】約 1 分鐘，不用逐列念。重點只有一句：畫面上的每一格都是今天講過的一頁，demo 時看到哪一格就回指那一頁。
 這張對應表是 AI 協助整理的（頁尾有標），依據是專案 README「畫面上看得到什麼」那張表。講完切到瀏覽器。`,
   `【1:02】切到瀏覽器跑這四個實驗，約 8 分鐘，每個 2 分鐘。先在這頁停幾秒，讓大家知道路線。
 ① 先關掉工具問「台北現在幾點？」，模型只能猜或說不知道；打開工具再問一次，指出 <|tool_call> token、harness 解析出的呼叫、工具結果接回脈絡，迴圈圖走一圈才停。
-② 同一題 temperature 0 和 1.5 各跑一次，滑過顏色深的 token，浮窗裡剩下的候選變多。接回第 25 頁：評估 agent 要跑不只一次。
+② 同一題 temperature 0 和 1.5 各跑一次，滑過顏色深的 token，浮窗裡剩下的候選變多。接回第 25–26 頁：T = 1.5 讓分布變平，評估 agent 要跑不只一次。
 ③ 打開「執行工具前先問我」再按拒絕：擋下來的是 harness，不是模型；模型只在下一步的脈絡裡看到一則錯誤觀察。接回第 8 頁的投票和第 21 頁第 3 題：權限寫在 harness 裡，不要只寫在 prompt 裡。
-④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 42 頁。
-時間夠再試：同一題換 Qwen，打開脈絡分頁比較兩種格式，harness 一樣（第 30 頁）；收據範例看一張圖佔幾百個 token（第 26 頁）。`,
+④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 43 頁。
+時間夠再試：同一題換 Qwen，打開脈絡分頁比較兩種格式，harness 一樣（第 31 頁）；收據範例看一張圖佔幾百個 token（第 27 頁）。`,
   `【1:10】這頁留在畫面上，開放 2 分鐘提問。Qwen3.5 0.8B 約 1.8 GB，8 GB 記憶體就跑得動，最適合會後自己試；Gemma 4 E2B 約 10 GB，建議 16 GB 以上記憶體。
 README 的 12 個實驗都寫了要按什麼、看什麼；想看程式，「運作說明」頁把一輪對話的 18 個階段對到程式碼的檔名與行號。`,
   `【1:12】最後一段：難題、教訓與討論。剛才 demo 裡的小模型會打轉、會被 harness 擋下來，正好是這一段要講的事。`,
