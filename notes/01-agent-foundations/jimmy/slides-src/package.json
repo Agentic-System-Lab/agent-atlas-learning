@@ -1,0 +1,23 @@
+{
+  "name": "agent-atlas-unit-01-slides",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "open-slide dev",
+    "build": "open-slide build",
+    "preview": "open-slide preview",
+    "sync:skills": "open-slide sync:skills",
+    "finalize": "node finalize-export.mjs"
+  },
+  "dependencies": {
+    "@open-slide/core": "^2.0.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.5"
+  },
+  "description": "單元 01 導讀投影片的 open-slide 原始碼"
+}

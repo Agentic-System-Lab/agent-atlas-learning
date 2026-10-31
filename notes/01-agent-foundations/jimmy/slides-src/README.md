@@ -1,0 +1,37 @@
+# 單元 01 導讀投影片原始碼
+
+這是用 [open-slide](https://github.com/open-slide/open-slide) 寫的投影片原始碼。只想看投影片的話，直接打開上一層的 [slides.html](../slides.html) 就好。
+
+## 檔案
+
+- `slides/unit-01-agent-foundations/index.tsx`：40 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`
+- `finalize-export.mjs`：把 open-slide 匯出的 HTML 整理成單一檔案，見下面「重新產生 slides.html」
+- `package.json`、`package-lock.json`、`tsconfig.json`、`open-slide.config.ts`：open-slide 工作區設定
+
+## 在本機修改與預覽
+
+需要 Node.js 20.19 以上。
+
+```bash
+cd notes/01-agent-foundations/jimmy/slides-src
+npm ci             # 第一次才需要
+npm run dev
+```
+
+打開終端機顯示的網址，點進「Agent 基礎與 LLM 系統觀」。存檔後畫面會自動更新。按 `F` 全螢幕播放；presenter mode 會顯示講者備註、下一頁預覽和計時器。
+
+## 重新產生 slides.html
+
+1. `npm run dev`，打開這份投影片。
+2. 右上角的 Download 選單 → Export as HTML。open-slide 介面的樣式會帶進 Geist 字型，所以下載下來的是 zip。
+3. 解壓縮後執行：
+
+   ```bash
+   npm run finalize -- <解壓縮出的 unit-01-agent-foundations.html> ../slides.html
+   ```
+
+`finalize-export.mjs` 會拿掉投影片沒用到的 Geist `@font-face`，並把頁面語言設成 `zh-Hant-TW`，產生一個可以離線打開的 HTML 檔。
+
+## 用 coding agent 修改
+
+open-slide 附帶給 coding agent 用的 skills（`create-slide`、`slide-authoring` 等），記錄了畫布尺寸、版面與講者備註的寫法。這些檔案沒有放進 git，需要時在這個資料夾執行 `npm run sync:skills`，會產生 `.agents/` 和 `.claude/`（已列在 `.gitignore`）。

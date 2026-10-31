@@ -1,0 +1,1815 @@
+import {
+  type DesignSystem,
+  type Page,
+  type SlideMeta,
+  Step,
+  Steps,
+  useSlidePageNumber,
+} from '@open-slide/core';
+import type { CSSProperties, ReactNode } from 'react';
+
+export const design: DesignSystem = {
+  palette: { bg: '#f4f0e6', text: '#18212b', accent: '#b73d23' },
+  fonts: {
+    display:
+      '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif',
+    body: '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif',
+  },
+  typeScale: { hero: 128, body: 32 },
+  radius: 18,
+};
+
+const c = {
+  card: '#fbf9f3',
+  sunk: '#ece6d8',
+  ink2: '#414c58',
+  muted: '#636b76',
+  line: '#d8d0bf',
+  ring: '#cdc2ab',
+  teal: '#286f60',
+  blue: '#3d5c9a',
+  orange: '#a0561f',
+  night: '#18212b',
+  nightText: '#f4f0e6',
+  nightMuted: '#b9b2a3',
+  nightAccent: '#e8825f',
+  accentSoft: 'rgba(183, 61, 35, 0.08)',
+};
+
+const mono = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+
+const fill: CSSProperties = {
+  width: '100%',
+  height: '100%',
+  boxSizing: 'border-box',
+  display: 'flex',
+  flexDirection: 'column',
+  background: 'var(--osd-bg)',
+  color: 'var(--osd-text)',
+  fontFamily: 'var(--osd-font-body)',
+};
+
+const eyebrow: CSSProperties = {
+  fontFamily: mono,
+  fontSize: 22,
+  fontWeight: 600,
+  letterSpacing: '0.14em',
+  textTransform: 'uppercase',
+  color: 'var(--osd-accent)',
+  lineHeight: 1.2,
+};
+
+const card: CSSProperties = {
+  background: c.card,
+  border: `2px solid ${c.line}`,
+  borderRadius: 'var(--osd-radius)',
+  boxSizing: 'border-box',
+};
+
+const label = (color: string): CSSProperties => ({
+  fontFamily: mono,
+  fontSize: 22,
+  fontWeight: 700,
+  letterSpacing: '0.1em',
+  color,
+  lineHeight: 1.3,
+});
+
+const p = (size: number, color?: string, weight = 400): CSSProperties => ({
+  margin: 0,
+  fontSize: size,
+  lineHeight: 1.5,
+  fontWeight: weight,
+  ...(color ? { color } : {}),
+});
+
+const Footer = ({ source }: { source: string }) => {
+  const { current, total } = useSlidePageNumber();
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        gap: 48,
+        marginTop: 28,
+        paddingTop: 18,
+        borderTop: `2px solid ${c.line}`,
+        fontFamily: mono,
+        fontSize: 22,
+        color: c.muted,
+        lineHeight: 1.3,
+      }}
+    >
+      <span>{source}</span>
+      <span style={{ flexShrink: 0 }}>
+        {String(current).padStart(2, '0')} / {String(total).padStart(2, '0')}
+      </span>
+    </div>
+  );
+};
+
+const Frame = ({
+  part,
+  title,
+  source,
+  children,
+}: {
+  part: string;
+  title: ReactNode;
+  source: string;
+  children: ReactNode;
+}) => (
+  <div style={{ ...fill, padding: '84px 140px 56px' }}>
+    <div style={eyebrow}>{part}</div>
+    <h2
+      style={{
+        margin: '18px 0 0',
+        fontFamily: 'var(--osd-font-display)',
+        fontSize: 64,
+        fontWeight: 800,
+        lineHeight: 1.25,
+      }}
+    >
+      {title}
+    </h2>
+    <div
+      style={{ flex: 1, minHeight: 0, marginTop: 44, display: 'flex', flexDirection: 'column' }}
+    >
+      {children}
+    </div>
+    <Footer source={source} />
+  </div>
+);
+
+const Divider = ({ num, title, question }: { num: string; title: string; question: string }) => (
+  <div
+    style={{
+      ...fill,
+      background: c.night,
+      color: c.nightText,
+      padding: '0 140px',
+      justifyContent: 'center',
+    }}
+  >
+    <div
+      style={{ fontFamily: mono, fontSize: 180, fontWeight: 700, color: c.nightAccent, lineHeight: 1 }}
+    >
+      {num}
+    </div>
+    <h2
+      style={{
+        margin: '48px 0 0',
+        fontFamily: 'var(--osd-font-display)',
+        fontSize: 104,
+        fontWeight: 800,
+        lineHeight: 1.2,
+      }}
+    >
+      {title}
+    </h2>
+    <p style={{ ...p(40, c.nightMuted), marginTop: 36 }}>{question}</p>
+  </div>
+);
+
+const Arrow = () => (
+  <span style={{ flexShrink: 0, fontSize: 36, color: c.muted, fontFamily: mono }}>→</span>
+);
+
+const CodeBlock = ({ caption, code, size = 26 }: { caption: string; code: string; size?: number }) => (
+  <div style={{ ...card, background: c.sunk, borderColor: c.sunk, padding: '28px 36px' }}>
+    <div style={label(c.muted)}>{caption}</div>
+    <pre
+      style={{
+        margin: '16px 0 0',
+        fontFamily: mono,
+        fontSize: size,
+        lineHeight: 1.5,
+        color: 'var(--osd-text)',
+        whiteSpace: 'pre',
+      }}
+    >
+      {code}
+    </pre>
+  </div>
+);
+
+/* ---------- 00 · 開場 ---------- */
+
+const CoverLoop = () => (
+  <svg
+    width={700}
+    height={700}
+    viewBox="0 0 760 760"
+    style={{ position: 'absolute', right: 110, top: 190 }}
+    aria-hidden="true"
+  >
+    <defs>
+      <marker
+        id="u01-arrow-cover"
+        viewBox="0 0 10 10"
+        refX="7"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M0,0 L10,5 L0,10 z" fill="#b73d23" />
+      </marker>
+    </defs>
+    <circle cx="380" cy="380" r="360" fill="none" stroke={c.ring} strokeWidth="1.5" />
+    <circle cx="380" cy="380" r="300" fill="none" stroke={c.ring} strokeWidth="1.5" />
+    <circle cx="380" cy="380" r="130" fill="none" stroke={c.ring} strokeWidth="1.5" />
+    <path
+      d="M 427.8 155 A 230 230 0 0 1 605 332.2"
+      fill="none"
+      stroke="#b73d23"
+      strokeWidth="3"
+      strokeDasharray="10 9"
+      markerEnd="url(#u01-arrow-cover)"
+    />
+    <path
+      d="M 605 427.8 A 230 230 0 0 1 427.8 605"
+      fill="none"
+      stroke="#b73d23"
+      strokeWidth="3"
+      strokeDasharray="10 9"
+      markerEnd="url(#u01-arrow-cover)"
+    />
+    <path
+      d="M 332.2 605 A 230 230 0 0 1 155 427.8"
+      fill="none"
+      stroke="#b73d23"
+      strokeWidth="3"
+      strokeDasharray="10 9"
+      markerEnd="url(#u01-arrow-cover)"
+    />
+    <path
+      d="M 155 332.2 A 230 230 0 0 1 332.2 155"
+      fill="none"
+      stroke="#b73d23"
+      strokeWidth="3"
+      strokeDasharray="10 9"
+      markerEnd="url(#u01-arrow-cover)"
+    />
+    <circle cx="380" cy="150" r="14" fill="#b73d23" />
+    <circle cx="610" cy="380" r="14" fill="#b73d23" />
+    <circle cx="380" cy="610" r="14" fill="#b73d23" />
+    <circle cx="150" cy="380" r="14" fill="#b73d23" />
+    <g style={{ fontFamily: 'var(--osd-font-body)' }} fill="#18212b" fontWeight="700" fontSize="34">
+      <text x="380" y="108" textAnchor="middle">
+        觀察
+      </text>
+      <text x="642" y="392" textAnchor="start">
+        推理
+      </text>
+      <text x="380" y="676" textAnchor="middle">
+        行動
+      </text>
+      <text x="118" y="392" textAnchor="end">
+        回饋
+      </text>
+    </g>
+    <text
+      x="380"
+      y="392"
+      textAnchor="middle"
+      fontSize="34"
+      fontWeight="700"
+      fill="#636b76"
+      style={{ fontFamily: mono }}
+    >
+      LLM
+    </text>
+  </svg>
+);
+
+const CoverMeta = ({ k, v }: { k: string; v: string }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <span style={label(c.muted)}>{k}</span>
+    <span style={{ fontSize: 32, fontWeight: 700 }}>{v}</span>
+  </div>
+);
+
+const Cover: Page = () => (
+  <div style={{ ...fill, padding: '0 140px', justifyContent: 'center', position: 'relative' }}>
+    <CoverLoop />
+    <div style={{ position: 'relative', maxWidth: 960 }}>
+      <div style={eyebrow}>Agent Atlas · 單元 01</div>
+      <h1
+        style={{
+          margin: '36px 0 0',
+          fontFamily: 'var(--osd-font-display)',
+          fontSize: 'var(--osd-size-hero)',
+          fontWeight: 800,
+          lineHeight: 1.12,
+        }}
+      >
+        Agent 基礎與
+        <br />
+        LLM 系統觀
+      </h1>
+      <p style={{ ...p(44, c.ink2), marginTop: 36 }}>從模型、迴圈，到一整個系統</p>
+      <div style={{ display: 'flex', gap: 64, marginTop: 80 }}>
+        <CoverMeta k="日期" v="2026-11-01（日）" />
+        <CoverMeta k="導讀" v="Jimmy Yeh" />
+        <CoverMeta k="長度" v="60 分鐘＋討論" />
+      </div>
+    </div>
+  </div>
+);
+
+const AgendaRow = ({
+  num,
+  title,
+  hint,
+  mins,
+}: {
+  num: string;
+  title: string;
+  hint: string;
+  mins: string;
+}) => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '100px 620px 1fr 150px',
+      alignItems: 'baseline',
+      padding: '16px 0',
+      borderBottom: `2px solid ${c.line}`,
+    }}
+  >
+    <span style={{ fontFamily: mono, fontSize: 30, fontWeight: 700, color: 'var(--osd-accent)' }}>
+      {num}
+    </span>
+    <span style={{ fontSize: 38, fontWeight: 700, lineHeight: 1.4 }}>{title}</span>
+    <span style={p(28, c.muted)}>{hint}</span>
+    <span style={{ fontFamily: mono, fontSize: 28, color: c.ink2, textAlign: 'right' }}>{mins}</span>
+  </div>
+);
+
+const Agenda: Page = () => (
+  <Frame part="00 · 開場" title="今天的路線：60 分鐘，六段" source="時間是建議分配，後面留 30 分鐘討論">
+    <div style={{ borderTop: `2px solid ${c.line}` }}>
+      <AgendaRow num="00" title="開場" hint="今天要回答的問題" mins="4 min" />
+      <AgendaRow num="01" title="為什麼是現在" hint="Agent 做得到與還做不到的事" mins="6 min" />
+      <AgendaRow num="02" title="Agent 是什麼" hint="定義、迴圈、ReAct、組成" mins="14 min" />
+      <AgendaRow num="03" title="固定流程，還是自主迴圈？" hint="誰決定下一步＋5 分鐘小練習" mins="12 min" />
+      <AgendaRow num="04" title="打開 LLM" hint="機率、取樣、推論成本、context" mins="9 min" />
+      <AgendaRow num="05" title="Agent 是系統，不只是模型" hint="訓練 vs. harness、系統堆疊" mins="7 min" />
+      <AgendaRow num="06" title="難題與討論" hint="教訓、重點整理、討論題" mins="8 min" />
+    </div>
+  </Frame>
+);
+
+const GoalCard = ({ tag, text, color }: { tag: string; text: string; color: string }) => (
+  <div style={{ ...card, flex: 1, padding: 44, borderTop: `8px solid ${color}` }}>
+    <div style={label(color)}>{tag}</div>
+    <p style={{ ...p(36, undefined, 700), marginTop: 20, lineHeight: 1.45 }}>{text}</p>
+  </div>
+);
+
+const Goals: Page = () => (
+  <Frame part="00 · 開場" title="今天結束時，你應該能⋯⋯" source="來源：Agent Atlas 單元 01 的學習目標與實作建議">
+    <div style={{ display: 'flex', gap: 40 }}>
+      <GoalCard tag="目標 1" text="說明 Agent 如何觀察、推理、行動與接收回饋。" color="#b73d23" />
+      <GoalCard tag="目標 2" text="判斷何時用固定流程，何時需要自主迴圈。" color={c.blue} />
+      <GoalCard tag="實作" text="畫出一個小型助理的輸入、工具、環境與停止條件。" color={c.teal} />
+    </div>
+    <div
+      style={{
+        marginTop: 56,
+        padding: '32px 40px',
+        borderLeft: '8px solid var(--osd-accent)',
+        background: c.accentSoft,
+      }}
+    >
+      <p style={p(34, undefined, 500)}>
+        一句話版本：LLM 提供語言與推理能力；Agent 系統還需要可觀察的環境、可執行的動作，以及停止條件。
+      </p>
+    </div>
+  </Frame>
+);
+
+const SourceCard = ({ course, title, angle }: { course: string; title: string; angle: string }) => (
+  <div style={{ ...card, padding: '36px 40px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <span style={label('var(--osd-accent)')}>{course}</span>
+    <span style={{ fontSize: 32, fontWeight: 700, lineHeight: 1.35 }}>{title}</span>
+    <span style={{ ...p(28, c.ink2), marginTop: 4 }}>{angle}</span>
+  </div>
+);
+
+const Sources: Page = () => (
+  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="教材版權屬於各課程作者；連結整理在筆記的「參考來源」">
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
+      <SourceCard course="CMU 11-768 · L1" title="What Are Agents?" angle="Agent＝模型＋迴圈＋harness" />
+      <SourceCard course="Stanford CS329Z · L1" title="Intro to Agentic Systems" angle="歷史、組成、複合系統與挑戰" />
+      <SourceCard course="Stanford CS224V · L1" title="Introduction" angle="幻覺、可靠性與高風險應用" />
+      <SourceCard course="Harvard CS2680 · L1" title="Course Overview" angle="Agent 為什麼是系統問題" />
+      <SourceCard course="Stanford CS329Z · L2" title="LLMs for Builders" angle="取樣、訓練、推論與 context" />
+      <SourceCard course="Harvard CS2680 · L9" title="LLM Serving Basics I" angle="一個請求的生命週期與 KV cache" />
+    </div>
+    <p style={{ ...p(26, c.muted), marginTop: 28 }}>
+      Atlas 也建議讀 11-664/763 的機率與生成入門 notebook，這次沒有涵蓋，留作會後自學。
+    </p>
+  </Frame>
+);
+
+/* ---------- 01 · 為什麼是現在 ---------- */
+
+const Part01: Page = () => (
+  <Divider num="01" title="為什麼是現在" question="Agent 已經能做到什麼？又還做不到什麼？" />
+);
+
+const Compiler: Page = () => (
+  <Frame part="01 · 為什麼是現在" title="Agent 已經能做到的事" source="來源：Carlini, Building a C compiler with a team of parallel Claudes, Anthropic 2026（CMU 11-768 L1 引用）">
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+      <div
+        style={{
+          fontFamily: 'var(--osd-font-display)',
+          fontSize: 220,
+          fontWeight: 800,
+          lineHeight: 1,
+          color: 'var(--osd-accent)',
+        }}
+      >
+        100,000 <span style={{ fontSize: 96 }}>行</span>
+      </div>
+      <p style={{ ...p(44, undefined, 500), marginTop: 48 }}>
+        16 個平行運作的 Claude，兩週內寫出一個 C 編譯器，
+        <br />
+        而且能編譯 Linux kernel。
+      </p>
+    </div>
+  </Frame>
+);
+
+const TaskCard = ({ id, text }: { id: string; text: string }) => (
+  <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 28, padding: '24px 32px' }}>
+    <span
+      style={{
+        flexShrink: 0,
+        width: 64,
+        height: 64,
+        borderRadius: 32,
+        background: 'var(--osd-text)',
+        color: 'var(--osd-bg)',
+        fontFamily: mono,
+        fontSize: 32,
+        fontWeight: 700,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {id}
+    </span>
+    <span style={{ fontSize: 32, lineHeight: 1.45 }}>{text}</span>
+  </div>
+);
+
+const VoteChip = ({ color, text }: { color: string; text: string }) => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 14, fontSize: 32, fontWeight: 700, color }}>
+    <span style={{ width: 24, height: 24, borderRadius: 12, background: color }} />
+    {text}
+  </span>
+);
+
+const Poll: Page = () => (
+  <Frame part="01 · 為什麼是現在 · 現場投票" title="哪些事，可以讓 agent 自己做？" source="題目改寫自 CMU 11-768 L1「What should an agent be allowed to do autonomously?」">
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
+      <TaskCard id="A" text="診斷線上商店的結帳為什麼開始失敗" />
+      <TaskCard id="B" text="草擬產品發表信，寄給 5 萬名客戶" />
+      <TaskCard id="C" text="收集稅務文件，準備並申報 2025 年的稅" />
+      <TaskCard id="D" text="把支付 API 從 Python 遷移到 Rust，不能弄壞手機結帳" />
+      <TaskCard id="E" text="喜歡的樂團在附近開演唱會時，自動幫我買票" />
+      <TaskCard id="F" text="根據一週的血糖紀錄，調整胰島素劑量" />
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 48, marginTop: 40 }}>
+      <VoteChip color={c.teal} text="自主執行" />
+      <VoteChip color={c.orange} text="先問我" />
+      <VoteChip color="#b73d23" text="絕對不行" />
+      <span style={{ ...p(28, c.muted), marginLeft: 'auto' }}>在聊天室回覆，例如「A 自主、F 不行」</span>
+    </div>
+  </Frame>
+);
+
+const StatCard = ({ num, text, color }: { num: string; text: string; color: string }) => (
+  <div style={{ ...card, flex: 1, padding: 44 }}>
+    <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1.1, color }}>{num}</div>
+    <p style={{ ...p(28, c.ink2), marginTop: 16 }}>{text}</p>
+  </div>
+);
+
+const Reality: Page = () => (
+  <Frame part="01 · 為什麼是現在" title="但在醫療、法律、金融，agent 還沒準備好" source="來源：Stanford CS224V L1（Monica Lam）整理的研究與報導">
+    <div style={{ display: 'flex', gap: 40 }}>
+      <StatCard num="51%" text="BBC（2025）：AI 助理回答新聞相關問題，有重大問題的比例" color="#b73d23" />
+      <StatCard num="69–88%" text="Stanford（2024）：GPT-3.5、PaLM 2、Llama 2 在法律任務上的幻覺率" color={c.orange} />
+      <StatCard num="~10%" text="NYT（2026-04）：即使用了 RAG，大規模消費級產品估計的幻覺率" color={c.blue} />
+    </div>
+    <div style={{ marginTop: 56 }}>
+      <p style={p(48, undefined, 800)}>「最後 10% 是 90% 的問題。」</p>
+      <p style={{ ...p(26, c.muted), marginTop: 8 }}>
+        Monica Lam 的經驗法則：直接套用 LLM 很快到 70%，加上專業支援約 85%，要到 95% 得靠研究，花掉大部分時間
+      </p>
+    </div>
+  </Frame>
+);
+
+/* ---------- 02 · Agent 是什麼 ---------- */
+
+const Part02: Page = () => (
+  <Divider num="02" title="Agent 是什麼？" question="從教科書定義，到「模型在迴圈裡」" />
+);
+
+const DefRow = ({ zh, en, desc }: { zh: string; en: string; desc: string }) => (
+  <div style={{ padding: '22px 0', borderBottom: `2px solid ${c.line}` }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+      <span style={{ fontSize: 34, fontWeight: 800 }}>{zh}</span>
+      <span style={label(c.muted)}>{en}</span>
+    </div>
+    <p style={{ ...p(30, c.ink2), marginTop: 6 }}>{desc}</p>
+  </div>
+);
+
+const Definition: Page = () => (
+  <Frame part="02 · Agent 是什麼" title="經典定義：感知環境，對環境採取行動" source="來源：Russell & Norvig, AIMA；對應方式取自 CMU 11-768 L1">
+    <div style={{ display: 'flex', gap: 64 }}>
+      <div style={{ ...card, width: 640, flexShrink: 0, padding: 44 }}>
+        <p style={{ ...p(28, c.ink2), fontStyle: 'italic' }}>
+          “An agent is anything that can be viewed as perceiving its environment through sensors and
+          acting upon that environment through actuators.”
+        </p>
+        <p style={{ ...p(32, undefined, 700), marginTop: 28 }}>
+          凡是能透過感測器感知環境、並透過致動器對環境採取行動的東西，都可以視為 agent。
+        </p>
+        <p style={{ ...label(c.muted), marginTop: 28 }}>— RUSSELL &amp; NORVIG</p>
+      </div>
+      <div style={{ flex: 1 }}>
+        <div style={{ ...label('var(--osd-accent)'), paddingBottom: 8, borderBottom: `2px solid ${c.line}` }}>
+          換成 LLM agent
+        </div>
+        <DefRow zh="環境" en="ENVIRONMENT" desc="程式庫、網站、應用程式、工作流程" />
+        <DefRow zh="觀察" en="OBSERVATION" desc="訊息、檔案內容、網頁、截圖、工具結果" />
+        <DefRow zh="行動" en="ACTION" desc="回覆、改檔案、shell 指令、API 呼叫、滑鼠鍵盤" />
+        <DefRow zh="回饋" en="REWARD" desc="測試通過、LLM-as-a-judge 評分、使用者回饋" />
+      </div>
+    </div>
+  </Frame>
+);
+
+const HistoryItem = ({ year, text }: { year: string; text: string }) => (
+  <div style={{ display: 'flex', gap: 20, alignItems: 'baseline' }}>
+    <span style={{ flexShrink: 0, width: 84, fontFamily: mono, fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)' }}>
+      {year}
+    </span>
+    <span style={p(28)}>{text}</span>
+  </div>
+);
+
+const Era = ({ span, title, children }: { span: string; title: string; children: ReactNode }) => (
+  <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 24 }}>
+    <div style={{ paddingBottom: 16, borderBottom: '4px solid var(--osd-text)' }}>
+      <div style={label(c.muted)}>{span}</div>
+      <div style={{ fontSize: 36, fontWeight: 800, marginTop: 6 }}>{title}</div>
+    </div>
+    {children}
+  </div>
+);
+
+const History: Page = () => (
+  <Frame part="02 · Agent 是什麼" title="Agent 不是新詞：五十年的三個時代" source="來源：Stanford CS329Z L1（History of Agents）">
+    <div style={{ display: 'flex', gap: 56 }}>
+      <Era span="1973–1995" title="符號與多 agent">
+        <HistoryItem year="1973" text="Hewitt 等人的 Actor 形式化，AI 文獻首次索引到 agent" />
+        <HistoryItem year="1980" text="Contract Net：agent 之間協商分工" />
+        <HistoryItem year="1986" text="Minsky《Society of Mind》" />
+        <HistoryItem year="1995" text="Russell & Norvig 的感知—行動定義" />
+      </Era>
+      <Era span="1998–2015" title="強化學習">
+        <HistoryItem year="1998" text="Sutton & Barto：agent 與環境的互動迴圈" />
+        <HistoryItem year="2015" text="DQN 從遊戲畫面學會玩 Atari" />
+      </Era>
+      <Era span="2020–2023" title="LLM">
+        <HistoryItem year="2020" text="GPT-3 與 in-context learning" />
+        <HistoryItem year="2022" text="MRKL、ReAct（10 月）、ChatGPT（11/30）" />
+        <HistoryItem year="2023" text="GPT-4（3/14）、BabyAGI（3/28）、AutoGPT（3/30）" />
+      </Era>
+    </div>
+  </Frame>
+);
+
+const FlowBox = ({ text, accent = false }: { text: string; accent?: boolean }) => (
+  <span
+    style={{
+      ...card,
+      padding: '18px 26px',
+      fontSize: 28,
+      fontWeight: 700,
+      whiteSpace: 'nowrap',
+      ...(accent ? { background: 'var(--osd-accent)', borderColor: 'var(--osd-accent)', color: '#fff' } : {}),
+    }}
+  >
+    {text}
+  </span>
+);
+
+const ActionsAsTokens: Page = () => (
+  <Frame part="02 · Agent 是什麼" title="從 LLM 到 agent：行動也是 token" source="來源：CMU 11-768 L1；Toolformer（Schick et al., NeurIPS 2023）">
+    <div style={{ display: 'flex', gap: 40 }}>
+      <div style={{ width: 900, flexShrink: 0 }}>
+        <CodeBlock
+          caption="① 工具定義：用 JSON Schema 描述，chat template 會把它變成 prompt 裡的文字"
+          code={`{
+  "name": "read_file",
+  "description": "Read a UTF-8 file.",
+  "parameters": {
+    "type": "object",
+    "properties": { "path": { "type": "string" } },
+    "required": ["path"] }
+}`}
+        />
+      </div>
+      <div style={{ flex: 1 }}>
+        <CodeBlock
+          caption="② 模型輸出 tool call ③ harness 回填結果"
+          code={`{"name": "read_file",
+ "arguments": {"path": "test.py"}}
+
+{"role": "tool",
+ "content": "def add(a, b): …"}`}
+        />
+      </div>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 44 }}>
+      <FlowBox text="模型" />
+      <Arrow />
+      <FlowBox text="推理" />
+      <Arrow />
+      <FlowBox text="Tool call（一串 token）" accent />
+      <Arrow />
+      <FlowBox text="Harness 解析、驗證、執行" />
+      <Arrow />
+      <FlowBox text="Observation" />
+    </div>
+  </Frame>
+);
+
+const LoopDiagram = () => (
+  <svg width={680} height={680} viewBox="0 0 680 680" aria-hidden="true">
+    <defs>
+      <marker
+        id="u01-arrow-loop"
+        viewBox="0 0 10 10"
+        refX="7"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M0,0 L10,5 L0,10 z" fill="#b73d23" />
+      </marker>
+    </defs>
+    <g fill="none" stroke="#b73d23" strokeWidth="3" strokeDasharray="10 9" markerEnd="url(#u01-arrow-loop)">
+      <path d="M 472 181.6 A 230 230 0 0 1 556.1 291.3" />
+      <path d="M 556.1 448.7 A 230 230 0 0 1 472 558.4" />
+      <path d="M 208 558.4 A 230 230 0 0 1 123.9 448.7" />
+      <path d="M 123.9 291.3 A 230 230 0 0 1 208 181.6" />
+    </g>
+    <path d="M 340 110 L 340 52" stroke="#18212b" strokeWidth="3" markerEnd="url(#u01-arrow-loop)" />
+    <g style={{ fontFamily: 'var(--osd-font-body)' }}>
+      <text x="340" y="34" textAnchor="middle" fontSize="26" fontWeight="700" fill="#18212b">
+        停止條件成立 → 回覆使用者
+      </text>
+      <rect x="240" y="110" width="200" height="64" rx="14" fill="#b73d23" />
+      <text x="340" y="152" textAnchor="middle" fontSize="28" fontWeight="700" fill="#fff">
+        模型推理
+      </text>
+      <rect x="470" y="338" width="200" height="64" rx="14" fill="#fbf9f3" stroke="#18212b" strokeWidth="2" />
+      <text x="570" y="380" textAnchor="middle" fontSize="28" fontWeight="700" fill="#18212b">
+        Tool call
+      </text>
+      <rect x="240" y="566" width="200" height="64" rx="14" fill="#fbf9f3" stroke="#18212b" strokeWidth="2" />
+      <text x="340" y="608" textAnchor="middle" fontSize="28" fontWeight="700" fill="#18212b">
+        Harness 執行
+      </text>
+      <rect x="10" y="338" width="200" height="64" rx="14" fill="#fbf9f3" stroke="#18212b" strokeWidth="2" />
+      <text x="110" y="380" textAnchor="middle" fontSize="28" fontWeight="700" fill="#18212b">
+        觀察結果
+      </text>
+      <text x="340" y="362" textAnchor="middle" fontSize="32" fontWeight="800" fill="#18212b">
+        Context
+      </text>
+      <text x="340" y="402" textAnchor="middle" fontSize="24" fill="#636b76">
+        任務＋歷史紀錄
+      </text>
+    </g>
+  </svg>
+);
+
+const Loop: Page = () => (
+  <Frame part="02 · Agent 是什麼" title="Agent＝模型在迴圈裡" source="來源：CMU 11-768 L1；ReAct（Yao et al., ICLR 2023）；概念對照 mini-swe-agent">
+    <div style={{ display: 'flex', gap: 56, alignItems: 'center', flex: 1 }}>
+      <div style={{ flexShrink: 0, marginTop: -20 }}>
+        <LoopDiagram />
+      </div>
+      <div style={{ flex: 1 }}>
+        <CodeBlock
+          caption="最小的 agent 迴圈（示意）"
+          code={`def run(task):
+    messages = [system_prompt, task]
+    while True:
+        reply = model(messages)  # 推理：下一步
+        messages.append(reply)
+        if is_done(reply):       # 停止條件
+            return reply
+        obs = execute(reply)     # harness 執行
+        messages.append(obs)     # 觀察回到 context`}
+        />
+        <p style={{ ...p(28, c.ink2), marginTop: 28 }}>
+          CMU 11-768 的作業 1 就是實作並擴充這樣的 controller，再加上自己的工具。
+        </p>
+      </div>
+    </div>
+  </Frame>
+);
+
+const ReActStep = ({ act, obs, done = false }: { act: string; obs: string; done?: boolean }) => (
+  <div style={{ paddingLeft: 24, borderLeft: `4px solid ${done ? c.teal : c.line}` }}>
+    <div style={{ fontFamily: mono, fontSize: 26, fontWeight: 700, color: done ? c.teal : 'var(--osd-accent)' }}>
+      {act}
+    </div>
+    <p style={{ ...p(28, c.ink2), marginTop: 2 }}>{obs}</p>
+  </div>
+);
+
+const ReAct: Page = () => (
+  <Frame part="02 · Agent 是什麼" title="推理加上行動：ReAct 的例子" source="來源：Stanford CS329Z L1；ReAct（Yao et al., ICLR 2023）">
+    <div style={{ ...card, padding: '22px 36px' }}>
+      <p style={p(30, undefined, 700)}>
+        問題：除了 Apple Remote，還有什麼裝置能控制 Apple Remote 原本設計要操作的那個程式？
+      </p>
+    </div>
+    <div style={{ display: 'flex', gap: 48, marginTop: 32 }}>
+      <div style={{ width: 600, flexShrink: 0 }}>
+        <div style={label(c.muted)}>只推理（CHAIN OF THOUGHT）</div>
+        <p style={{ ...p(28, c.ink2), marginTop: 14 }}>
+          「Apple Remote 原本是設計給 Apple TV 的，而 Apple TV 可以用 iPhone、iPad、iPod Touch 控制。」
+        </p>
+        <p style={{ ...p(30, '#b73d23', 700), marginTop: 14 }}>答：iPhone、iPad、iPod Touch ✗</p>
+        <p style={{ ...p(28, undefined, 700), marginTop: 40 }}>
+          觀察把推理拉回事實：ReAct 一致勝過只行動，也能減輕 CoT 的幻覺。
+        </p>
+      </div>
+      <div style={{ flex: 1 }}>
+        <div style={label(c.teal)}>REACT：推理＋行動</div>
+        <Steps>
+          <Step>
+            <div style={{ marginTop: 14 }}>
+              <ReActStep act="Search[Apple Remote]" obs="原本設計用來控制 Front Row 媒體中心程式" />
+            </div>
+          </Step>
+          <Step>
+            <div style={{ marginTop: 18 }}>
+              <ReActStep act="Search[Front Row]" obs="找不到；相似結果有 Front Row (software)⋯⋯" />
+            </div>
+          </Step>
+          <Step>
+            <div style={{ marginTop: 18 }}>
+              <ReActStep act="Search[Front Row (software)]" obs="可以用 Apple Remote 或鍵盤功能鍵控制" />
+            </div>
+          </Step>
+          <Step>
+            <div style={{ marginTop: 18 }}>
+              <ReActStep act="Finish[keyboard function keys]" obs="答對 ✓" done />
+            </div>
+          </Step>
+        </Steps>
+      </div>
+    </div>
+  </Frame>
+);
+
+const AnatomyDiagram = () => (
+  <svg width={640} height={600} viewBox="0 0 640 600" aria-hidden="true">
+    <defs>
+      <marker
+        id="u01-arrow-anatomy"
+        viewBox="0 0 10 10"
+        refX="7"
+        refY="5"
+        markerWidth="7"
+        markerHeight="7"
+        orient="auto-start-reverse"
+      >
+        <path d="M0,0 L10,5 L0,10 z" fill="#18212b" />
+      </marker>
+    </defs>
+    <rect x="2" y="2" width="416" height="596" rx="20" fill="#fbf9f3" stroke="#18212b" strokeWidth="2" />
+    <g stroke="#cdc2ab" strokeWidth="3">
+      <line x1="210" y1="150" x2="210" y2="250" />
+      <line x1="120" y1="350" x2="120" y2="450" />
+      <line x1="300" y1="350" x2="300" y2="450" />
+    </g>
+    <rect x="40" y="70" width="340" height="80" rx="14" fill="#f4f0e6" stroke="#3d5c9a" strokeWidth="3" />
+    <rect x="40" y="250" width="340" height="100" rx="14" fill="#b73d23" />
+    <rect x="40" y="450" width="160" height="90" rx="14" fill="#f4f0e6" stroke="#286f60" strokeWidth="3" />
+    <rect x="220" y="450" width="160" height="90" rx="14" fill="#f4f0e6" stroke="#a0561f" strokeWidth="3" />
+    <rect x="500" y="150" width="138" height="300" rx="20" fill="#f4f0e6" stroke="#18212b" strokeWidth="2" />
+    <line x1="500" y1="230" x2="426" y2="230" stroke="#18212b" strokeWidth="3" markerEnd="url(#u01-arrow-anatomy)" />
+    <line x1="420" y1="380" x2="494" y2="380" stroke="#18212b" strokeWidth="3" markerEnd="url(#u01-arrow-anatomy)" />
+    <g style={{ fontFamily: 'var(--osd-font-body)' }} textAnchor="middle" fontWeight="700">
+      <text x="34" y="44" textAnchor="start" fontSize="22" fill="#636b76" style={{ fontFamily: mono }}>
+        AGENT
+      </text>
+      <text x="210" y="122" fontSize="30" fill="#18212b">
+        規劃與推理
+      </text>
+      <text x="210" y="312" fontSize="34" fill="#fff">
+        LLM 核心
+      </text>
+      <text x="120" y="507" fontSize="30" fill="#18212b">
+        記憶
+      </text>
+      <text x="300" y="507" fontSize="30" fill="#18212b">
+        工具
+      </text>
+      <text x="569" y="312" fontSize="32" fill="#18212b">
+        環境
+      </text>
+      <text x="460" y="214" fontSize="24" fill="#18212b">
+        觀察
+      </text>
+      <text x="460" y="364" fontSize="24" fill="#18212b">
+        行動
+      </text>
+    </g>
+  </svg>
+);
+
+const PartRow = ({ name, react, desc, color }: { name: string; react: string; desc: string; color: string }) => (
+  <div style={{ padding: '16px 0', borderBottom: `2px solid ${c.line}` }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
+      <span style={{ fontSize: 32, fontWeight: 800, color }}>{name}</span>
+      <span style={{ fontFamily: mono, fontSize: 22, color: c.muted }}>{react}</span>
+    </div>
+    <p style={{ ...p(28, c.ink2), marginTop: 4 }}>{desc}</p>
+  </div>
+);
+
+const Anatomy: Page = () => (
+  <Frame part="02 · Agent 是什麼" title="Agent 的五個組成" source="來源：Stanford CS329Z L1（Anatomy of an Agent）；Weng, LLM Powered Autonomous Agents">
+    <div style={{ display: 'flex', gap: 64, alignItems: 'center' }}>
+      <div style={{ flexShrink: 0 }}>
+        <AnatomyDiagram />
+      </div>
+      <div style={{ flex: 1 }}>
+        <PartRow name="LLM 核心" react="the model" desc="理解語言、決定下一步" color="#b73d23" />
+        <PartRow name="規劃與推理" react="Think[…]" desc="拆解任務、反思、自我修正（CoT、Reflexion）" color={c.blue} />
+        <PartRow name="記憶" react="traces so far" desc="超出 context window 的經驗、知識與技能" color={c.teal} />
+        <PartRow name="工具" react="Act:" desc="檢索、計算機、執行程式、搜尋、檔案操作" color={c.orange} />
+        <PartRow name="環境" react="Obs:" desc="桌面 OS、瀏覽器、手機 app、遊戲、資料庫" color="var(--osd-text)" />
+      </div>
+    </div>
+  </Frame>
+);
+
+const MemoryCard = ({
+  zh,
+  en,
+  what,
+  write,
+  read,
+  eg,
+  color,
+}: {
+  zh: string;
+  en: string;
+  what: string;
+  write: string;
+  read: string;
+  eg: string;
+  color: string;
+}) => (
+  <div style={{ ...card, flex: 1, padding: 40, borderTop: `8px solid ${color}` }}>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+      <span style={{ fontSize: 40, fontWeight: 800 }}>{zh}</span>
+      <span style={label(color)}>{en}</span>
+    </div>
+    <p style={{ ...p(32, undefined, 700), marginTop: 16 }}>{what}</p>
+    <p style={{ ...p(28, c.ink2), marginTop: 16 }}>寫入：{write}</p>
+    <p style={{ ...p(28, c.ink2), marginTop: 6 }}>讀取：{read}</p>
+    <p style={{ ...p(26, c.muted), marginTop: 16 }}>{eg}</p>
+  </div>
+);
+
+const Memory: Page = () => (
+  <Frame part="02 · Agent 是什麼" title="記憶：context window 裝不下的東西" source="來源：Stanford CS329Z L1；Generative Agents（Park et al., 2023）、Voyager（Wang et al., 2023）">
+    <p style={p(32, c.ink2)}>
+      事件流不可能全塞進 context；就算塞得下，模型也未必找得到重點。依內容分三種：
+    </p>
+    <div style={{ display: 'flex', gap: 32, marginTop: 36 }}>
+      <MemoryCard zh="情節記憶" en="EPISODIC" what="存經驗" write="只追加的事件流" read="依啟發式分數檢索" eg="例：Generative Agents" color="#b73d23" />
+      <MemoryCard zh="語意記憶" en="SEMANTIC" what="存知識" write="LLM 對事件推理後歸納" read="檢索" eg="例（示意）：把多次對話歸納成使用者偏好" color={c.blue} />
+      <MemoryCard zh="程序記憶" en="PROCEDURAL" what="存技能" write="以程式碼表示的技能" read="embedding 檢索" eg="例：Voyager" color={c.teal} />
+    </div>
+    <p style={{ ...p(26, c.muted), marginTop: 28 }}>單元 05「脈絡、記憶與多 Agent 協作」會再深入。</p>
+  </Frame>
+);
+
+/* ---------- 03 · 固定流程，還是自主迴圈 ---------- */
+
+const Part03: Page = () => (
+  <Divider num="03" title="固定流程，還是自主迴圈？" question="關鍵問題只有一個：誰決定下一步？" />
+);
+
+const WayCard = ({
+  tag,
+  title,
+  eg,
+  pro,
+  con,
+  color,
+}: {
+  tag: string;
+  title: string;
+  eg: string;
+  pro: string;
+  con: string;
+  color: string;
+}) => (
+  <div style={{ ...card, flex: 1, padding: 48, borderTop: `8px solid ${color}` }}>
+    <div style={label(color)}>{tag}</div>
+    <div style={{ fontSize: 48, fontWeight: 800, marginTop: 14, lineHeight: 1.3 }}>{title}</div>
+    <p style={{ ...p(30, c.ink2), marginTop: 24 }}>{eg}</p>
+    <p style={{ ...p(32, c.teal, 700), marginTop: 40 }}>＋ {pro}</p>
+    <p style={{ ...p(32, '#b73d23', 700), marginTop: 14 }}>－ {con}</p>
+  </div>
+);
+
+const WorkflowVsAgent: Page = () => (
+  <Frame part="03 · 固定流程，還是自主迴圈" title="Workflow vs. Agent：誰決定步驟？" source="來源：Stanford CS329Z L1；Zaharia et al., The Shift from Models to Compound AI Systems, BAIR 2024">
+    <div style={{ display: 'flex', gap: 40 }}>
+      <WayCard
+        tag="WORKFLOW"
+        title="程式碼寫死步驟"
+        eg="例：Agentless、AlphaCode 2（一題產生最多 100 萬個解，再過濾、評分）"
+        pro="可預測、好除錯、成本好估"
+        con="遇到沒預料到的情況就卡住"
+        color={c.blue}
+      />
+      <WayCard
+        tag="AGENT"
+        title="LLM 決定下一步"
+        eg="例：SWE-agent，自己決定要讀哪個檔、跑哪個指令、何時提交"
+        pro="能依觀察調整，處理開放式任務"
+        con="錯誤會累積，難預測、難評估"
+        color="#b73d23"
+      />
+    </div>
+    <p style={{ ...p(32, undefined, 500), marginTop: 56 }}>
+      兩者都是<b>複合 AI 系統</b>（compound AI system）：LLM 再加上其他元件。差別只在誰掌控流程。
+    </p>
+    <p style={{ ...p(24, c.muted), marginTop: 8 }}>優缺點為導讀人整理。</p>
+  </Frame>
+);
+
+const PipeStep = ({ n, text }: { n: string; text: string }) => (
+  <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
+    <span style={{ flexShrink: 0, width: 36, fontFamily: mono, fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)' }}>
+      {n}
+    </span>
+    <span style={p(30)}>{text}</span>
+  </div>
+);
+
+const ResultRow = ({ model, score, fact, strong = false }: { model: string; score: string; fact: string; strong?: boolean }) => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '1fr 150px 170px',
+      alignItems: 'baseline',
+      padding: '18px 0',
+      borderBottom: `2px solid ${c.line}`,
+    }}
+  >
+    <span style={{ fontSize: 30, fontWeight: 700 }}>{model}</span>
+    <span style={{ fontSize: 38, fontWeight: 800 }}>{score}</span>
+    <span style={{ fontSize: 38, fontWeight: 800, color: strong ? c.teal : '#b73d23' }}>{fact}</span>
+  </div>
+);
+
+const WikiChat: Page = () => (
+  <Frame part="03 · 固定流程，還是自主迴圈" title="把問題拆成可靠的小步驟：WikiChat" source="來源：Stanford CS224V L1；Semnani et al., WikiChat, EMNLP Findings 2023">
+    <div style={{ display: 'flex', gap: 56 }}>
+      <div style={{ width: 860, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ ...label(c.muted), marginBottom: 8 }}>7 個 PROMPT，每個只做一件小事</div>
+        <PipeStep n="1" text="從使用者輸入產生查詢，檢索維基百科" />
+        <PipeStep n="2" text="逐一過濾檢索到的文件" />
+        <PipeStep n="3" text="讓 LLM 自己產生回答" />
+        <PipeStep n="4" text="從回答抽出一條條主張（claim）" />
+        <PipeStep n="5" text="逐條查證，刪掉沒有根據的主張" />
+        <PipeStep n="6" text="草擬回覆" />
+        <PipeStep n="7" text="潤飾" />
+        <p style={{ ...p(26, c.muted), marginTop: 12 }}>LLM 呼叫次數：5 + n + c（n：檢索文件數，c：主張數）</p>
+      </div>
+      <div style={{ ...card, flex: 1, padding: '36px 40px' }}>
+        <div style={label(c.muted)}>真實使用者評估</div>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1fr 150px 170px',
+            marginTop: 16,
+            paddingBottom: 10,
+            borderBottom: '3px solid var(--osd-text)',
+            fontSize: 24,
+            color: c.muted,
+          }}
+        >
+          <span>系統</span>
+          <span>評分 / 5</span>
+          <span>事實正確</span>
+        </div>
+        <ResultRow model="GPT-4" score="3.4" fact="42.9%" />
+        <ResultRow model="WikiChat" score="3.8" fact="97.9%" strong />
+        <p style={{ ...p(30, undefined, 700), marginTop: 28 }}>
+          GPT-4 超過一半的陳述是錯的，使用者卻沒有察覺。
+        </p>
+      </div>
+    </div>
+  </Frame>
+);
+
+const GuideRow = ({ n, q, a }: { n: string; q: string; a: string }) => (
+  <div style={{ display: 'flex', gap: 28, padding: '18px 0', borderBottom: `2px solid ${c.line}` }}>
+    <span style={{ flexShrink: 0, width: 60, fontFamily: mono, fontSize: 44, fontWeight: 700, color: 'var(--osd-accent)', lineHeight: 1.1 }}>
+      {n}
+    </span>
+    <div>
+      <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1.35 }}>{q}</div>
+      <p style={{ ...p(30, c.ink2), marginTop: 4 }}>{a}</p>
+    </div>
+  </div>
+);
+
+const Guide: Page = () => (
+  <Frame part="03 · 固定流程，還是自主迴圈" title="什麼時候該用 agent？四個判斷問題" source="導讀人整理，綜合 Atlas 單元 01、CS329Z L1 與 CS224V L1">
+    <Steps>
+      <Step>
+        <GuideRow n="1" q="步驟能事先寫清楚嗎？" a="能 → 先用固定流程，便宜、穩定、好測試" />
+      </Step>
+      <Step>
+        <GuideRow n="2" q="下一步要看上一步的結果才能決定嗎？" a="是 → 需要「觀察 → 決定」的迴圈" />
+      </Step>
+      <Step>
+        <GuideRow n="3" q="走錯一步的代價有多高？" a="很高 → 縮小權限、加人工確認，或乾脆不給 agent 做" />
+      </Step>
+      <Step>
+        <GuideRow n="4" q="有辦法自動驗證結果嗎？" a="測試、規則、引用都沒有 → 先把評估做出來，再談自主" />
+      </Step>
+    </Steps>
+    <p style={{ ...p(30, undefined, 700), marginTop: 32 }}>
+      常見的折衷：大部分步驟寫死，只把真正需要判斷的地方交給模型。
+    </p>
+  </Frame>
+);
+
+const AskRow = ({ k, q }: { k: string; q: string }) => (
+  <div style={{ display: 'flex', gap: 20, alignItems: 'baseline', padding: '24px 0', borderBottom: `2px solid ${c.line}` }}>
+    <span style={{ flexShrink: 0, width: 160, fontSize: 34, fontWeight: 800, color: 'var(--osd-accent)' }}>{k}</span>
+    <span style={p(32)}>{q}</span>
+  </div>
+);
+
+const ExampleRow = ({ k, v }: { k: string; v: string }) => (
+  <div style={{ display: 'flex', gap: 20, alignItems: 'baseline', marginTop: 28 }}>
+    <span style={{ flexShrink: 0, width: 84, fontSize: 30, fontWeight: 800, color: c.teal }}>{k}</span>
+    <span style={p(30, c.ink2)}>{v}</span>
+  </div>
+);
+
+const Exercise: Page = () => (
+  <Frame part="03 · 小練習 · 5 分鐘" title="畫出你的小型助理" source="練習出自 Agent Atlas 單元 01 的實作建議；範例為導讀人示範">
+    <div style={{ display: 'flex', gap: 56 }}>
+      <div style={{ width: 760, flexShrink: 0 }}>
+        <p style={{ ...p(32, c.ink2), marginBottom: 12 }}>挑一個你想做的助理，寫下這五件事：</p>
+        <AskRow k="輸入" q="使用者給它什麼？" />
+        <AskRow k="工具" q="它能採取哪些行動？" />
+        <AskRow k="環境" q="行動會改變什麼？它觀察得到什麼？" />
+        <AskRow k="停止條件" q="什麼時候算完成？什麼時候該放棄或求助？" />
+        <AskRow k="回饋" q="怎麼知道它做得好不好？" />
+      </div>
+      <div style={{ ...card, flex: 1, padding: '40px 48px', borderTop: `8px solid ${c.teal}` }}>
+        <div style={label(c.teal)}>範例：整合專題的研究助理</div>
+        <ExampleRow k="輸入" v="一個研究問題，加上時間與花費上限" />
+        <ExampleRow k="工具" v="web_search、fetch_page、read_pdf、write_note" />
+        <ExampleRow k="環境" v="網路、論文 PDF、自己的筆記資料夾" />
+        <ExampleRow k="停止" v="每個主張都有來源；或超過 20 次工具呼叫；或連續 3 次查無新資料就回報" />
+        <ExampleRow k="回饋" v="引用能點開查證；人工抽查 3 個主張" />
+      </div>
+    </div>
+  </Frame>
+);
+
+/* ---------- 04 · 打開 LLM ---------- */
+
+const Part04: Page = () => (
+  <Divider num="04" title="打開 LLM：agent 的引擎" question="模型怎麼產生下一步？每一步要付出什麼成本？" />
+);
+
+const ProbBar = ({ token, prob }: { token: string; prob: number }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 18, height: 48 }}>
+    <span style={{ width: 80, fontFamily: mono, fontSize: 28, fontWeight: 700, textAlign: 'right' }}>{token}</span>
+    <span
+      style={{
+        width: Math.round((prob / 0.3171) * 460),
+        height: 30,
+        borderRadius: 6,
+        background: token === 'to' ? 'var(--osd-accent)' : c.ring,
+      }}
+    />
+    <span style={{ fontFamily: mono, fontSize: 24, color: c.muted }}>{prob.toFixed(4)}</span>
+  </div>
+);
+
+const SampleRow = ({ k, v }: { k: string; v: string }) => (
+  <div style={{ padding: '14px 0', borderBottom: `2px solid ${c.line}` }}>
+    <div style={{ fontSize: 30, fontWeight: 800 }}>{k}</div>
+    <p style={{ ...p(26, c.ink2), marginTop: 2 }}>{v}</p>
+  </div>
+);
+
+const Probability: Page = () => (
+  <Frame part="04 · 打開 LLM" title="語言模型：替 token 序列算機率" source="來源：Stanford CS329Z L2（LLMs for Builders）；Harvard CS2680 L9">
+    <div style={{ ...card, background: c.sunk, borderColor: c.sunk, padding: '18px 36px', fontFamily: mono, fontSize: 32 }}>
+      P(x₁ … xₙ) = ∏ P(xᵢ | x₁ … xᵢ₋₁)
+      <span style={{ fontFamily: 'var(--osd-font-body)', fontSize: 26, color: c.muted, marginLeft: 28 }}>
+        每次只預測「下一個 token」，接回去再預測
+      </span>
+    </div>
+    <div style={{ display: 'flex', gap: 64, marginTop: 36 }}>
+      <div style={{ width: 760, flexShrink: 0 }}>
+        <div style={{ ...label(c.muted), marginBottom: 12 }}>“THE CLASS WAS ABOUT ___”</div>
+        <ProbBar token="to" prob={0.3171} />
+        <ProbBar token="as" prob={0.0491} />
+        <ProbBar token="the" prob={0.036} />
+        <ProbBar token="a" prob={0.033} />
+        <ProbBar token="two" prob={0.0147} />
+        <ProbBar token="how" prob={0.0124} />
+      </div>
+      <div style={{ flex: 1 }}>
+        <div style={{ ...label(c.muted), marginBottom: 4 }}>取樣：怎麼從分布挑出下一個 token</div>
+        <SampleRow k="Greedy / temperature 0" v="每次都挑機率最高的" />
+        <SampleRow k="Temperature" v="調整分布的平坦程度，越高越多樣" />
+        <SampleRow k="Top-k / Top-p" v="只從前 k 個，或累積機率到 p 的 token 裡抽" />
+      </div>
+    </div>
+    <p style={{ ...p(30, undefined, 700), marginTop: 28 }}>
+      同一個模型、同一個 prompt，答案也可能不同：評估 agent 時要跑不只一次。
+    </p>
+  </Frame>
+);
+
+const StageBox = ({ n, en, zh, hot = false }: { n: string; en: string; zh: string; hot?: boolean }) => (
+  <div
+    style={{
+      ...card,
+      flex: 1,
+      padding: '20px 22px',
+      ...(hot ? { borderColor: 'var(--osd-accent)', background: c.accentSoft } : {}),
+    }}
+  >
+    <div style={label(hot ? 'var(--osd-accent)' : c.muted)}>{n}</div>
+    <div style={{ fontSize: 30, fontWeight: 800, marginTop: 6 }}>{en}</div>
+    <div style={{ ...p(24, c.ink2), marginTop: 2 }}>{zh}</div>
+  </div>
+);
+
+const PhaseCard = ({ title, bound, effect }: { title: string; bound: string; effect: string }) => (
+  <div style={{ ...card, flex: 1, padding: '30px 40px', borderLeft: '8px solid var(--osd-accent)' }}>
+    <div style={{ fontSize: 34, fontWeight: 800 }}>{title}</div>
+    <p style={{ ...p(28, c.ink2), marginTop: 10 }}>{bound}</p>
+    <p style={{ ...p(28, undefined, 700), marginTop: 6 }}>{effect}</p>
+  </div>
+);
+
+const TokenChip = ({ t }: { t: string }) => (
+  <span style={{ ...card, padding: '8px 18px', fontFamily: mono, fontSize: 28, whiteSpace: 'pre' }}>{t}</span>
+);
+
+const Lifecycle: Page = () => (
+  <Frame part="04 · 打開 LLM" title="一個請求的生命週期" source="來源：Harvard CS2680 L9（LLM Serving Basics I）">
+    <div style={{ display: 'flex', gap: 16 }}>
+      <StageBox n="1" en="Tokenize" zh="文字切成 token" />
+      <StageBox n="2" en="Schedule" zh="排程、批次處理" />
+      <StageBox n="3" en="Prefill" zh="整個 prompt 一次跑" hot />
+      <StageBox n="4" en="Decode" zh="每個輸出 token 一次" hot />
+      <StageBox n="5" en="Detokenize" zh="token 轉回文字" />
+      <StageBox n="6" en="Stream" zh="邊產生邊送出" />
+    </div>
+    <div style={{ display: 'flex', gap: 32, marginTop: 32 }}>
+      <PhaseCard title="Prefill" bound="受限於算力（compute-bound）" effect="→ 決定第一個 token 多久出現（TTFT）" />
+      <PhaseCard title="Decode" bound="受限於記憶體頻寬；KV cache 每步多一格" effect="→ 決定每秒能吐幾個 token" />
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 36 }}>
+      <span style={{ ...p(28, c.ink2), marginRight: 10 }}>「Serving is hard」＝</span>
+      <TokenChip t="Serv" />
+      <TokenChip t="ing" />
+      <TokenChip t=" is" />
+      <TokenChip t=" hard" />
+      <span style={{ ...p(28, c.ink2), marginLeft: 10 }}>4 個 token，不是 3 個字；token 數決定成本與記憶體</span>
+    </div>
+  </Frame>
+);
+
+const BigStat = ({ num, text }: { num: string; text: string }) => (
+  <div style={{ ...card, padding: '30px 40px' }}>
+    <div style={{ fontSize: 92, fontWeight: 800, lineHeight: 1.15, color: 'var(--osd-accent)' }}>{num}</div>
+    <p style={{ ...p(30, c.ink2), marginTop: 8 }}>{text}</p>
+  </div>
+);
+
+const Cost: Page = () => (
+  <Frame part="04 · 打開 LLM" title="Context 不是免費的：以 Llama 3 70B 為例" source="來源：Harvard CS2680 L9（數據依 Meta Llama 3 論文與 NVIDIA H200 規格估算）">
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
+      <BigStat num="141 GB" text="模型權重（BF16），光載入就要這麼多記憶體" />
+      <BigStat num="320 KB" text="每個 token 的 KV cache（用 GQA；傳統 MHA 要 2.5 MB）" />
+      <BigStat num="≈10 秒" text="一個 80K token 的 prompt 做 prefill（2 張 H200）" />
+      <BigStat num="1,779 GB" text="64 個這樣的請求同時跑，需要的 GPU 記憶體" />
+    </div>
+    <p style={{ ...p(32, undefined, 700), marginTop: 32 }}>
+      Agent 每多跑一輪，context 就更長：延遲、記憶體與花費都跟著漲。
+    </p>
+  </Frame>
+);
+
+const Principle = ({ k, v }: { k: string; v: string }) => (
+  <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', padding: '26px 0', borderBottom: `2px solid ${c.line}` }}>
+    <span style={{ flexShrink: 0, width: 160, fontSize: 32, fontWeight: 800, color: 'var(--osd-accent)' }}>{k}</span>
+    <span style={p(32)}>{v}</span>
+  </div>
+);
+
+const ContextEng: Page = () => (
+  <Frame part="04 · 打開 LLM" title="Context engineering：該放什麼進去？" source="來源：Stanford CS329Z L2；Anthropic, Effective Context Engineering for AI Agents（2025）">
+    <p style={p(30, c.ink2)}>
+      為什麼不全部塞進去？context 越長，模型越難推理與彙整（context rot）。
+    </p>
+    <div style={{ display: 'flex', gap: 48, marginTop: 32 }}>
+      <div style={{ ...card, width: 480, flexShrink: 0, padding: '32px 40px' }}>
+        <div style={label(c.muted)}>CONTEXT 裡有什麼</div>
+        <ul style={{ margin: '20px 0 0', paddingLeft: 36, fontSize: 34, lineHeight: 2 }}>
+          <li>系統提示</li>
+          <li>對話歷史</li>
+          <li>記憶</li>
+          <li>工具呼叫結果</li>
+          <li>附加檔案</li>
+        </ul>
+      </div>
+      <div style={{ flex: 1 }}>
+        <Principle k="少而精" v="工具不用多：Pi 只有 read、write、edit、bash" />
+        <Principle k="用檢索" v="只把最相關的記憶或檔案找回來" />
+        <Principle k="往後追加" v="不改前面的內容，KV cache 才不會失效" />
+        <Principle k="實測" v="用 benchmark 或 eval 比較不同的 context 設計" />
+        <Principle k="壓縮" v="留太多很快又要壓縮，丟太多會失去關鍵資訊" />
+      </div>
+    </div>
+  </Frame>
+);
+
+/* ---------- 05 · Agent 是系統 ---------- */
+
+const Part05: Page = () => (
+  <Divider num="05" title="Agent 是系統，不只是模型" question="能力從哪裡來？模型之外還有哪些零件？" />
+);
+
+const MiniStage = ({ k, v }: { k: string; v: string }) => (
+  <div style={{ flex: 1, padding: '16px 18px', background: 'var(--osd-bg)', borderRadius: 12 }}>
+    <div style={{ fontSize: 26, fontWeight: 800 }}>{k}</div>
+    <div style={{ ...p(22, c.ink2), marginTop: 4 }}>{v}</div>
+  </div>
+);
+
+const TwoPaths: Page = () => (
+  <Frame part="05 · Agent 是系統" title="讓 agent 變強的兩條路" source="來源：CMU 11-768 L1（Two ways to build these capabilities）；Stanford CS329Z L2">
+    <div style={{ display: 'flex', gap: 40 }}>
+      <div style={{ ...card, flex: 1, padding: 40, borderTop: `8px solid ${c.blue}` }}>
+        <div style={label(c.blue)}>LLM 訓練</div>
+        <div style={{ fontSize: 40, fontWeight: 800, marginTop: 10 }}>改變模型本身</div>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginTop: 24 }}>
+          <MiniStage k="預訓練" v="文字、程式碼" />
+          <Arrow />
+          <MiniStage k="SFT" v="指令、軌跡" />
+          <Arrow />
+          <MiniStage k="RL" v="獎勵、偏好" />
+        </div>
+        <p style={{ ...p(28, c.ink2), marginTop: 24 }}>能力變成模型學到的策略的一部分。</p>
+      </div>
+      <div style={{ ...card, flex: 1, padding: 40, borderTop: '8px solid var(--osd-accent)' }}>
+        <div style={label('var(--osd-accent)')}>HARNESS 工程</div>
+        <div style={{ fontSize: 40, fontWeight: 800, marginTop: 10 }}>改變模型周圍的系統</div>
+        <p style={{ ...p(30), marginTop: 24 }}>prompt、工具、記憶、控制流程</p>
+        <p style={{ ...p(30), marginTop: 6 }}>提供 context、驗證、重試、安全邊界</p>
+        <p style={{ ...p(28, c.ink2), marginTop: 24 }}>能力來自「模型＋harness」的組合。</p>
+      </div>
+    </div>
+    <div style={{ marginTop: 36, padding: '26px 36px', background: c.accentSoft, borderLeft: '8px solid var(--osd-accent)' }}>
+      <p style={p(28)}>
+        <b>RLVR</b>：用可驗證的獎勵訓練，例如單元測試、Lean 證明、完全比對、系統狀態。特別適合數學與程式，但驗證器要設計得小心。
+      </p>
+    </div>
+  </Frame>
+);
+
+const CapRow = ({ cap, harness, train }: { cap: string; harness: string; train: string }) => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '330px 1fr 560px',
+      gap: 24,
+      alignItems: 'baseline',
+      padding: '24px 0',
+      borderBottom: `2px solid ${c.line}`,
+    }}
+  >
+    <span style={{ fontSize: 30, fontWeight: 800 }}>{cap}</span>
+    <span style={p(30)}>{harness}</span>
+    <span style={p(30, c.ink2)}>{train}</span>
+  </div>
+);
+
+const Capabilities: Page = () => (
+  <Frame part="05 · Agent 是系統" title="六種能力，兩種做法" source="來源：CMU 11-768 L1（Agent capabilities 1–6）">
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: '330px 1fr 560px',
+        gap: 24,
+        paddingBottom: 12,
+        borderBottom: '3px solid var(--osd-text)',
+      }}
+    >
+      <span style={label(c.muted)}>能力</span>
+      <span style={label('var(--osd-accent)')}>HARNESS 工程</span>
+      <span style={label(c.blue)}>LLM 訓練</span>
+    </div>
+    <CapRow cap="準確呼叫工具" harness="文法約束解碼（constrained decoding）" train="SFT：用 tool call 軌跡訓練" />
+    <CapRow cap="長 context 一致性" harness="壓縮（compaction）、動態查記憶、sub-agent" train="SFT：長 context 訓練" />
+    <CapRow cap="可客製化" harness="記憶、Skills、自訂工具" train="RL：從使用者回饋學習" />
+    <CapRow cap="管理複雜任務" harness="規劃與拆解工具、委派給 sub-agent" train="RL：在長程複雜任務上訓練" />
+    <CapRow cap="理解環境" harness="對應領域知識的 skills" train="SFT 學觀察格式；領域環境 RL" />
+    <CapRow cap="安全" harness="沙盒、限制憑證存取、監控軌跡" train="safety-aware RL" />
+  </Frame>
+);
+
+const MapRow = ({ from, to }: { from: string; to: string }) => (
+  <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '20px 0', borderBottom: `2px solid ${c.line}` }}>
+    <span style={{ width: 230, fontSize: 30, color: c.muted }}>{from}</span>
+    <Arrow />
+    <span style={{ fontSize: 32, fontWeight: 800 }}>{to}</span>
+  </div>
+);
+
+const Layer = ({ name, tools, hot = false }: { name: string; tools: string; hot?: boolean }) => (
+  <div
+    style={{
+      ...card,
+      display: 'flex',
+      alignItems: 'baseline',
+      justifyContent: 'space-between',
+      gap: 20,
+      padding: '22px 28px',
+      ...(hot ? { borderColor: 'var(--osd-accent)', background: c.accentSoft } : {}),
+    }}
+  >
+    <span style={{ fontSize: 30, fontWeight: 800 }}>{name}</span>
+    <span style={{ fontFamily: mono, fontSize: 22, color: c.muted, textAlign: 'right' }}>{tools}</span>
+  </div>
+);
+
+const NewComputer: Page = () => (
+  <Frame part="05 · Agent 是系統" title="Agent 是一種新的電腦" source="來源：Harvard CS2680 L1（Agents as a new kind of computer）；CMU 11-768 L1（Agents are systems）">
+    <div style={{ display: 'flex', gap: 64 }}>
+      <div style={{ width: 640, flexShrink: 0 }}>
+        <div style={{ ...label(c.muted), marginBottom: 6 }}>CS2680 的類比</div>
+        <MapRow from="CPU" to="LLM" />
+        <MapRow from="記憶體 RAM" to="Context window" />
+        <MapRow from="周邊裝置" to="工具" />
+        <MapRow from="作業系統" to="Agent harness" />
+        <MapRow from="應用程式" to="Agent" />
+        <p style={{ ...p(28, c.ink2), marginTop: 24 }}>
+          LLM 不只是更聰明的 CPU，它的程式設計方式和出錯方式都完全不同。
+        </p>
+      </div>
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ ...label(c.muted), marginBottom: 6 }}>CMU 11-768：一個 agent 系統的零件</div>
+        <Layer name="Harness" tools="Claude Code · Codex · OpenHands · LangChain" hot />
+        <Layer name="Sandbox" tools="Docker · Apptainer · Modal" />
+        <Layer name="Inference" tools="vLLM · SGLang" />
+        <Layer name="Model" tools="開源或商用 LLM" />
+        <Layer name="Training" tools="SkyRL · Miles" />
+        <Layer name="Monitoring" tools="Laminar · MLflow" />
+      </div>
+    </div>
+  </Frame>
+);
+
+const Seg = ({ text, kind }: { text: string; kind: 'infer' | 'tool' | 'io' }) => {
+  const bg = kind === 'infer' ? 'var(--osd-accent)' : kind === 'tool' ? c.teal : c.ring;
+  const color = kind === 'io' ? 'var(--osd-text)' : '#fff';
+  const width = kind === 'tool' ? 170 : kind === 'infer' ? 160 : 190;
+  return (
+    <span
+      style={{
+        width,
+        padding: '16px 0',
+        textAlign: 'center',
+        borderRadius: 10,
+        background: bg,
+        color,
+        fontSize: 28,
+        fontWeight: 700,
+      }}
+    >
+      {text}
+    </span>
+  );
+};
+
+const Chip = ({ text }: { text: string }) => (
+  <span style={{ ...card, padding: '14px 26px', fontSize: 30, fontWeight: 700 }}>{text}</span>
+);
+
+const Serving: Page = () => (
+  <Frame part="05 · Agent 是系統" title="Agent serving：要優化的是任務，不是吞吐量" source="來源：Harvard CS2680 L1（Why are agents a systems problem? / What are we optimizing?）">
+    <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+      <span style={{ width: 300, fontSize: 30, fontWeight: 800 }}>傳統 LLM serving</span>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Seg text="請求" kind="io" />
+        <Seg text="推論" kind="infer" />
+        <Seg text="回應" kind="io" />
+      </div>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 24, marginTop: 28 }}>
+      <span style={{ width: 300, fontSize: 30, fontWeight: 800 }}>Agent serving</span>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Seg text="推論" kind="infer" />
+        <Seg text="工具" kind="tool" />
+        <Seg text="推論" kind="infer" />
+        <Seg text="工具" kind="tool" />
+        <Seg text="檢索" kind="tool" />
+        <Seg text="推論" kind="infer" />
+        <Seg text="⋯⋯" kind="io" />
+      </div>
+    </div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginTop: 48 }}>
+      <Chip text="步驟彼此相依" />
+      <Chip text="每步延遲差很多" />
+      <Chip text="等工具時卡住" />
+      <Chip text="狀態快速長大" />
+      <Chip text="任一步都可能失敗" />
+    </div>
+    <div style={{ ...card, marginTop: 48, padding: '36px 44px', borderLeft: '8px solid var(--osd-accent)' }}>
+      <p style={p(36, undefined, 800)}>最大化任務成功率，同時受限於延遲、成本、資源、可靠性與安全</p>
+      <p style={{ ...p(30, c.ink2), marginTop: 14 }}>
+        看「每個成功任務花多少錢」，而不是「每秒幾個 token」：吞吐量更高，agent 也可能更慢、更貴。
+      </p>
+    </div>
+  </Frame>
+);
+
+/* ---------- 06 · 難題與討論 ---------- */
+
+const Part06: Page = () => (
+  <Divider num="06" title="難題、教訓與討論" question="做 demo 很容易，做到可靠很難" />
+);
+
+const ChallengeRow = ({ k, v }: { k: string; v: string }) => (
+  <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', padding: '26px 0', borderBottom: `2px solid ${c.line}` }}>
+    <span style={{ flexShrink: 0, width: 170, fontSize: 36, fontWeight: 800 }}>{k}</span>
+    <span style={p(32, c.ink2)}>{v}</span>
+  </div>
+);
+
+const Challenges: Page = () => (
+  <Frame part="06 · 難題與討論" title="打造 agent 的五個難題" source="來源：Stanford CS329Z L1（Key Challenges）；彈出視窗攻擊：Zhang, Yu & Yang, 2024">
+    <div style={{ display: 'flex', gap: 56 }}>
+      <div style={{ flex: 1 }}>
+        <ChallengeRow k="可靠性" v="錯誤在多步驟中一路累積" />
+        <ChallengeRow k="訓練" v="獎勵稀疏、時間跨度長、rollout 很貴" />
+        <ChallengeRow k="長程任務" v="context 不斷變長，也會漂移" />
+        <ChallengeRow k="安全" v="完成任務 ≠ 行為安全" />
+        <ChallengeRow k="評估" v="要評什麼？怎麼評？" />
+      </div>
+      <div style={{ ...card, width: 520, flexShrink: 0, padding: 44, background: c.night, borderColor: c.night, color: c.nightText }}>
+        <div style={label(c.nightAccent)}>例：彈出視窗攻擊</div>
+        <div style={{ fontSize: 128, fontWeight: 800, color: c.nightAccent, lineHeight: 1.1, marginTop: 16 }}>87%</div>
+        <p style={{ ...p(30, c.nightText), marginTop: 16 }}>
+          對操作電腦的 agent 放彈出視窗，攻擊成功率 87%：agent 被引開，完成不了原本的任務。
+        </p>
+      </div>
+    </div>
+  </Frame>
+);
+
+const LessonCard = ({ n, text, gloss }: { n: string; text: string; gloss: string }) => (
+  <div style={{ ...card, flex: 1, padding: '36px 44px' }}>
+    <div style={{ fontFamily: mono, fontSize: 56, fontWeight: 700, color: 'var(--osd-accent)', lineHeight: 1 }}>{n}</div>
+    <div style={{ fontSize: 44, fontWeight: 800, marginTop: 20 }}>{text}</div>
+    <p style={{ ...p(28, c.ink2), marginTop: 12 }}>{gloss}</p>
+  </div>
+);
+
+const Lessons: Page = () => (
+  <Frame part="06 · 難題與討論" title="未來的模型還是會幻覺，題目越難越嚴重" source="來源：Stanford CS224V L1（三個教訓，說明為導讀人補充）；CS329Z L1 引用 Shen & Tamkin, 2026">
+    <div style={{ display: 'flex', gap: 32 }}>
+      <LessonCard n="1" text="不要相信 demo" gloss="demo 通常是挑過的那一次" />
+      <LessonCard n="2" text="理解底層技術" gloss="知道它為什麼會錯、錯在哪" />
+      <LessonCard n="3" text="系統性地評估" gloss="固定題目、跑多次、看分布" />
+    </div>
+    <div style={{ marginTop: 48, padding: '36px 44px', background: c.accentSoft, borderLeft: '8px solid var(--osd-accent)' }}>
+      <div style={label('var(--osd-accent)')}>給正在學的我們</div>
+      <p style={{ ...p(30), marginTop: 12 }}>
+        一項 52 名工程師學新 Python 函式庫的隨機對照實驗：用 AI 協助的人，事後測驗平均低 17%，debug 的差距最大。
+      </p>
+      <p style={{ ...p(36, undefined, 800), marginTop: 16 }}>所以我們的原則是：AI 幫你讀懂，但不代替你讀懂。</p>
+    </div>
+  </Frame>
+);
+
+const Takeaway = ({ n, text }: { n: string; text: string }) => (
+  <div style={{ display: 'flex', gap: 28, alignItems: 'baseline', padding: '18px 0', borderBottom: `2px solid ${c.line}` }}>
+    <span style={{ flexShrink: 0, width: 56, fontFamily: mono, fontSize: 36, fontWeight: 700, color: 'var(--osd-accent)' }}>{n}</span>
+    <span style={{ fontSize: 32, lineHeight: 1.5, fontWeight: 600 }}>{text}</span>
+  </div>
+);
+
+const Takeaways: Page = () => (
+  <Frame part="06 · 難題與討論" title="帶走五件事" source="導讀人整理">
+    <Takeaway n="1" text="Agent＝模型在迴圈裡：觀察、推理、行動、接收回饋，直到停止條件成立。" />
+    <Takeaway n="2" text="Tool call 也只是 token；真正去執行、去驗證的是 harness。" />
+    <Takeaway n="3" text="先問「誰決定下一步」：步驟固定就用 workflow，要邊看邊調整才用 agent。" />
+    <Takeaway n="4" text="LLM 是機率模型，context 有成本：取樣帶來隨機性，token 決定延遲與花費。" />
+    <Takeaway n="5" text="Agent 是整個系統：模型、推論、harness、沙盒、訓練、監控，而最後 10% 最難。" />
+  </Frame>
+);
+
+const Question = ({ n, text }: { n: string; text: string }) => (
+  <div style={{ display: 'flex', gap: 24, alignItems: 'baseline', padding: '16px 0', borderBottom: `2px solid ${c.line}` }}>
+    <span style={{ flexShrink: 0, fontFamily: mono, fontSize: 30, fontWeight: 700, color: 'var(--osd-accent)' }}>Q{n}</span>
+    <span style={p(32)}>{text}</span>
+  </div>
+);
+
+const Level = ({ n, text }: { n: string; text: string }) => (
+  <div style={{ ...card, flex: 1, padding: '14px 16px' }}>
+    <div style={{ fontFamily: mono, fontSize: 28, fontWeight: 700, color: c.teal }}>L{n}</div>
+    <div style={{ ...p(22, c.ink2), marginTop: 2 }}>{text}</div>
+  </div>
+);
+
+const Discussion: Page = () => (
+  <Frame part="06 · 難題與討論" title="討論題" source="Agentic Coding Levels 出自 Harvard CS2680 L1">
+    <Question n="1" text="你每天用的 coding agent 在下面哪一級？哪一步你還不敢放手？" />
+    <Question n="2" text="回到開場的 A–F：你分類的標準是風險、可逆性，還是能不能驗證？" />
+    <Question n="3" text="你手上有哪個「agent」，其實寫成固定 workflow 就夠了？" />
+    <Question n="4" text="如果 context 無限長又免費，agent 還需要記憶系統嗎？" />
+    <div style={{ display: 'flex', gap: 12, marginTop: 32 }}>
+      <Level n="0" text="不用 AI，全部手寫" />
+      <Level n="1" text="AI 自動補全" />
+      <Level n="2" text="AI 寫函式，你審" />
+      <Level n="3" text="交辦一個任務，審程式碼" />
+      <Level n="4" text="AI 全寫，靠測試驗證" />
+      <Level n="5" text="多個 agent 平行分工" />
+    </div>
+  </Frame>
+);
+
+const NextItem = ({ title, desc }: { title: string; desc: string }) => (
+  <div style={{ padding: '26px 0', borderBottom: `2px solid ${c.line}` }}>
+    <div style={{ fontSize: 34, fontWeight: 800 }}>{title}</div>
+    <p style={{ ...p(28, c.ink2), marginTop: 6 }}>{desc}</p>
+  </div>
+);
+
+const Next: Page = () => (
+  <Frame part="06 · 難題與討論" title="謝謝！下一站：單元 02 工具使用與 Agent Harness" source="完整連結見最後三頁「參考資料」">
+    <div style={{ display: 'flex', gap: 56 }}>
+      <div style={{ flex: 1 }}>
+        <div style={label(c.teal)}>會後動手（挑一個）</div>
+        <NextItem title="讀 mini-swe-agent 的主迴圈" desc="對照今天的迴圈圖，換一個模型跑跑看" />
+        <NextItem title="How to Build an Agent" desc="只用 read_file、list_files、edit_file 三個工具寫出 coding agent" />
+        <NextItem title="11-664/763 的 01-lm-intro notebook" desc="補上機率、取樣與生成的基礎" />
+      </div>
+      <div style={{ flex: 1 }}>
+        <div style={label(c.blue)}>延伸閱讀</div>
+        <NextItem title="The Shift from Models to Compound AI Systems" desc="Zaharia et al., BAIR 2024" />
+        <NextItem title="LLM Powered Autonomous Agents" desc="Lilian Weng, 2023" />
+        <NextItem title="AI Agents That Matter" desc="Kapoor et al., TMLR 2025" />
+      </div>
+    </div>
+  </Frame>
+);
+
+/* ---------- 參考資料 ---------- */
+
+const Ref = ({ title, meta, href, shown }: { title: string; meta: string; href: string; shown: string }) => (
+  <div style={{ padding: '14px 0', borderBottom: `2px solid ${c.line}` }}>
+    <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.35 }}>{title}</div>
+    <div style={{ ...p(22, c.ink2), lineHeight: 1.4, marginTop: 2 }}>{meta}</div>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener"
+      style={{ display: 'block', marginTop: 2, fontFamily: mono, fontSize: 20, color: 'var(--osd-accent)', textDecoration: 'none' }}
+    >
+      {shown}
+    </a>
+  </div>
+);
+
+const refGrid: CSSProperties = { display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 56 };
+
+const RefSlides: Page = () => (
+  <Frame part="參考資料 · 1 / 3" title="課程投影片與講義" source="教材版權屬於各課程作者；本投影片只摘要與轉述，不重製原始教材">
+    <div style={refGrid}>
+      <Ref title="CMU 11-768 AI Agents · Lecture 1" meta="What Are Agents? · Daniel Fried, Graham Neubig · Fall 2026" href="https://www.cmu-agents.com/slides/lecture-01-agents.pdf" shown="cmu-agents.com/slides/lecture-01-agents.pdf" />
+      <Ref title="Stanford CS329Z · Lecture 1" meta="Intro to Agentic Systems · Diyi Yang, Michael Ryan, John Yang · Fall 2026" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" shown="web.stanford.edu/class/cs329z/slides/lecture01.pdf" />
+      <Ref title="Stanford CS329Z · Lecture 2" meta="LLMs for Builders · Diyi Yang, Michael Ryan, John Yang · Fall 2026" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" shown="web.stanford.edu/class/cs329z/slides/lecture02.pdf" />
+      <Ref title="Stanford CS224V Agentic AI · Lecture 1" meta="Introduction · Monica Lam · Fall 2026" href="https://web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf" shown="web.stanford.edu/class/cs224v/lectures_2026/l-introduction.pdf" />
+      <Ref title="Harvard CS2680 · Lecture 1" meta="Course Overview · Juncheng Yang · Fall 2026" href="https://cs2680.com/slides/1_intro.pdf" shown="cs2680.com/slides/1_intro.pdf" />
+      <Ref title="Harvard CS2680 · Lecture 9" meta="LLM Serving Basics I: Introduction to LLM · Juncheng Yang" href="https://cs2680.com/slides/9_llm_serving_basics_1.pdf" shown="cs2680.com/slides/9_llm_serving_basics_1.pdf" />
+      <Ref title="Agent Atlas · 單元 01" meta="Agent 基礎與 LLM 系統觀：學習目標、實作建議與導讀" href="https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/" shown="ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site" />
+      <Ref title="CMU 11-664/763 · 01-lm-intro（本次未涵蓋）" meta="Introduction to Language Models and Inference · 課堂 notebook" href="https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro" shown="github.com/neubig/lminference-fall2025-code/…/01-lm-intro" />
+    </div>
+  </Frame>
+);
+
+const RefPapers: Page = () => (
+  <Frame part="參考資料 · 2 / 3" title="投影片中引用的論文" source="依投影片出現順序排列；書目資訊以 arXiv 或期刊頁面為準">
+    <div style={refGrid}>
+      <Ref title="Large Legal Fictions" meta="Dahl, Magesh, Suzgun & Ho · Journal of Legal Analysis 16(1), 2024 · 第 8 頁" href="https://doi.org/10.1093/jla/laae003" shown="doi.org/10.1093/jla/laae003" />
+      <Ref title="Toolformer" meta="Schick et al. · NeurIPS 2023 · 第 12 頁" href="https://arxiv.org/abs/2302.04761" shown="arxiv.org/abs/2302.04761" />
+      <Ref title="ReAct: Synergizing Reasoning and Acting" meta="Yao et al. · ICLR 2023 · 第 13–14 頁" href="https://arxiv.org/abs/2210.03629" shown="arxiv.org/abs/2210.03629" />
+      <Ref title="Generative Agents" meta="Park et al. · 2023 · 第 16 頁" href="https://arxiv.org/abs/2304.03442" shown="arxiv.org/abs/2304.03442" />
+      <Ref title="Voyager" meta="Wang et al. · 2023 · 第 16 頁" href="https://arxiv.org/abs/2305.16291" shown="arxiv.org/abs/2305.16291" />
+      <Ref title="WikiChat" meta="Semnani et al. · EMNLP Findings 2023 · 第 19 頁" href="https://arxiv.org/abs/2305.14292" shown="arxiv.org/abs/2305.14292" />
+      <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 25 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
+      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 33 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
+      <Ref title="AI Agents That Matter" meta="Kapoor et al. · TMLR 2025 · 延伸閱讀" href="https://arxiv.org/abs/2407.01502" shown="arxiv.org/abs/2407.01502" />
+      <Ref title="Artificial Intelligence: A Modern Approach" meta="Russell & Norvig · 第 10 頁的 agent 定義（教科書，無連結）" href="https://aima.cs.berkeley.edu/" shown="aima.cs.berkeley.edu" />
+    </div>
+  </Frame>
+);
+
+const RefArticles: Page = () => (
+  <Frame part="參考資料 · 3 / 3" title="文章、報導與工具" source="NYT（2026-04-07）幻覺率報導為 CS224V L1 轉引，投影片未附連結">
+    <div style={refGrid}>
+      <Ref title="Building a C compiler with a team of parallel Claudes" meta="Nicholas Carlini · Anthropic, 2026 · 第 6 頁" href="https://www.anthropic.com/engineering/building-c-compiler" shown="anthropic.com/engineering/building-c-compiler" />
+      <Ref title="BBC research: issues with AI assistants' answers" meta="BBC Media Centre · 2025 · 第 8 頁" href="https://www.bbc.com/mediacentre/2025/bbc-research-shows-issues-with-answers-from-artificial-intelligence-assistants" shown="bbc.com/mediacentre/2025/bbc-research-shows-issues-…" />
+      <Ref title="mini-swe-agent" meta="SWE-agent team · 第 13 頁與會後動手" href="https://github.com/swe-agent/mini-swe-agent" shown="github.com/swe-agent/mini-swe-agent" />
+      <Ref title="The Shift from Models to Compound AI Systems" meta="Zaharia et al. · BAIR Blog, 2024 · 第 18 頁" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" shown="bair.berkeley.edu/blog/2024/02/18/compound-ai-systems" />
+      <Ref title="LLM Powered Autonomous Agents" meta="Lilian Weng · Lil'Log, 2023 · 第 15 頁與延伸閱讀" href="https://lilianweng.github.io/posts/2023-06-23-agent/" shown="lilianweng.github.io/posts/2023-06-23-agent" />
+      <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 26 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
+      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 34 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
+      <Ref title="How to Build an Agent" meta="Thorsten Ball · Amp · 會後動手" href="https://ampcode.com/how-to-build-an-agent" shown="ampcode.com/how-to-build-an-agent" />
+    </div>
+  </Frame>
+);
+
+export const meta: SlideMeta = {
+  title: 'Agent 基礎與 LLM 系統觀',
+  createdAt: '2026-10-31T03:09:59.245Z',
+};
+
+export default [
+  Cover,
+  Agenda,
+  Goals,
+  Sources,
+  Part01,
+  Compiler,
+  Poll,
+  Reality,
+  Part02,
+  Definition,
+  History,
+  ActionsAsTokens,
+  Loop,
+  ReAct,
+  Anatomy,
+  Memory,
+  Part03,
+  WorkflowVsAgent,
+  WikiChat,
+  Guide,
+  Exercise,
+  Part04,
+  Probability,
+  Lifecycle,
+  Cost,
+  ContextEng,
+  Part05,
+  TwoPaths,
+  Capabilities,
+  NewComputer,
+  Serving,
+  Part06,
+  Challenges,
+  Lessons,
+  Takeaways,
+  Next,
+  Discussion,
+  RefSlides,
+  RefPapers,
+  RefArticles,
+] satisfies Page[];
+
+export const notes: (string | undefined)[] = [
+  `【0:00】開場。今天導讀單元 01「Agent 基礎與 LLM 系統觀」。
+先講結論：agent 不是一個更聰明的模型，而是「模型＋迴圈＋周邊系統」。今天就沿著這條線走。`,
+  `【0:01】路線圖。60 分鐘分六段，第 03 段有 5 分鐘小練習，最後留 30 分鐘討論。
+提醒大家可以隨時在聊天室丟問題，我會在每段結尾挑來回答。`,
+  `【0:02】學習目標直接取自 Agent Atlas 單元 01。
+最下面那句是整個單元的主軸：環境、動作、停止條件，三個缺一不可。今天會反覆回到這句話。`,
+  `【0:03】這次讀了四門課的第一堂（CMU、CS329Z、CS224V、CS2680），再加兩堂講 LLM 本身的課。
+每門課切入點不同：CMU 從迴圈與 harness，CS329Z 從組成，CS224V 從可靠性，CS2680 從系統。
+11-664/763 的 notebook 這次沒讀，列為會後自學。`,
+  `【0:04】第一段：為什麼現在大家都在談 agent。`,
+  `【0:05】CMU 第一堂開場的例子：16 個平行的 Claude，兩週寫出 10 萬行、能編譯 Linux kernel 的 C 編譯器。
+重點不是數字，而是「多個 agent 平行、長時間、自己驗證」這件事已經可行。`,
+  `【0:06】現場投票，約 3 分鐘。請大家在聊天室幫 A–F 分類：自主執行／先問我／絕對不行。
+收到後挑兩三個意見分歧的題目問理由（常見分歧：B 寄信、E 買票）。
+帶出問題：我們分類時其實在看什麼？風險高低、能不能撤回、結果能不能驗證。這個問題會在討論題 Q2 再回來。`,
+  `【0:09】反過來看 CS224V：高風險場域還沒有真正部署 agent。
+三個數字都來自 Monica Lam 的整理。最後那句「最後 10% 是 90% 的問題」出自她的經驗法則圖：直接套用 LLM 很快到 70% 正確率，加上專業支援約 85%，要到 95% 得靠研究，時間大多花在這裡。`,
+  `【0:10】第二段：agent 到底是什麼。預計 14 分鐘。`,
+  `【0:10】從教科書定義開始：感知環境、對環境行動。這個定義很寬，恆溫器也算。
+右邊是 CMU 把它換成 LLM agent 的說法：環境可能是一個 repo，觀察是檔案內容和工具結果，行動是改檔案、下指令，回饋可以是測試有沒有過。`,
+  `【0:12】快速帶過歷史，不用記年份。重點是三個時代：
+符號與多 agent 時代就有「agent 協商分工」的想法；RL 時代給了 agent–environment 迴圈；LLM 時代讓「用語言推理＋呼叫工具」變得可行。
+ReAct 比 ChatGPT 還早一個多月出來，值得一提。`,
+  `【0:13】關鍵觀念：對模型來說，tool call 只是另一串 token。
+工具定義用 JSON Schema 寫好，chat template 把它變成 prompt 裡的文字；模型輸出一段 tool call；真正執行的是 harness，它把結果當成 observation 接回 context。
+這也是為什麼單元 02 叫「工具使用與 Agent Harness」。`,
+  `【0:15】把上一頁接成迴圈：模型推理 → tool call → harness 執行 → 觀察結果回到 context → 再推理。
+停止條件是迴圈唯一的出口，沒設好就會無限跑或亂停。
+右邊程式碼是示意，對照 mini-swe-agent 的 run / step / query / execute_actions。CMU 作業 1 就是寫這個 controller。`,
+  `【0:17】ReAct 的例子，按方向鍵一步步揭露右邊。
+左邊只推理：模型憑記憶回答，答錯了。右邊每次搜尋都拿到新觀察，第二步失敗後還能修正查詢。
+重點：觀察讓推理有事實可依，這就是「迴圈」的價值。`,
+  `【0:19】CS329Z 的組成圖：LLM 核心、規劃與推理、記憶、工具、環境。
+右邊灰字對應 ReAct trace 的各部分：Think 是規劃、整段 trace 是記憶、Act 是工具、Obs 來自環境。
+CS2680 的版本是 plan、act、observe、adapt、deliver 五步，意思相同。`,
+  `【0:21】記憶三種：情節（經驗）、語意（知識）、程序（技能）。
+不用細講，知道「context window 不是記憶」就好。單元 05 會深入。`,
+  `【0:24】第三段：固定流程，還是自主迴圈。預計 12 分鐘，含 5 分鐘練習。`,
+  `【0:24】CS329Z 的分法很乾淨：兩者都是複合 AI 系統，差別在誰決定步驟。
+Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。Agent 例子：SWE-agent。
+優缺點是我自己整理的，歡迎挑戰。`,
+  `【0:26】CS224V 的 WikiChat 是「拆成可靠小步驟」的好例子：7 個 prompt，其中好幾步在查證。
+真實使用者評估最驚人：GPT-4 只有 42.9% 的陳述正確，使用者卻給 3.4 分，根本沒發現。
+這也說明為什麼「感覺不錯」不等於「正確」。`,
+  `【0:28】四個判斷問題，逐一揭露。這頁是我綜合三門課整理的決策表，不是哪門課的原文。
+最後一句是實務上最常見的做法：大部分寫死，只把需要判斷的節點交給模型。`,
+  `【0:29】小練習 5 分鐘：每個人挑一個想做的助理，寫下輸入、工具、環境、停止條件、回饋。
+右邊是我用整合專題的研究助理做的示範。特別注意「停止條件」：要有成功的出口，也要有失敗與求助的出口。
+時間到請 1–2 位分享，我追問：停止條件夠清楚嗎？哪一步其實可以寫死？`,
+  `【0:36】第四段：打開 LLM。前面把模型當黑盒子，現在看它怎麼產生下一步、每一步花多少成本。預計 9 分鐘。`,
+  `【0:36】語言模型就是替 token 序列算機率，用連乘拆成「給定前文，下一個 token 的機率」。
+左邊是 CS329Z 的例子「The class was about ___」。取樣方式決定挑哪個：greedy、temperature、top-k、top-p。
+推論：agent 天生帶有隨機性，同一個任務要跑多次才能評估可靠性。`,
+  `【0:38】CS2680 L9：一個請求的六個階段。最重要的是 prefill 和 decode：
+prefill 一次處理整個 prompt，受算力限制，決定首字延遲；decode 一個 token 一次，受記憶體頻寬限制，決定吐字速度。
+下面的 tokenize 例子提醒大家：計費和記憶體都是算 token，不是算字。`,
+  `【0:40】用 Llama 3 70B 算帳（CS2680 L9 的估算）。
+光權重就 141 GB；每個 token 的 KV cache 320 KB；80K token 的 prompt 光 prefill 就約 10 秒；64 個請求同時跑要 1.7 TB 記憶體。
+agent 一輪輪加長 context，這些成本就一路累積。`,
+  `【0:42】所以 context 要經營。CS329Z L2 的原則：工具少而精、用檢索、往後追加不要改前面（保住 KV cache）、用 eval 實測、適時壓縮。
+Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
+  `【0:45】第五段：agent 是系統，不只是模型。預計 7 分鐘。`,
+  `【0:45】CMU 的框架：能力可以靠訓練長在模型裡，也可以靠 harness 長在系統裡。
+我們大多數人能動手的是 harness，但知道訓練做了什麼，才知道 harness 該補哪裡。
+RLVR 補充：可驗證的獎勵，讓數學與程式進步特別快。`,
+  `【0:47】六種能力，每種都有兩種做法。挑兩列講就好：
+長 context 一致性：harness 用壓縮、sub-agent；訓練用長 context SFT。
+安全：harness 用沙盒、限制憑證；訓練用 safety-aware RL。`,
+  `【0:49】CS2680 的類比：LLM 是 CPU、context window 是 RAM、工具是周邊、harness 是作業系統、agent 是應用程式。
+右邊是 CMU 列的零件和代表軟體。後面的單元基本上就是一層一層打開這張圖。`,
+  `【0:50】傳統 serving 是一問一答；agent serving 是推論和工具交錯的長鏈，步驟相依、延遲不穩、隨時可能失敗。
+所以要優化的不是每秒幾個 token，而是每個成功任務花多少錢、多少時間。單元 10 會再深入。`,
+  `【0:52】最後一段：難題、教訓與討論。`,
+  `【0:52】CS329Z 列的五個難題，每個都對應到後面的單元：可靠性與評估（06）、訓練（07）、長程任務（04、05）、安全（08）。
+右邊的例子：在畫面放個彈出視窗，就能讓操作電腦的 agent 87% 的時候被帶走。
+補充：可靠性可以拆成一致性、穩健性、可預測的失敗三面向（HAL）。`,
+  `【0:54】CS224V 的三個教訓：不要相信 demo、理解底層技術、系統性地評估。
+下面這個研究是 CS329Z 第一堂引用的：用 AI 學新函式庫，測驗分數反而低 17%。
+這也呼應我們 repo 的 AI 使用原則：AI 幫你讀懂，但不代替你讀懂。`,
+  `【0:56】五個重點，快速念過，不展開。`,
+  `【0:58】導讀結束。下一次是單元 02「工具使用與 Agent Harness」，會把今天的迴圈真的寫出來。
+會後動手三選一，延伸閱讀三篇都是 CS329Z 第一堂的主閱讀。`,
+  `【1:00】進入 30 分鐘討論，這頁留在畫面上。可以先從 Q1 暖身：大家各自在 Agentic Coding Level 幾？`,
+  `參考資料：課程投影片。分享時不用講，會後提醒大家連結都在這三頁和筆記裡。`,
+  undefined,
+  undefined,
+];
