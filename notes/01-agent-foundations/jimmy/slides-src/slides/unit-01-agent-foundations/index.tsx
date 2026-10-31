@@ -1858,121 +1858,83 @@ const Visualizer: Page = () => (
   </Frame>
 );
 
-// 一輪的動畫：按 → 之後先播一次「啟動時載入」（TURN_LOAD 秒），再循環播實驗 ① 的一輪：
-// 第 1 步呼叫工具，第 2 步直接回答。每一拍停在一格（box），走過一段箭頭（via）才到下一格；
-// say 表示這一拍換下一句字幕，依序對應頁面上的 say-0、say-1⋯⋯
-const TURN_LOAD = 4.2;
-const TURN_TRAVEL = 0.4;
-const TURN_FADE = 0.2;
-
-const turnBeats: { box: string; via?: string; secs: number; say?: true }[] = [
-  { box: 'ctx', secs: 2.6, say: true },
-  { box: 'tmpl', via: 'a-ctx', secs: 2.4, say: true },
-  { box: 'tok', via: 'a-tmpl', secs: 2.0, say: true },
-  { box: 'model', via: 'a-tok', secs: 2.8, say: true },
-  { box: 'parse', via: 'a-model', secs: 2.2, say: true },
-  { box: 'valid', via: 'a-parse', secs: 2.2, say: true },
-  { box: 'exec', via: 'a-valid', secs: 2.4, say: true },
-  { box: 'ctx', via: 'a-exec', secs: 2.4, say: true },
-  { box: 'ctx', secs: 1.8, say: true },
-  { box: 'tmpl', via: 'a-ctx', secs: 1.4, say: true },
-  { box: 'tok', via: 'a-tmpl', secs: 1.2 },
-  { box: 'model', via: 'a-tok', secs: 2.6, say: true },
-  { box: 'parse', via: 'a-model', secs: 1.8, say: true },
-  { box: 'stop', via: 'a-stop', secs: 3.2, say: true },
+// 一輪的流程，每按一次 → 走一拍：先是啟動時的載入，再是實驗 ① 的一輪（第 1 步呼叫工具，第 2 步直接回答）。
+// 每一拍亮一格（box）、走進它的箭頭（via）和讀它的檔案（files）；gray 是這一輪沒用到的檔案。
+// 第 k 拍的字幕是頁面上的 <TurnSay id="b{k}">，包在第 k 個 <Step> 裡，CSS 靠 open-slide 標在 step 上的 data-osd-step 知道走到哪一拍
+const turnBeats: { box?: string; via?: string; files?: string[]; gray?: string[] }[] = [
+  { files: ['hf', 'f-config'] },
+  { files: ['hf', 'f-config', 'f-tmpl', 'f-tok', 'f-proc', 'f-model', 'f-unused'] },
+  { via: 'down-p', files: ['f-tmpl', 'f-tok', 'f-proc'] },
+  { via: 'down-m', files: ['f-config', 'f-model'] },
+  { gray: ['f-proc'] },
+  { gray: ['f-unused'] },
+  { box: 'ctx' },
+  { box: 'tmpl', via: 'a-ctx', files: ['f-tmpl'] },
+  { box: 'tok', via: 'a-tmpl', files: ['f-tok'] },
+  { box: 'model', via: 'a-tok', files: ['f-config', 'f-model'] },
+  { box: 'parse', via: 'a-model' },
+  { box: 'valid', via: 'a-parse' },
+  { box: 'exec', via: 'a-valid' },
+  { box: 'ctx', via: 'a-exec' },
+  { box: 'tmpl', via: 'a-ctx', files: ['f-tmpl'] },
+  { box: 'tok', via: 'a-tmpl', files: ['f-tok'] },
+  { box: 'model', via: 'a-tok', files: ['f-config', 'f-model'] },
+  { box: 'parse', via: 'a-model' },
+  { box: 'stop', via: 'a-stop' },
 ];
-
-// 每一拍的起訖秒數。從 0.3 秒開始，迴圈的第一格才不會在播放載入時就亮著
-const turnTimes = (() => {
-  let t = TURN_FADE + 0.1;
-  return turnBeats.map((b) => {
-    const from = t + (b.via ? TURN_TRAVEL : 0);
-    t = from + b.secs;
-    return { ...b, from, to: t };
-  });
-})();
-const TURN_LOOP = turnTimes[turnTimes.length - 1].to + 0.6;
-
-// windows 的每一段套用 on，其餘時間是 off，前後各淡入淡出 TURN_FADE 秒
-const blink = (name: string, total: number, windows: [number, number][], off: string, on: string) => {
-  const at = (t: number) => `${((t / total) * 100).toFixed(3)}%`;
-  const frames = [`0% { ${windows[0][0] <= 0 ? on : off} }`];
-  for (const [a, b] of windows) {
-    if (a > 0) frames.push(`${at(a - TURN_FADE)} { ${off} }`, `${at(a)} { ${on} }`);
-    frames.push(`${at(b)} { ${on} }`, `${at(b + TURN_FADE)} { ${off} }`);
-  }
-  frames.push(`100% { ${off} }`);
-  return `@keyframes ${name} { ${frames.join(' ')} }`;
-};
-
-// 模型一個 token 一個 token 寫出來：從 start 起用 steps 一格格露出，到 end 淡出
-const typing = (name: string, start: number, end: number, steps: number) => {
-  const at = (t: number) => `${((t / TURN_LOOP) * 100).toFixed(3)}%`;
-  const full = 'clip-path: inset(0 0 0 0);';
-  return `@keyframes ${name} { 0% { opacity: 0; clip-path: inset(0 100% 0 0); } ${at(start)} { opacity: 1; clip-path: inset(0 100% 0 0); animation-timing-function: steps(${steps}, end); } ${at(start + 1.8)} { opacity: 1; ${full} } ${at(end)} { opacity: 1; ${full} } ${at(end + TURN_FADE)} { opacity: 0; ${full} } 100% { opacity: 0; ${full} } }`;
-};
+// 第 1 步解析完記下 assistant 訊息、執行完接上 tool 訊息；模型在這兩拍寫出輸出
+const TURN_PARSE1 = 10;
+const TURN_TOOL = 13;
+const TURN_MODEL1 = 9;
+const TURN_MODEL2 = 16;
 
 const turnCss = (() => {
-  // 只有這一頁的 <Step> 揭露之後才播放；要求減少動態效果時，頁面停在靜態的圖。
-  // 縮圖、總覽和 inspector 會把動畫壓成 1ms 停在最後一格，那裡也不播，才看得到完整的圖
-  const run = '.u01-turn:not([data-osd-freeze-motion] *, [data-inspector-editing] *):has([data-osd-step="revealed"])';
-  const rules: string[] = [];
-  const play = (id: string, frames: string, secs: number, delay: number, times: string) =>
-    rules.push(frames, `${run} .u01-turn-${id} { animation: u01-turn-${id} ${secs}s linear ${delay}s ${times} both; }`);
-  const loop = (id: string, windows: [number, number][], off: string, on: string) =>
-    play(id, blink(`u01-turn-${id}`, TURN_LOOP, windows, off, on), TURN_LOOP, TURN_LOAD, 'infinite');
-  const once = (id: string, windows: [number, number][], off: string, on: string) =>
-    play(id, blink(`u01-turn-${id}`, TURN_LOAD, windows, off, on), TURN_LOAD, 0, '1');
+  // 縮圖、總覽和 inspector 裡不走拍，停在完整的靜態圖
+  const live = '.u01-turn:not([data-osd-freeze-motion] *, [data-inspector-editing] *)';
+  const seen = (k: number) => `:has([data-osd-step="revealed"] > .u01-turn-b${k})`;
+  const reached = (k: number) => `${live}${seen(k)}`;
+  const current = (k: number) => (k + 1 < turnBeats.length ? `${reached(k)}:not(${seen(k + 1)})` : reached(k));
+  const running = `${live}:has([data-osd-step="revealed"])`;
 
-  const lightOff = `border-color: ${c.line}; background-color: ${c.card}; box-shadow: 0 0 0 0 rgba(183, 61, 35, 0);`;
-  const lightOn = 'border-color: #b73d23; background-color: #f4e2d9; box-shadow: 0 0 0 6px rgba(183, 61, 35, 0.16);';
-  const darkOff = `border-color: ${c.night}; box-shadow: 0 0 0 0 rgba(183, 61, 35, 0);`;
-  const darkOn = `border-color: ${c.nightAccent}; box-shadow: 0 0 0 6px rgba(183, 61, 35, 0.3);`;
-  const stopOn = `border-color: ${c.teal}; background-color: #dcebe6; box-shadow: 0 0 0 6px rgba(40, 111, 96, 0.16);`;
-  const hide = 'opacity: 0;';
-  const show = 'opacity: 1;';
+  // 格子和檔案的底色寫在 inline style 裡，亮起來時要用 !important 蓋過
+  const strong = (s: string) => s.replace(/;/g, ' !important;');
+  const lightOn = strong('border-color: #b73d23; background-color: #f4e2d9; box-shadow: 0 0 0 6px rgba(183, 61, 35, 0.16);');
+  const grayOn = strong(`border-color: ${c.muted}; box-shadow: 0 0 0 6px rgba(99, 107, 118, 0.18);`);
+  const darkOn = strong(`border-color: ${c.nightAccent}; box-shadow: 0 0 0 6px rgba(183, 61, 35, 0.3);`);
+  const stopOn = strong(`border-color: ${c.teal}; background-color: #dcebe6; box-shadow: 0 0 0 6px rgba(40, 111, 96, 0.16);`);
+  const styleOf = (id: string) =>
+    id.startsWith('a-') || id.startsWith('down-') ? 'opacity: 1;' : id === 'model' ? darkOn : id === 'stop' ? stopOn : lightOn;
 
-  const boxes: Record<string, [number, number][]> = {};
-  const arrows: Record<string, [number, number][]> = {};
-  for (const b of turnTimes) {
-    const list = (boxes[b.box] ??= []);
-    const last = list[list.length - 1];
-    if (last && last[1] === b.from) last[1] = b.to;
-    else list.push([b.from, b.to]);
-    if (b.via) (arrows[b.via] ??= []).push([b.from - TURN_TRAVEL, b.from]);
-  }
-  for (const [id, windows] of Object.entries(boxes)) {
-    loop(id, windows, id === 'model' ? darkOff : lightOff, id === 'model' ? darkOn : id === 'stop' ? stopOn : lightOn);
-  }
-  for (const [id, windows] of Object.entries(arrows)) loop(id, windows, hide, show);
-
-  const says = turnTimes.filter((b) => b.say);
-  says.forEach((b, i) => {
-    const end = i + 1 < says.length ? says[i + 1].from - 2 * TURN_FADE : TURN_LOOP - 2 * TURN_FADE;
-    loop(`say-${i}`, [[b.from, end]], hide, show);
+  const lit: Record<string, string[]> = {};
+  const grayed: Record<string, string[]> = {};
+  turnBeats.forEach((b, k) => {
+    for (const id of [b.box, b.via, ...(b.files ?? [])]) if (id) (lit[id] ??= []).push(current(k));
+    for (const id of b.gray ?? []) (grayed[id] ??= []).push(current(k));
   });
+  const rule = (beats: string[], id: string, style: string) => `${beats.map((s) => `${s} .u01-turn-${id}`).join(', ')} { ${style} }`;
 
-  // 第 1 步解析完先記下 assistant 訊息，執行完再接上 tool 訊息；一輪播完一起淡出
-  const [parse1, ctx1] = [turnTimes[4], turnTimes[7]];
-  loop('asst', [[parse1.from, TURN_LOOP - 0.5]], hide, show);
-  loop('tool', [[ctx1.from, TURN_LOOP - 0.5]], hide, show);
-  const [model1, model2] = [turnTimes[3], turnTimes[11]];
-  play('out1', typing('u01-turn-out1', model1.from, model2.from - 2 * TURN_FADE, 8), TURN_LOOP, TURN_LOAD, 'infinite');
-  play('out2', typing('u01-turn-out2', model2.from, TURN_LOOP - 0.5, 6), TURN_LOOP, TURN_LOAD, 'infinite');
-
-  once('hf', [[0, 1.6]], lightOff, lightOn);
-  once('a-hf', [[1.5, 2.0]], hide, show);
-  once('chip', [[1.9, 3.4]], lightOff, lightOn);
-  once('down', [[2.6, 3.9]], hide, show);
-  once('say-l1', [[0, 1.9 - 2 * TURN_FADE]], hide, show);
-  once('say-l2', [[1.9, TURN_LOAD - 2 * TURN_FADE]], hide, show);
-
-  rules.push(
+  const rules = [
+    '.u01-turn-hot, .u01-turn-out2 { opacity: 0; }',
+    ...Object.entries(lit).map(([id, beats]) => rule(beats, id, styleOf(id))),
+    ...Object.entries(grayed).map(([id, beats]) => rule(beats, id, grayOn)),
+    `${running} .u01-turn-summary { visibility: hidden; }`,
+    `.u01-turn:is([data-osd-freeze-motion] *, [data-inspector-editing] *) .u01-turn-say { visibility: hidden; }`,
+    ...turnBeats.slice(1).map((_, k) => `${reached(k + 1)} .u01-turn-b${k} { visibility: hidden; }`),
+    `${running}:not(${seen(TURN_PARSE1)}) .u01-turn-asst, ${running}:not(${seen(TURN_TOOL)}) .u01-turn-tool { opacity: 0; }`,
+    `${running}:not(${seen(TURN_MODEL1)}) .u01-turn-out1, ${reached(TURN_MODEL2)} .u01-turn-out1 { opacity: 0; }`,
+    `${reached(TURN_MODEL2)} .u01-turn-out2 { opacity: 1; }`,
+  ];
+  // 只要求減少動態效果時，拍子照走，只是沒有淡入、打字和虛線流動
+  const motion = [
+    '.u01-turn-lit { transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }',
+    '.u01-turn-hot, .u01-turn-asst, .u01-turn-tool { transition: opacity 0.25s; }',
+    '@keyframes u01-turn-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }',
+    `${reached(TURN_MODEL1)} .u01-turn-out1 { animation: u01-turn-type 1.6s steps(8, end) both; }`,
+    `${reached(TURN_MODEL2)} .u01-turn-out2 { animation: u01-turn-type 1.2s steps(6, end) both; }`,
     '@keyframes u01-turn-march { to { stroke-dashoffset: -36; } }',
-    `${run} .u01-turn-frame { animation: u01-turn-march 1.2s linear infinite; }`,
-    `${run} .u01-turn-summary { opacity: 0; }`,
-  );
-  return `@media (prefers-reduced-motion: no-preference) {\n${rules.join('\n')}\n}`;
+    `${running} .u01-turn-frame { animation: u01-turn-march 1.2s linear infinite; }`,
+  ];
+  return `${rules.join('\n')}\n@media (prefers-reduced-motion: no-preference) {\n${motion.join('\n')}\n}`;
 })();
 
 const TurnBox = ({
@@ -1980,7 +1942,7 @@ const TurnBox = ({
   left,
   top,
   width,
-  height = 164,
+  height = 152,
   title,
   tag,
   dark = false,
@@ -1997,7 +1959,7 @@ const TurnBox = ({
   children: ReactNode;
 }) => (
   <div
-    className={`u01-turn-${id}`}
+    className={`u01-turn-lit u01-turn-${id}`}
     style={{
       ...card,
       position: 'absolute',
@@ -2061,43 +2023,69 @@ const TurnMsg = ({
   </div>
 );
 
-const TurnFile = ({ center, name }: { center: number; name: string }) => (
+// 模型資料夾裡的一個檔案。idle 是這一輪沒用到的：processor_config.json 只管附件，README.md 和 .gitattributes 不讀（再淡一點）
+const TurnFile = ({
+  id,
+  left,
+  top,
+  name,
+  idle,
+}: {
+  id: string;
+  left: number;
+  top: number;
+  name: string;
+  idle?: 'unused' | 'unread';
+}) => (
   <span
-    className="u01-turn-chip"
+    className={`u01-turn-lit u01-turn-${id}`}
     style={{
       ...card,
       position: 'absolute',
-      top: 52,
-      left: center,
-      transform: 'translateX(-50%)',
-      padding: '8px 12px',
+      left,
+      top,
+      padding: '4px 10px',
       borderRadius: 10,
       fontFamily: mono,
       fontSize: 22,
       lineHeight: 1.3,
       whiteSpace: 'nowrap',
+      ...(idle ? { borderStyle: 'dashed', color: idle === 'unread' ? c.muted : c.ink2 } : {}),
     }}
   >
     {name}
   </span>
 );
 
-const TurnNote = ({ left, top, text }: { left: number; top: number; text: string }) => (
-  <span style={{ position: 'absolute', left, top, fontFamily: mono, fontSize: 22, lineHeight: 1.3, color: c.muted }}>{text}</span>
+const TurnNote = ({ left, top, text, code = true }: { left: number; top: number; text: string; code?: boolean }) => (
+  <span
+    style={{
+      position: 'absolute',
+      left,
+      top,
+      fontFamily: code ? mono : 'var(--osd-font-body)',
+      fontSize: 22,
+      lineHeight: 1.3,
+      color: c.muted,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    {text}
+  </span>
 );
 
-// 一段箭頭：灰色的底線上疊一條平常看不見的 accent 色線，動畫走到這一段時才亮
+// 一段箭頭：灰色的底線上疊一條平常看不見的 accent 色線，走到這一拍時才亮
 const TurnArrow = ({ id, d, dashed = false }: { id: string; d: string; dashed?: boolean }) => (
   <g fill="none" strokeDasharray={dashed ? '8 7' : undefined}>
     <path d={d} stroke={c.muted} strokeWidth={3} markerEnd="url(#u01-turn-head)" />
-    <path className={`u01-turn-${id}`} d={d} stroke="#b73d23" strokeWidth={4} markerEnd="url(#u01-turn-head-hot)" style={{ opacity: 0 }} />
+    <path className={`u01-turn-hot u01-turn-${id}`} d={d} stroke="#b73d23" strokeWidth={4} markerEnd="url(#u01-turn-head-hot)" />
   </g>
 );
 
 const TurnSay = ({ id, k, children }: { id: string; k: string; children: ReactNode }) => (
   <div
-    className={`u01-turn-${id}`}
-    style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 24, padding: '0 28px', opacity: 0 }}
+    className={`u01-turn-say u01-turn-${id}`}
+    style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 24, padding: '0 28px' }}
   >
     <span style={{ ...label(c.teal), flexShrink: 0 }}>{k}</span>
     <span style={{ ...p(28), whiteSpace: 'nowrap' }}>{children}</span>
@@ -2111,8 +2099,9 @@ const Turn: Page = () => (
     source="依專案的 simple_backend.py（載入）與 simple_harness.py（迴圈）整理，AI 協助；例子是實驗 ① 的「台北現在幾點？」"
   >
     <style>{turnCss}</style>
-    <div className="u01-turn" style={{ position: 'relative', width: 1640, height: 676 }}>
-      <svg width={1640} height={676} viewBox="0 0 1640 676" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
+    <div className="u01-turn" style={{ position: 'relative', width: 1640, height: 672 }}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 1640, height: 150, background: c.sunk, borderRadius: 'var(--osd-radius)' }} />
+      <svg width={1640} height={672} viewBox="0 0 1640 672" style={{ position: 'absolute', inset: 0 }} aria-hidden="true">
         <defs>
           <marker id="u01-turn-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
             <path d="M0,0 L10,5 L0,10 z" fill={c.muted} />
@@ -2124,48 +2113,61 @@ const Turn: Page = () => (
         <rect
           className="u01-turn-frame"
           x={1}
-          y={164}
+          y={200}
           width={1638}
-          height={436}
+          height={396}
           rx={26}
           fill="none"
           stroke="#b73d23"
           strokeWidth={2}
           strokeDasharray="12 6"
         />
-        <TurnArrow id="a-hf" d="M 382 62 H 420" />
-        <TurnArrow id="down" d="M 593 104 V 190" dashed />
-        <TurnArrow id="down" d="M 899 104 V 190" dashed />
-        <TurnArrow id="down" d="M 1343 104 V 190" dashed />
-        <TurnArrow id="a-ctx" d="M 414 282 H 448" />
-        <TurnArrow id="a-tmpl" d="M 730 282 H 764" />
-        <TurnArrow id="a-tok" d="M 1026 282 H 1060" />
-        <TurnArrow id="a-model" d="M 1205 366 V 402" />
-        <TurnArrow id="a-parse" d="M 1068 494 H 1034" />
-        <TurnArrow id="a-valid" d="M 772 494 H 738" />
-        <TurnArrow id="a-exec" d="M 456 494 H 422" />
-        <TurnArrow id="a-stop" d="M 1342 494 H 1376" />
+        <TurnArrow id="down-p" d="M 593 98 V 228" dashed />
+        <TurnArrow id="down-p" d="M 899 146 V 228" dashed />
+        <TurnArrow id="down-m" d="M 1343 146 V 228" dashed />
+        <TurnArrow id="a-ctx" d="M 414 312 H 448" />
+        <TurnArrow id="a-tmpl" d="M 730 312 H 764" />
+        <TurnArrow id="a-tok" d="M 1026 312 H 1060" />
+        <TurnArrow id="a-model" d="M 1205 390 V 416" />
+        <TurnArrow id="a-parse" d="M 1068 500 H 1034" />
+        <TurnArrow id="a-valid" d="M 772 500 H 738" />
+        <TurnArrow id="a-exec" d="M 456 500 H 422" />
+        <TurnArrow id="a-stop" d="M 1342 500 H 1376" />
       </svg>
 
-      <div className="u01-turn-hf" style={{ ...card, position: 'absolute', left: 24, top: 0, width: 356, height: 124, padding: '12px 20px' }}>
-        <div style={label(c.muted)}>啟動時只做一次</div>
-        <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.3, marginTop: 4 }}>Hugging Face Hub</div>
-        <div style={{ fontFamily: mono, fontSize: 22, lineHeight: 1.3, color: c.ink2, marginTop: 2 }}>google/gemma-4-E2B-it</div>
+      <div style={{ position: 'absolute', left: 24, top: 8, display: 'flex', alignItems: 'center', gap: 16 }}>
+        <span style={label(c.muted)}>啟動時只做一次</span>
+        <span
+          className="u01-turn-lit u01-turn-hf"
+          style={{ ...card, display: 'flex', alignItems: 'baseline', gap: 12, padding: '2px 12px', borderRadius: 10 }}
+        >
+          <span style={{ fontSize: 22, fontWeight: 800, lineHeight: 1.4 }}>Hugging Face Hub</span>
+          <span style={{ fontFamily: mono, fontSize: 22, lineHeight: 1.4, color: c.ink2 }}>google/gemma-4-E2B-it</span>
+        </span>
+        <span style={{ fontFamily: mono, fontSize: 22, lineHeight: 1.4, color: c.muted }}>
+          → snapshot_download → models/（9 個檔案，固定 commit）
+        </span>
       </div>
-      <div style={{ position: 'absolute', left: 430, top: 0, width: 1186, height: 124, background: c.sunk, borderRadius: 'var(--osd-radius)' }} />
-      <TurnNote left={454} top={12} text="snapshot_download → models/（固定 commit）" />
-      <TurnFile center={593} name="chat_template.jinja" />
-      <TurnFile center={899} name="tokenizer.json" />
-      <TurnFile center={1343} name="model.safetensors" />
-      <TurnNote left={660} top={128} text="AutoProcessor" />
-      <TurnNote left={990} top={128} text="AutoModelForMultimodalLM" />
+      <TurnFile id="f-unused" left={40} top={54} name="README.md" idle="unread" />
+      <TurnFile id="f-unused" left={193} top={54} name=".gitattributes" idle="unread" />
+      <TurnFile id="f-proc" left={40} top={102} name="processor_config.json" idle="unused" />
+      <TurnFile id="f-tmpl" left={456} top={54} name="chat_template.jinja" />
+      <TurnFile id="f-tok" left={795} top={54} name="tokenizer.json" />
+      <TurnFile id="f-tok" left={749} top={102} name="tokenizer_config.json" />
+      <TurnFile id="f-config" left={1097} top={54} name="config.json" />
+      <TurnFile id="f-model" left={1276} top={54} name="generation_config.json" />
+      <TurnFile id="f-model" left={1219} top={102} name="model.safetensors" />
+      <TurnNote left={1479} top={108} text="10.2 GB" />
+      <TurnNote left={40} top={154} text="這一輪沒用到" code={false} />
+      <TurnNote left={660} top={154} text="AutoProcessor" />
+      <TurnNote left={990} top={154} text="AutoModelForMultimodalLM" />
 
       <div
         style={{
           ...label('var(--osd-accent)'),
           position: 'absolute',
           left: 40,
-          top: 149,
+          top: 186,
           padding: '0 12px',
           background: 'var(--osd-bg)',
         }}
@@ -2173,9 +2175,12 @@ const Turn: Page = () => (
         HARNESS：每一步都跑這一圈
       </div>
 
-      <div className="u01-turn-ctx" style={{ ...card, position: 'absolute', left: 24, top: 200, width: 388, height: 376, padding: '16px 18px' }}>
+      <div
+        className="u01-turn-lit u01-turn-ctx"
+        style={{ ...card, position: 'absolute', left: 24, top: 236, width: 388, height: 340, padding: '14px 18px' }}
+      >
         <div style={label(c.muted)}>CONTEXT（messages）</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
           <TurnMsg role="system" color={c.blue} text="可以呼叫工具的助理" />
           <TurnMsg role="tools" color={c.muted} text="工具 schema ×4" dashed />
           <TurnMsg role="user" color="var(--osd-text)" text="台北現在幾點？" />
@@ -2184,17 +2189,17 @@ const Turn: Page = () => (
         </div>
       </div>
 
-      <TurnBox id="tmpl" left={458} top={200} width={270} title="Chat template">
+      <TurnBox id="tmpl" left={458} top={236} width={270} title="Chat template">
         <TurnLine>messages → 一個字串</TurnLine>
         <TurnLine code>{'<|turn>user …'}</TurnLine>
       </TurnBox>
-      <TurnBox id="tok" left={774} top={200} width={250} title="Tokenizer">
+      <TurnBox id="tok" left={774} top={236} width={250} title="Tokenizer">
         <TurnLine>字串 → token id</TurnLine>
         <TurnLine>模型只讀得到數字</TurnLine>
       </TurnBox>
-      <TurnBox id="model" left={1070} top={200} width={546} title="模型" tag="Gemma 4 E2B" dark>
+      <TurnBox id="model" left={1070} top={236} width={546} title="模型" tag="Gemma 4 E2B" dark>
         <TurnLine dark>prefill 讀完整段，decode 一次一個 token</TurnLine>
-        <div style={{ display: 'grid', marginTop: 10, padding: '6px 14px', borderRadius: 10, background: '#0f161d' }}>
+        <div style={{ display: 'grid', marginTop: 10, padding: '4px 14px', borderRadius: 10, background: '#0f161d' }}>
           <span
             className="u01-turn-out1"
             style={{ gridArea: '1 / 1', fontFamily: mono, fontSize: 22, lineHeight: 1.4, color: c.nightAccent, whiteSpace: 'nowrap' }}
@@ -2203,19 +2208,19 @@ const Turn: Page = () => (
           </span>
           <span
             className="u01-turn-out2"
-            style={{ gridArea: '1 / 1', fontFamily: mono, fontSize: 22, lineHeight: 1.4, color: c.nightText, whiteSpace: 'nowrap', opacity: 0 }}
+            style={{ gridArea: '1 / 1', fontFamily: mono, fontSize: 22, lineHeight: 1.4, color: c.nightText, whiteSpace: 'nowrap' }}
           >
             {'台北現在是 …<turn|>'}
           </span>
         </div>
       </TurnBox>
 
-      <TurnBox id="exec" left={458} top={412} width={270} title="執行工具">
+      <TurnBox id="exec" left={458} top={424} width={270} title="執行工具">
         <TurnLine code>get_current_time</TurnLine>
         <span
           style={{
             display: 'inline-block',
-            marginTop: 10,
+            marginTop: 8,
             padding: '2px 14px',
             border: `2px dashed ${c.ring}`,
             borderRadius: 999,
@@ -2227,15 +2232,15 @@ const Turn: Page = () => (
           可選：先問你
         </span>
       </TurnBox>
-      <TurnBox id="valid" left={774} top={412} width={250} title="驗證">
+      <TurnBox id="valid" left={774} top={424} width={250} title="驗證">
         <TurnLine>工具存在嗎？</TurnLine>
         <TurnLine>參數合 schema 嗎？</TurnLine>
       </TurnBox>
-      <TurnBox id="parse" left={1070} top={412} width={270} title="解析">
+      <TurnBox id="parse" left={1070} top={424} width={270} title="解析">
         <TurnLine>{'找 <|tool_call>'}</TurnLine>
         <TurnLine>拆出名稱和參數</TurnLine>
       </TurnBox>
-      <TurnBox id="stop" left={1386} top={412} width={230} title="停止">
+      <TurnBox id="stop" left={1386} top={424} width={230} title="停止">
         <TurnLine>沒有 tool call</TurnLine>
         <TurnLine>→ 回覆使用者</TurnLine>
       </TurnBox>
@@ -2244,7 +2249,7 @@ const Turn: Page = () => (
         style={{
           position: 'absolute',
           left: 0,
-          top: 620,
+          top: 616,
           width: 1640,
           height: 56,
           background: c.sunk,
@@ -2255,30 +2260,68 @@ const Turn: Page = () => (
           className="u01-turn-summary"
           style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 24, padding: '0 28px' }}
         >
-          <span style={{ ...label(c.ink2), flexShrink: 0 }}>按 → 播放</span>
+          <span style={{ ...label(c.ink2), flexShrink: 0 }}>按 → 一拍一拍走</span>
           <span style={{ ...p(28), whiteSpace: 'nowrap' }}>
             載入只做一次；之後每一步，harness 都把這一圈從頭跑一次，直到沒有 tool call
           </span>
         </div>
         <Steps>
           <Step>
-            <div>
-              <TurnSay id="say-l1" k="啟動時">從 Hugging Face 下載模型資料夾，固定在同一個 commit</TurnSay>
-              <TurnSay id="say-l2" k="啟動時">載入 chat template、tokenizer 和權重；之後每一步都直接拿來用</TurnSay>
-              <TurnSay id="say-0" k="第 1 步">harness 排好 messages：system prompt、user prompt；工具 schema 另外帶著</TurnSay>
-              <TurnSay id="say-1" k="第 1 步">chat template 把 messages 和工具 schema 寫成一個字串，標好每段是誰說的</TurnSay>
-              <TurnSay id="say-2" k="第 1 步">tokenizer 把字串切成 token id：模型讀到的只有這串數字</TurnSay>
-              <TurnSay id="say-3" k="第 1 步">{'模型 prefill 讀完整段，再一次 decode 一個 token，寫出 <|tool_call>…'}</TurnSay>
-              <TurnSay id="say-4" k="第 1 步">harness 解析輸出：有一個 tool call，先記成一則 assistant 訊息</TurnSay>
-              <TurnSay id="say-5" k="第 1 步">驗證：有這個工具嗎？參數合 schema 嗎？不合就把錯誤當觀察送回去</TurnSay>
-              <TurnSay id="say-6" k="第 1 步">執行 get_current_time；打開「執行工具前先問我」時，會先停在這裡等你</TurnSay>
-              <TurnSay id="say-7" k="第 1 步">工具結果變成一則 tool 訊息，接回 context</TurnSay>
-              <TurnSay id="say-8" k="第 2 步">同一圈再跑一次，這次 context 多了兩則訊息</TurnSay>
-              <TurnSay id="say-9" k="第 2 步">重新寫成字串、切成 token：前面不變，後面多了 tool call 和工具結果</TurnSay>
-              <TurnSay id="say-10" k="第 2 步">模型讀到工具結果，這次直接寫出回答</TurnSay>
-              <TurnSay id="say-11" k="第 2 步">解析輸出：沒有 tool call</TurnSay>
-              <TurnSay id="say-12" k="第 2 步">沒有 tool call 就停下來，把回答交給使用者；步數或 token 用完也會停</TurnSay>
-            </div>
+            <TurnSay id="b0" k="啟動時">先只下載 config.json：從 model_type 認出是 Gemma 4，選好它的解析規則和停止 token</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b1" k="啟動時">再下載其餘 8 個檔案，固定在同一個 commit，存進 models/</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b2" k="啟動時">AutoProcessor 載入 chat template 和 tokenizer；tokenizer_config.json 標出哪些是控制 token</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b3" k="啟動時">AutoModelForMultimodalLM 載入架構和 10.2 GB 權重；generation_config.json 給停止 token 和抽樣預設值</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b4" k="啟動時">processor_config.json 也有讀：決定能附加圖片、聲音、影片；這一輪只有文字，用不到</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b5" k="啟動時">README.md 是模型卡、.gitattributes 是 Hub 上 git 的設定：都下載了，但 app 不讀</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b6" k="第 1 步">harness 排好 messages：system prompt、user prompt；工具 schema 另外帶著</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b7" k="第 1 步">chat template 把 messages 和工具 schema 寫成一個字串，標好每段是誰說的</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b8" k="第 1 步">tokenizer 把字串切成 token id：模型讀到的只有這串數字</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b9" k="第 1 步">{'模型 prefill 讀完整段，decode 一次一個 token，寫出 <|tool_call>…，碰到停止 token 就停'}</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b10" k="第 1 步">harness 解析輸出：有一個 tool call，先記成一則 assistant 訊息</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b11" k="第 1 步">驗證：有這個工具嗎？參數合 schema 嗎？不合就把錯誤當觀察送回去</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b12" k="第 1 步">執行 get_current_time；打開「執行工具前先問我」時，會先停在這裡等你</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b13" k="第 1 步">工具結果變成一則 tool 訊息接回 context；第 1 步結束，同一圈再跑一次</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b14" k="第 2 步">重新寫成字串：前面不變，後面多了 tool call 和工具結果</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b15" k="第 2 步">重新切成 token，整段交給模型</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b16" k="第 2 步">{'模型讀到工具結果，這次直接寫出回答，寫到 <turn|> 停止'}</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b17" k="第 2 步">解析輸出：沒有 tool call</TurnSay>
+          </Step>
+          <Step>
+            <TurnSay id="b18" k="第 2 步">沒有 tool call 就停下來，把回答交給使用者；步數或 token 用完也會停</TurnSay>
           </Step>
         </Steps>
       </div>
@@ -2850,8 +2893,11 @@ Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
 模型跑在自己的筆電上，所以每個 token 的機率都拿得到；model.generate() 不會在每一步交出機率分布，所以解碼迴圈是自己寫的：每個 token 做一次 forward，套用 temperature、top-k、top-p 再抽樣。
 截圖裡滑鼠停在 <|tool_call> 這個特殊 token 上，機率 100%：接回第 13 頁「tool call 也是 token」。
 分享前先準備：啟動 app、選好 Gemma 4 E2B 並等它載入（第一次載入加暖機約 10–20 秒）；「讓模型寫程式」保持關閉就不需要 Docker；Wikipedia 工具要網路。現場跑不起來時，用這張截圖和後三頁講完。`,
-  `【0:59】一輪的全貌，約 2 分鐘。先講靜態的圖：上面一排只在啟動時做一次，從 Hugging Face 下載固定 commit 的資料夾，載入 chat template、tokenizer 和權重；下面的虛線框是 harness，每一步都把這一圈從頭跑一次。深色那格才是模型，其他都是 harness 的程式。
-按一次 → 開始播放：先播一次載入，接著循環播實驗 ① 的「台北現在幾點？」。第 1 步模型寫出 <|tool_call>，harness 解析、驗證、執行 get_current_time，結果變成 tool 訊息接回 context；第 2 步同一圈再跑一次，模型直接回答，沒有 tool call 就停。一輪約 35 秒，下方字幕跟著走，可以邊播邊講。
+  `【0:59】一輪的全貌，約 2 分鐘。先講靜態的圖：上面是 Hugging Face 上 google/gemma-4-E2B-it 的 9 個檔案，啟動時只下載、載入一次；下面的虛線框是 harness，每一步都把這一圈從頭跑一次。深色那格才是模型，其他都是 harness 的程式。
+接著每按一次 → 走一拍，共 19 拍，下方字幕說明這一拍在做什麼，邊按邊講。
+前 6 拍是載入：config.json 最先單獨下載，用 model_type 選出 Gemma 4 的 family，不支援的模型在下載 10 GB 權重之前就會被擋下；AutoProcessor 讀 chat_template.jinja、tokenizer.json 和 tokenizer_config.json（控制 token 的角色）；AutoModelForMultimodalLM 讀 config.json、model.safetensors 和 generation_config.json，後者給停止 token（<eos>、<turn|>、<|tool_response>）和抽樣預設值（temperature 1.0、top-p 0.95、top-k 64）。
+processor_config.json 不是不需要：AutoProcessor 啟動時就讀它，processor_class 決定用 Gemma4Processor，圖片、聲音、影片的設定決定網頁能收哪些附件。只是這一輪只有文字，encode() 只用 tokenizer，它的設定派不上用場；附上收據圖片時就會用到。README.md 是模型卡、.gitattributes 是 Hub 上 git 的設定，都會下載但 app 不讀。另外 tokenizer_config.json 裡描述怎麼讀回覆的 response_schema 也沒用到，解析靠的是 family 自己的 parser。時間不夠的話，載入只講 config.json 先下載、README.md 和 .gitattributes 沒用到。
+後 13 拍是實驗 ① 的「台北現在幾點？」：第 1 步模型寫出 <|tool_call>，碰到停止 token <|tool_response> 就停，harness 解析、驗證、執行 get_current_time，結果變成 tool 訊息接回 context；第 2 步同一圈再跑一次，模型直接回答，寫到 <turn|> 停止，沒有 tool call 就結束。每一拍，讀檔案的那一格和它的檔案一起亮。
 三個重點：模型讀到的只有 token id，看不到 messages；先問你、停止條件都寫在 harness 裡，不在模型裡（接第 21 頁第 3 題）；第 2 步的字串前面不變、只多了新訊息（接第 28 頁的「往後追加」）。
 這張圖是 AI 協助依專案的 simple_backend.py 與 simple_harness.py 整理的（頁尾有標），講之前先確認自己同意。`,
   `【1:01】約 1 分鐘，不用逐列念。重點只有一句：畫面上的每一格都是今天講過的一頁，demo 時看到哪一格就回指那一頁。

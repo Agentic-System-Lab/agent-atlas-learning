@@ -15,4 +15,4 @@
 
 ## 延伸閱讀
 
-- [Agent Loop 可視化](https://github.com/Agentic-System-Lab/agent-loop-visualizer)：在本機跑 Gemma 4 E2B 或 Qwen3.5 0.8B，一步一步看到投影片第 14 頁的迴圈，包括每個 token 的機率、工具呼叫、工具結果與停止原因。投影片第 34–39 頁是分享時的 demo：專案介紹、一輪的完整流程（從 Hugging Face 載入模型到 harness 的迴圈，有動畫）、畫面和投影片的對應、四個實驗，以及會後怎麼自己跑。
+- [Agent Loop 可視化](https://github.com/Agentic-System-Lab/agent-loop-visualizer)：在本機跑 Gemma 4 E2B 或 Qwen3.5 0.8B，一步一步看到投影片第 14 頁的迴圈，包括每個 token 的機率、工具呼叫、工具結果與停止原因。投影片第 34–39 頁是分享時的 demo：專案介紹、一輪的完整流程（從 Hugging Face 載入模型到 harness 的迴圈，按 → 一拍一拍走）、畫面和投影片的對應、四個實驗，以及會後怎麼自己跑。
