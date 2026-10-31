@@ -1152,7 +1152,7 @@ const WorkflowVsAgent: Page = () => (
   <Frame
     part="03 · 固定流程，還是自主迴圈"
     title="Workflow vs. Agent：誰決定步驟？"
-    source="來源：Stanford CS329Z L1；Zaharia et al., The Shift from Models to Compound AI Systems, BAIR 2024"
+    source="來源：Stanford CS329Z L1；Zaharia et al., BAIR 2024；優缺點為 AI 協助整理"
     deeper={
       <>
         <b>單元 02</b> 讀《Building Effective Agents》的 workflow 模式與編排框架；「大量產生再過濾」屬於
@@ -1181,7 +1181,6 @@ const WorkflowVsAgent: Page = () => (
     <p style={{ ...p(32, undefined, 500), marginTop: 56 }}>
       兩者都是<b>複合 AI 系統</b>（compound AI system）：LLM 再加上其他元件。差別只在誰掌控流程。
     </p>
-    <p style={{ ...p(24, c.muted), marginTop: 8 }}>優缺點為 AI 協助整理。</p>
   </Frame>
 );
 
@@ -1973,7 +1972,7 @@ const Visualizer: Page = () => (
         <Fact k="模型" v="Gemma 4 E2B 或 Qwen3.5 0.8B，跑在自己的筆電上" />
         <Fact k="HARNESS" v="迴圈是自己寫的，也可以換成 pi 這個 coding agent" />
         <Fact k="看得到" v="每個 token 的機率、tool call、工具結果、停止原因" />
-        <Fact k="怎麼做到" v="自己寫解碼迴圈：generate() 不會交出每一步的機率分布" />
+        <Fact k="怎麼做到" v="自己寫解碼迴圈：generate() 不會邊生成邊交出機率分布" />
       </div>
     </div>
   </Frame>
@@ -2394,7 +2393,7 @@ const Turn: Page = () => (
             <TurnSay id="b1" k="啟動時">再下載其餘 8 個檔案，固定在同一個 commit，存進 models/</TurnSay>
           </Step>
           <Step>
-            <TurnSay id="b2" k="啟動時">AutoProcessor 載入 chat template 和 tokenizer；tokenizer_config.json 標出哪些是控制 token</TurnSay>
+            <TurnSay id="b2" k="啟動時">AutoProcessor 載入 chat template 和 tokenizer；tokenizer_config.json 標出控制 token 的角色</TurnSay>
           </Step>
           <Step>
             <TurnSay id="b3" k="啟動時">AutoModelForMultimodalLM 載入架構和 10.2 GB 權重；generation_config.json 給停止 token 和抽樣預設值</TurnSay>
@@ -2590,7 +2589,7 @@ const RunIt: Page = () => (
   <Frame
     part="06 · Agent Loop 可視化"
     title="會後自己跑：一台筆電就夠"
-    source="取自專案 README「快速開始」與「已知限制」"
+    source="取自專案 README「快速開始」「可以試試看的實驗」與「畫面上看得到什麼」"
   >
     <CodeBlock
       caption="需要 uv 0.13.4 以上；第一次啟動會自動下載模型（Qwen3.5 0.8B 約 1.8 GB）"
@@ -2601,8 +2600,8 @@ MODEL_ID=Qwen/Qwen3.5-0.8B uv run streamlit run streamlit_app.py`}
     />
     <div style={{ display: 'flex', gap: 28, marginTop: 32 }}>
       <RunCard k="機器">
-        macOS（Apple Silicon）、有 CUDA 的 Linux，或只用 CPU（很慢）。Qwen3.5 0.8B 用 8 GB 記憶體就跑得動，Gemma 4 E2B
-        建議 16 GB 以上。
+        macOS（Apple Silicon）、有 CUDA 的 Linux，或只用 CPU（很慢）。Qwen3.5 0.8B 用 8 GB 記憶體就跑得動；Gemma 4 E2B
+        用 MPS 或 CUDA 建議 16 GB 以上，只用 CPU 會以 float32 載入，要 24 GB 以上。
       </RunCard>
       <RunCard k="實驗">
         README 有 12 個實驗，每個都寫了要按什麼、看什麼；今天只跑了 4 個，還有 MTP、圖片 token、在 Docker 沙箱裡寫程式。
@@ -3018,7 +3017,7 @@ Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
 所以要最佳化的不是每秒幾個 token，而是每個成功任務花多少錢、多少時間。單元 10 會再深入。`,
   `【0:57】第六段：實際跑一次。前面講的迴圈、tool call、機率與 prefill，在我自己寫的 Agent Loop 可視化裡都看得到。預計 15 分鐘，含最後 2 分鐘提問。`,
   `【0:57】先用截圖介紹，約 2 分鐘。一般的聊天 app 只讓你看到問題和答案；這個網頁在每一步發生的當下把迴圈畫出來，細到模型寫下的每一個 token。
-模型跑在自己的筆電上，所以每個 token 的機率都拿得到；model.generate() 不會在每一步交出機率分布，所以解碼迴圈是自己寫的：每個 token 做一次 forward，套用 temperature、top-k、top-p 再抽樣。
+模型跑在自己的筆電上，所以每個 token 的機率都拿得到；model.generate() 不會邊生成邊交出機率分布（加上 output_scores 也要等整段生成完才拿得到），所以解碼迴圈是自己寫的：每個 token 做一次 forward，套用 temperature、top-k、top-p 再抽樣。
 截圖裡滑鼠停在 <|tool_call> 這個特殊 token 上，機率 100%：接回第 13 頁「tool call 也是 token」。
 分享前先準備：啟動 app、選好 Gemma 4 E2B 並等它載入（第一次載入加暖機約 10–20 秒）；「讓模型寫程式」保持關閉就不需要 Docker；Wikipedia 工具要網路。現場跑不起來時，用這張截圖和後三頁講完。`,
   `【0:59】一輪的全貌，約 2 分鐘。先講靜態的圖：上面是 Hugging Face 上 google/gemma-4-E2B-it 的 9 個檔案，啟動時只下載、載入一次；下面的虛線框是 harness，每一步都把這一圈從頭跑一次。深色那格才是模型，其他都是 harness 的程式。
@@ -3036,7 +3035,8 @@ processor_config.json 不是不需要：AutoProcessor 啟動時就讀它，proce
 ③ 打開「執行工具前先問我」再按拒絕：擋下來的是 harness，不是模型；模型只在下一步的脈絡裡看到一則錯誤觀察。接回第 8 頁的投票和第 21 頁第 3 題：權限寫在 harness 裡，不要只寫在 prompt 裡。
 ④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 43 頁。
 時間夠再試：同一題換 Qwen，打開脈絡分頁比較兩種格式，harness 一樣（第 31 頁）；收據範例看一張圖佔幾百個 token（第 27 頁）。`,
-  `【1:10】這頁留在畫面上，開放 2 分鐘提問。Qwen3.5 0.8B 約 1.8 GB，8 GB 記憶體就跑得動，最適合會後自己試；Gemma 4 E2B 約 10 GB，建議 16 GB 以上記憶體。
+  `【1:10】這頁留在畫面上，開放 2 分鐘提問。Qwen3.5 0.8B 約 1.8 GB，8 GB 記憶體就跑得動，最適合會後自己試；Gemma 4 E2B 約 10 GB，用 MPS 或 CUDA 建議 16 GB 以上記憶體，只用 CPU 會以 float32 載入，約 20.5 GB，要 24 GB 以上。
+Linux 要 CUDA 13 的驅動（nvidia-smi 右上角的 CUDA Version 13.0 以上），驅動太舊時會改用 CPU 跑；側欄上方會顯示目前用的裝置。
 README 的 12 個實驗都寫了要按什麼、看什麼；想看程式，「運作說明」頁把一輪對話的 18 個階段對到程式碼的檔名與行號。`,
   `【1:12】最後一段：難題、教訓與討論。剛才 demo 裡的小模型會打轉、會被 harness 擋下來，正好是這一段要講的事。`,
   `【1:12】CS329Z 列的五個難題，每個都對應到後面的單元：評估（06）、訓練（07）、長程任務（04、05）、安全與可靠性（08）。

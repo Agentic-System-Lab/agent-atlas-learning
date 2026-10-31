@@ -42,7 +42,7 @@
 - **Workflow 還是 agent**：兩者都是複合 AI 系統，差別在誰決定步驟。程式碼決定的是 workflow（Agentless、AlphaCode 2），LLM 決定的是 agent（SWE-agent）。WikiChat 把對話拆成 7 個各司其職的 prompt，真實使用者評估的事實正確率從 GPT-4 的 42.9% 提高到 97.9%。（CS329Z L1、CS224V L1）
 - **LLM 的成本**：語言模型逐 token 預測下一個 token 的機率分布，取樣設定讓同一個 prompt 有不同答案。temperature 在 softmax 之前把每個 token 的分數（logit）除以 T：T 越小分布越尖，T → 0 就是 greedy；T 越大越平，但排名不變。一個請求要經過 tokenize、排程、prefill、decode、detokenize、串流；prefill 決定首字延遲，decode 決定吐字速度。以 Llama 3 70B 為例，權重 141 GB、每個 token 的 KV cache 320 KB。（CS329Z L2、CS2680 L9）
 - **Agent 是系統**：能力可以靠訓練長在模型裡，也可以靠 harness 長在系統裡；同一個驗證器（測試、完全比對、系統狀態）兩條路都用得上，harness 拿來檢查與重試，訓練拿來當獎勵，就是 RLVR。完整的 agent 系統還包含推論、沙盒、訓練與監控。CS2680 把 LLM 比成 CPU、context window 比成 RAM、harness 比成作業系統，並主張要最佳化的是每個成功任務的成本，不是每秒幾個 token。（CMU L1、CS329Z L2、CS2680 L1）
-- **Agent Loop 可視化**：在筆電上跑 Gemma 4 E2B 或 Qwen3.5 0.8B，左邊是對話，右邊一步一步畫出迴圈：模型讀到的脈絡、寫下的每個 token（含機率與前 5 名候選）、harness 解析與驗證的 tool call、工具結果與停止原因。`generate()` 不會交出每一步的機率分布，所以解碼迴圈是自己寫的。模型只在啟動時從 Hugging Face 載入一次；之後每一步，harness 都用 chat template 把 messages 和工具 schema 寫成一個字串、切成 token 交給模型，再解析、驗證、執行 tool call，把結果接回 context，直到沒有 tool call。四個實驗依序接回第 13–14、25–26、8 與 21、15 頁。（agent-loop-visualizer README 與程式碼）
+- **Agent Loop 可視化**：在筆電上跑 Gemma 4 E2B 或 Qwen3.5 0.8B，左邊是對話，右邊一步一步畫出迴圈：模型讀到的脈絡、寫下的每個 token（含機率與前 5 名候選）、harness 解析與驗證的 tool call、工具結果與停止原因。`generate()` 不會邊生成邊交出機率分布，所以解碼迴圈是自己寫的。模型只在啟動時從 Hugging Face 載入一次；之後每一步，harness 都用 chat template 把 messages 和工具 schema 寫成一個字串、切成 token 交給模型，再解析、驗證、執行 tool call，把結果接回 context，直到沒有 tool call。四個實驗依序接回第 13–14、25–26、8 與 21、15 頁。（agent-loop-visualizer README 與程式碼）
 - **難題與教訓**：可靠性、訓練、長程任務、安全、評估是五個主要難題；彈出視窗就能讓操作電腦的 agent 87% 的時候偏離任務。CS224V 的三個教訓：不要相信 demo、理解底層技術、系統性地評估。（CS329Z L1、CS224V L1）
 
 ## 延伸閱讀
