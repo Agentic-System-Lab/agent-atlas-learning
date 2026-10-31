@@ -421,9 +421,6 @@ const Sources: Page = () => (
       <SourceCard course="Stanford CS329Z · L2" title="LLMs for Builders" angle="取樣、訓練、推論與 context" />
       <SourceCard course="Harvard CS2680 · L9" title="LLM Serving Basics I" angle="一個請求的生命週期與 KV cache" />
     </div>
-    <p style={{ ...p(26, c.muted), marginTop: 28 }}>
-      Atlas 也建議讀 11-664/763 的機率與生成入門 notebook，這次沒有涵蓋，留作會後自學。
-    </p>
   </Frame>
 );
 
