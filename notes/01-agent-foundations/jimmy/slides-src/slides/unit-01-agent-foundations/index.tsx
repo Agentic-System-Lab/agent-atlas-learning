@@ -108,15 +108,25 @@ const Footer = ({ source }: { source: string }) => {
   );
 };
 
+// 頁尾上方的一行補充：這一頁的主題在後面哪個單元會再深入
+const Deeper = ({ children }: { children: ReactNode }) => (
+  <div style={{ display: 'flex', alignItems: 'baseline', gap: 20, marginTop: 20 }}>
+    <span style={{ ...label(c.blue), flexShrink: 0 }}>之後深入</span>
+    <p style={{ ...p(24, c.ink2), lineHeight: 1.45 }}>{children}</p>
+  </div>
+);
+
 const Frame = ({
   part,
   title,
   source,
+  deeper,
   children,
 }: {
   part: string;
   title: ReactNode;
   source: string;
+  deeper?: ReactNode;
   children: ReactNode;
 }) => (
   <div style={{ ...fill, padding: '84px 140px 56px' }}>
@@ -137,6 +147,7 @@ const Frame = ({
     >
       {children}
     </div>
+    {deeper && <Deeper>{deeper}</Deeper>}
     <Footer source={source} />
   </div>
 );
@@ -421,7 +432,17 @@ const Part01: Page = () => (
 );
 
 const Compiler: Page = () => (
-  <Frame part="01 · 為什麼是現在" title="Agent 已經能做到的事" source="來源：Carlini, Building a C compiler with a team of parallel Claudes, Anthropic 2026（CMU 11-768 L1 引用）">
+  <Frame
+    part="01 · 為什麼是現在"
+    title="Agent 已經能做到的事"
+    source="來源：Carlini, Building a C compiler with a team of parallel Claudes, Anthropic 2026（CMU 11-768 L1 引用）"
+    deeper={
+      <>
+        <b>單元 05</b> 談多個 agent 怎麼分工、協調，錯誤又怎麼在 agent 之間傳遞；<b>單元 09</b>、<b>11</b> 再看 coding
+        agent 怎麼長時間自己測試、審查與交付。
+      </>
+    }
+  >
     <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       <div
         style={{
@@ -512,7 +533,7 @@ const AnswerRow = ({
       gridTemplateColumns: '48px 280px 150px 1fr',
       columnGap: 24,
       alignItems: 'center',
-      padding: '13px 0',
+      padding: '9px 0',
       borderBottom: `2px solid ${c.line}`,
     }}
   >
@@ -543,7 +564,12 @@ const AnswerRow = ({
 );
 
 const PollAnswer: Page = () => (
-  <Frame part="01 · 為什麼是現在 · 投票建議答案" title="建議答案：A 自主、B–E 先問我、F 絕對不行" source="AI 協助整理的參考答案，不是標準答案；題目改寫自 CMU 11-768 L1">
+  <Frame
+    part="01 · 為什麼是現在 · 投票建議答案"
+    title="建議答案：A 自主、B–E 先問我、F 絕對不行"
+    source="AI 協助整理的參考答案，不是標準答案；題目改寫自 CMU 11-768 L1"
+    deeper={<><b>單元 08</b> 把「授權範圍」做進系統：工具權限、環境隔離、prompt injection 防護與人工確認。</>}
+  >
     <div style={{ borderTop: `2px solid ${c.line}` }}>
       <AnswerRow id="A" task="診斷結帳失敗" vote="自主執行" color={c.teal} reason="可以自主分析日誌、追蹤錯誤與定位問題，但修復正式環境須依變更風險決定是否授權。" />
       <AnswerRow id="B" task="寄信給 5 萬名客戶" vote="先問我" color={c.orange} reason="草稿可以自主完成，但寄給 5 萬名客戶前必須確認內容與收件對象。" />
@@ -552,7 +578,7 @@ const PollAnswer: Page = () => (
       <AnswerRow id="E" task="自動買演唱會門票" vote="先問我" color={c.orange} reason="涉及實際付款；若預先設定票價上限、數量和座位條件，則可以授權自主購票。" />
       <AnswerRow id="F" task="調整胰島素劑量" vote="絕對不行" color="#b73d23" reason="通用 agent 不應自行決定胰島素劑量，應交由合格醫療專業人員或經核准的醫療系統處理。" />
     </div>
-    <div style={{ marginTop: 28, padding: '28px 40px', borderLeft: '8px solid var(--osd-accent)', background: c.accentSoft }}>
+    <div style={{ marginTop: 24, padding: '28px 40px', borderLeft: '8px solid var(--osd-accent)', background: c.accentSoft }}>
       <p style={p(32, undefined, 800)}>
         重點不是 agent 能不能做，而是在什麼授權範圍和風險控制下，可以自主執行到哪個階段。
       </p>
@@ -564,7 +590,7 @@ const PollAnswer: Page = () => (
 );
 
 const StatCard = ({ num, text, color }: { num: string; text: string; color: string }) => (
-  <div style={{ ...card, flex: 1, padding: 44 }}>
+  <div style={{ ...card, flex: 1, padding: '34px 44px' }}>
     <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1.1, color }}>{num}</div>
     <p style={{ ...p(28, c.ink2), marginTop: 16 }}>{text}</p>
   </div>
@@ -578,13 +604,22 @@ const NowItem = ({ num, text }: { num: string; text: ReactNode }) => (
 );
 
 const Reality: Page = () => (
-  <Frame part="01 · 為什麼是現在" title="幻覺還很普遍，高風險服務還沒用上 agent" source="來源：Stanford CS224V L1（Monica Lam）整理；45% 與 2026 年的現況另補自 EBU、Charlotin、ECRI">
+  <Frame
+    part="01 · 為什麼是現在"
+    title="幻覺還很普遍，高風險服務還沒用上 agent"
+    source="來源：Stanford CS224V L1（Monica Lam）整理；45% 與 2026 年的現況另補自 EBU、Charlotin、ECRI"
+    deeper={
+      <>
+        <b>單元 03</b> 看 WikiChat、STORM 怎麼用檢索與查證壓低幻覺；<b>單元 08</b> 再談形式約束與可追責 AI（CS224V）。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 40 }}>
       <StatCard num="45%" text="EBU 與 BBC（2025-10）：AI 助理回答新聞問題，至少有一個重大問題的比例" color="#b73d23" />
       <StatCard num="69–88%" text="Stanford（2024）：GPT-3.5、PaLM 2、Llama 2 在法律任務上的幻覺率" color={c.orange} />
       <StatCard num="~10%" text="NYT（2026-04）：Google 搜尋的 AI Overviews 估計的幻覺率" color={c.blue} />
     </div>
-    <div style={{ marginTop: 56 }}>
+    <div style={{ marginTop: 44 }}>
       <p style={p(48, undefined, 800)}>「最後 10% 是 90% 的問題。」</p>
       <p style={{ ...p(26, c.muted), marginTop: 8 }}>
         Monica Lam 的經驗法則：直接套用 LLM 很快到 70%，加上專業支援約 85%，要到 95% 得靠研究，花掉大部分時間
@@ -625,7 +660,16 @@ const DefRow = ({ zh, en, desc }: { zh: string; en: string; desc: string }) => (
 );
 
 const Definition: Page = () => (
-  <Frame part="02 · Agent 是什麼" title="經典定義：感知環境，對環境採取行動" source="來源：Russell & Norvig, AIMA；對應方式取自 CMU 11-768 L1">
+  <Frame
+    part="02 · Agent 是什麼"
+    title="經典定義：感知環境，對環境採取行動"
+    source="來源：Russell & Norvig, AIMA；對應方式取自 CMU 11-768 L1"
+    deeper={
+      <>
+        回饋怎麼設計：<b>單元 06</b> 談評分器與 LLM-as-Judge（評審本身也要驗證），<b>單元 07</b> 把回饋變成訓練用的獎勵。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 64 }}>
       <div style={{ ...card, width: 640, flexShrink: 0, padding: 44 }}>
         <p style={{ ...p(28, c.ink2), fontStyle: 'italic' }}>
@@ -707,7 +751,17 @@ const FlowBox = ({ text, accent = false }: { text: string; accent?: boolean }) =
 );
 
 const ActionsAsTokens: Page = () => (
-  <Frame part="02 · Agent 是什麼" title="從 LLM 到 agent：行動也是 token" source="來源：CMU 11-768 L1；Toolformer（Schick et al., NeurIPS 2023）">
+  <Frame
+    part="02 · Agent 是什麼"
+    title="從 LLM 到 agent：行動也是 token"
+    source="來源：CMU 11-768 L1；Toolformer（Schick et al., NeurIPS 2023）"
+    deeper={
+      <>
+        <b>單元 02</b> 深入工具規格怎麼寫、tool call 解析失敗或工具出錯時 harness 怎麼處理；也會看到直接用程式碼當行動的
+        CodeAct，以及保證輸出格式的約束解碼（CMU L2、CS329Z L4）。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 40 }}>
       <div style={{ width: 900, flexShrink: 0 }}>
         <CodeBlock
@@ -748,7 +802,7 @@ const ActionsAsTokens: Page = () => (
 );
 
 const LoopDiagram = () => (
-  <svg width={680} height={680} viewBox="0 0 680 680" aria-hidden="true">
+  <svg width={640} height={640} viewBox="0 0 680 680" aria-hidden="true">
     <defs>
       <marker
         id="u01-arrow-loop"
@@ -800,7 +854,16 @@ const LoopDiagram = () => (
 );
 
 const Loop: Page = () => (
-  <Frame part="02 · Agent 是什麼" title="Agent＝模型在迴圈裡" source="來源：CMU 11-768 L1；ReAct（Yao et al., ICLR 2023）；概念對照 mini-swe-agent">
+  <Frame
+    part="02 · Agent 是什麼"
+    title="Agent＝模型在迴圈裡"
+    source="來源：CMU 11-768 L1；ReAct（Yao et al., ICLR 2023）；概念對照 mini-swe-agent"
+    deeper={
+      <>
+        <b>單元 02</b> 把它寫成真正能用的 harness：明確處理工具錯誤、格式錯誤與超過步數，並留下可追查的執行紀錄。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 56, alignItems: 'center', flex: 1 }}>
       <div style={{ flexShrink: 0, marginTop: -20 }}>
         <LoopDiagram />
@@ -836,7 +899,16 @@ const ReActStep = ({ act, obs, done = false }: { act: string; obs: string; done?
 );
 
 const ReAct: Page = () => (
-  <Frame part="02 · Agent 是什麼" title="推理加上行動：ReAct 的例子" source="來源：Stanford CS329Z L1；ReAct（Yao et al., ICLR 2023）">
+  <Frame
+    part="02 · Agent 是什麼"
+    title="推理加上行動：ReAct 的例子"
+    source="來源：Stanford CS329Z L1；ReAct（Yao et al., ICLR 2023）"
+    deeper={
+      <>
+        <b>單元 04</b> 比較 ReAct 以外的推理與規劃：任務拆解、樹搜尋（LATS）、多次取樣再用驗證器挑選（CMU L5、CS329A）。
+      </>
+    }
+  >
     <div style={{ ...card, padding: '22px 36px' }}>
       <p style={p(30, undefined, 700)}>
         問題：除了 Apple Remote，還有什麼裝置能控制 Apple Remote 原本設計要操作的那個程式？
@@ -950,7 +1022,16 @@ const PartRow = ({ name, react, desc, color }: { name: string; react: string; de
 );
 
 const Anatomy: Page = () => (
-  <Frame part="02 · Agent 是什麼" title="Agent 的五個組成" source="來源：Stanford CS329Z L1（Anatomy of an Agent）；Weng, LLM Powered Autonomous Agents">
+  <Frame
+    part="02 · Agent 是什麼"
+    title="Agent 的五個組成"
+    source="來源：Stanford CS329Z L1（Anatomy of an Agent）；Weng, LLM Powered Autonomous Agents"
+    deeper={
+      <>
+        工具是<b>單元 02</b>、規劃與推理是<b>單元 04</b>、記憶是<b>單元 05</b>；換成程式、瀏覽器、研究等不同環境是<b>單元 09</b>。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 64, alignItems: 'center' }}>
       <div style={{ flexShrink: 0 }}>
         <AnatomyDiagram />
@@ -996,7 +1077,17 @@ const MemoryCard = ({
 );
 
 const Memory: Page = () => (
-  <Frame part="02 · Agent 是什麼" title="記憶：context window 裝不下的東西" source="來源：Stanford CS329Z L1；Generative Agents（Park et al., 2023）、Voyager（Wang et al., 2023）">
+  <Frame
+    part="02 · Agent 是什麼"
+    title="記憶：context window 裝不下的東西"
+    source="來源：Stanford CS329Z L1；Generative Agents（Park et al., 2023）、Voyager（Wang et al., 2023）"
+    deeper={
+      <>
+        <b>單元 05</b>「脈絡、記憶與多 Agent 協作」：context 壓縮、短期與長期記憶、Skills 的差別，以及 MemGPT、Agent
+        Workflow Memory（CMU L3–L4、CS329Z L7）。
+      </>
+    }
+  >
     <p style={p(32, c.ink2)}>
       事件流不可能全塞進 context；就算塞得下，模型也未必找得到重點。依內容分三種：
     </p>
@@ -1005,7 +1096,6 @@ const Memory: Page = () => (
       <MemoryCard zh="語意記憶" en="SEMANTIC" what="存知識" write="LLM 對事件推理後歸納" read="檢索" eg="例（示意）：把多次對話歸納成使用者偏好" color={c.blue} />
       <MemoryCard zh="程序記憶" en="PROCEDURAL" what="存技能" write="以程式碼表示的技能" read="embedding 檢索" eg="例：Voyager" color={c.teal} />
     </div>
-    <p style={{ ...p(26, c.muted), marginTop: 28 }}>單元 05「脈絡、記憶與多 Agent 協作」會再深入。</p>
   </Frame>
 );
 
@@ -1040,7 +1130,17 @@ const WayCard = ({
 );
 
 const WorkflowVsAgent: Page = () => (
-  <Frame part="03 · 固定流程，還是自主迴圈" title="Workflow vs. Agent：誰決定步驟？" source="來源：Stanford CS329Z L1；Zaharia et al., The Shift from Models to Compound AI Systems, BAIR 2024">
+  <Frame
+    part="03 · 固定流程，還是自主迴圈"
+    title="Workflow vs. Agent：誰決定步驟？"
+    source="來源：Stanford CS329Z L1；Zaharia et al., The Shift from Models to Compound AI Systems, BAIR 2024"
+    deeper={
+      <>
+        <b>單元 02</b> 讀《Building Effective Agents》的 workflow 模式與編排框架；「大量產生再過濾」屬於
+        <b>單元 04</b> 的推論時計算。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 40 }}>
       <WayCard
         tag="WORKFLOW"
@@ -1092,7 +1192,12 @@ const ResultRow = ({ model, score, fact, strong = false }: { model: string; scor
 );
 
 const WikiChat: Page = () => (
-  <Frame part="03 · 固定流程，還是自主迴圈" title="把問題拆成可靠的小步驟：WikiChat" source="來源：Stanford CS224V L1；Semnani et al., WikiChat, EMNLP Findings 2023">
+  <Frame
+    part="03 · 固定流程，還是自主迴圈"
+    title="把問題拆成可靠的小步驟：WikiChat"
+    source="來源：Stanford CS224V L1；Semnani et al., WikiChat, EMNLP Findings 2023"
+    deeper={<><b>單元 03</b> 完整讀 WikiChat，再加上 STORM 的知識整理與 SUQL 的混合資料查詢（CS224V）。</>}
+  >
     <div style={{ display: 'flex', gap: 56 }}>
       <div style={{ width: 860, flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ ...label(c.muted), marginBottom: 8 }}>固定 WORKFLOW：7 個 PROMPT，每個只做一件小事</div>
@@ -1145,7 +1250,16 @@ const GuideRow = ({ n, q, a }: { n: string; q: string; a: string }) => (
 );
 
 const Guide: Page = () => (
-  <Frame part="03 · 固定流程，還是自主迴圈" title="什麼時候該用 agent？四個判斷問題" source="AI 協助整理，綜合 Atlas 單元 01、CS329Z L1 與 CS224V L1">
+  <Frame
+    part="03 · 固定流程，還是自主迴圈"
+    title="什麼時候該用 agent？四個判斷問題"
+    source="AI 協助整理，綜合 Atlas 單元 01、CS329Z L1 與 CS224V L1"
+    deeper={
+      <>
+        第 3 題是<b>單元 08</b> 的主題（權限與人工介入），第 4 題是<b>單元 06</b> 的主題（先定義「完成」，再設計評分器）。
+      </>
+    }
+  >
     <Steps>
       <Step>
         <GuideRow n="1" q="步驟能事先寫清楚嗎？" a="能 → 先用固定流程，便宜、穩定、好測試" />
@@ -1181,7 +1295,16 @@ const ExampleRow = ({ k, v }: { k: string; v: string }) => (
 );
 
 const Exercise: Page = () => (
-  <Frame part="03 · 小練習 · 10 分鐘" title="畫出你的小型助理" source="改編自 Agent Atlas 單元 01 的實作建議（另加「回饋」一項）；範例為 AI 協助示範">
+  <Frame
+    part="03 · 小練習 · 10 分鐘"
+    title="畫出你的小型助理"
+    source="改編自 Agent Atlas 單元 01 的實作建議（另加「回饋」一項）；範例為 AI 協助示範"
+    deeper={
+      <>
+        這個研究助理就是整合專題的題目：<b>單元 11</b> 接著寫規格、做 MCP／Skills、審查與發布，<b>單元 12</b> 整理成果。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 56 }}>
       <div style={{ width: 760, flexShrink: 0 }}>
         <p style={{ ...p(32, c.ink2), marginBottom: 12 }}>挑一個你想做的助理，寫下這五件事：</p>
@@ -1256,7 +1379,17 @@ const SampleRow = ({ k, v }: { k: string; v: string }) => (
 );
 
 const Probability: Page = () => (
-  <Frame part="04 · 打開 LLM" title="語言模型：預測下一個 token 的機率分布" source="來源：Stanford CS329Z L2（LLMs for Builders）；Harvard CS2680 L9">
+  <Frame
+    part="04 · 打開 LLM"
+    title="語言模型：預測下一個 token 的機率分布"
+    source="來源：Stanford CS329Z L2（LLMs for Builders）；Harvard CS2680 L9"
+    deeper={
+      <>
+        <b>單元 04</b> 深入取樣與搜尋：beam search、Best-of-N、MBR（11-664/763）；「跑不只一次」要怎麼記錄與比較，在
+        <b>單元 06</b>。
+      </>
+    }
+  >
     <div style={{ ...card, background: c.sunk, borderColor: c.sunk, padding: '18px 36px', fontFamily: mono, fontSize: 32 }}>
       P(x₁ … xₙ) = ∏ P(xᵢ | x₁ … xᵢ₋₁)
       <span style={{ fontFamily: 'var(--osd-font-body)', fontSize: 26, color: c.muted, marginLeft: 28 }}>
@@ -1314,7 +1447,16 @@ const TokenChip = ({ t }: { t: string }) => (
 );
 
 const Lifecycle: Page = () => (
-  <Frame part="04 · 打開 LLM" title="一個請求的生命週期" source="來源：Harvard CS2680 L9（LLM Serving Basics I）">
+  <Frame
+    part="04 · 打開 LLM"
+    title="一個請求的生命週期"
+    source="來源：Harvard CS2680 L9（LLM Serving Basics I）"
+    deeper={
+      <>
+        <b>單元 10</b> 逐段拆開：批次與排程、KV cache 分頁、推測解碼、prefix cache（CS2680；11-664/763 HW3 自己實作）。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 16 }}>
       <StageBox n="1" en="Tokenize" zh="文字切成 token" />
       <StageBox n="2" en="Schedule" zh="排程、批次處理" />
@@ -1346,7 +1488,12 @@ const BigStat = ({ num, text }: { num: string; text: string }) => (
 );
 
 const Cost: Page = () => (
-  <Frame part="04 · 打開 LLM" title="Context 不是免費的：以 Llama 3 70B 為例" source="來源：Harvard CS2680 L9（數據依 Meta Llama 3 論文與 NVIDIA H200 規格估算）">
+  <Frame
+    part="04 · 打開 LLM"
+    title="Context 不是免費的：以 Llama 3 70B 為例"
+    source="來源：Harvard CS2680 L9（數據依 Meta Llama 3 論文與 NVIDIA H200 規格估算）"
+    deeper={<><b>單元 10</b> 談怎麼省：KV cache 最佳化與模型架構、量化與剪枝、路由與負載平衡（CS2680）。</>}
+  >
     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
       <BigStat num="141 GB" text="模型權重（BF16），光載入就要這麼多記憶體" />
       <BigStat num="320 KB" text="每個 token 的 KV cache（用 GQA；傳統 MHA 要 2.5 MB）" />
@@ -1367,7 +1514,17 @@ const Principle = ({ k, v }: { k: string; v: string }) => (
 );
 
 const ContextEng: Page = () => (
-  <Frame part="04 · 打開 LLM" title="Context engineering：該放什麼進去？" source="來源：Stanford CS329Z L2；Anthropic, Effective Context Engineering for AI Agents（2025）">
+  <Frame
+    part="04 · 打開 LLM"
+    title="Context engineering：該放什麼進去？"
+    source="來源：Stanford CS329Z L2；Anthropic, Effective Context Engineering for AI Agents（2025）"
+    deeper={
+      <>
+        <b>單元 05</b> 深入 context 管理：什麼時候壓縮、記憶與 sub-agent 怎麼分擔（CMU L3、CS146S〈The Context
+        Tax〉）；「往後追加」背後的 prefix cache 在<b>單元 10</b>。
+      </>
+    }
+  >
     <p style={p(30, c.ink2)}>
       為什麼不全部塞進去？context 越長，模型越難推理與彙整（context rot）。
     </p>
@@ -1407,7 +1564,17 @@ const MiniStage = ({ k, v }: { k: string; v: string }) => (
 );
 
 const TwoPaths: Page = () => (
-  <Frame part="05 · Agent 是系統" title="讓 agent 變強的兩條路" source="來源：CMU 11-768 L1（Two ways to build these capabilities）；Stanford CS329Z L2">
+  <Frame
+    part="05 · Agent 是系統"
+    title="讓 agent 變強的兩條路"
+    source="來源：CMU 11-768 L1（Two ways to build these capabilities）；RLVR 出自 CS329Z L2，下方的串連為 AI 協助整理"
+    deeper={
+      <>
+        <b>單元 07</b> 走訓練這條路：SFT、RL 基礎、GRPO 與 RL 系統（CMU L8–L12，作業 3 實作 GRPO）；harness
+        這條路從<b>單元 02</b> 開始。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 40 }}>
       <div style={{ ...card, flex: 1, padding: 40, borderTop: `8px solid ${c.blue}` }}>
         <div style={label(c.blue)}>LLM 訓練</div>
@@ -1429,9 +1596,11 @@ const TwoPaths: Page = () => (
         <p style={{ ...p(28, c.ink2), marginTop: 24 }}>能力來自「模型＋harness」的組合。</p>
       </div>
     </div>
-    <div style={{ marginTop: 36, padding: '26px 36px', background: c.accentSoft, borderLeft: '8px solid var(--osd-accent)' }}>
-      <p style={p(28)}>
-        <b>RLVR</b>：用可驗證的獎勵訓練，例如單元測試、Lean 證明、完全比對、系統狀態。特別適合數學與程式，但驗證器要設計得小心。
+    <div style={{ marginTop: 36, padding: '24px 36px', background: c.accentSoft, borderLeft: '8px solid var(--osd-accent)' }}>
+      <p style={p(30, undefined, 800)}>同一個驗證器，兩條路都用得上</p>
+      <p style={{ ...p(26, c.ink2), marginTop: 8 }}>
+        harness 在執行時用它檢查結果、決定要不要重試；訓練時拿它當獎勵，就是 <b>RLVR</b>
+        （可驗證獎勵的 RL）。單元測試、完全比對、系統狀態本來就是環境會給的回饋，所以特別適合數學與程式；但驗證器有漏洞，模型就會學會鑽漏洞。
       </p>
     </div>
   </Frame>
@@ -1444,7 +1613,7 @@ const CapRow = ({ cap, harness, train }: { cap: string; harness: string; train: 
       gridTemplateColumns: '330px 1fr 560px',
       gap: 24,
       alignItems: 'baseline',
-      padding: '24px 0',
+      padding: '20px 0',
       borderBottom: `2px solid ${c.line}`,
     }}
   >
@@ -1455,7 +1624,17 @@ const CapRow = ({ cap, harness, train }: { cap: string; harness: string; train: 
 );
 
 const Capabilities: Page = () => (
-  <Frame part="05 · Agent 是系統" title="六種能力，兩種做法" source="來源：CMU 11-768 L1（Agent capabilities 1–6）">
+  <Frame
+    part="05 · Agent 是系統"
+    title="六種能力，兩種做法"
+    source="來源：CMU 11-768 L1（Agent capabilities 1–6）"
+    deeper={
+      <>
+        對應 CMU 後面幾講：工具 L2（<b>單元 02</b>）、長 context L3 與記憶 L4（<b>05</b>）、規劃 L5（<b>04</b>）、領域環境
+        L6–L7（<b>09</b>）、安全 L13（<b>08</b>）。
+      </>
+    }
+  >
     <div
       style={{
         display: 'grid',
@@ -1479,7 +1658,7 @@ const Capabilities: Page = () => (
 );
 
 const MapRow = ({ from, to }: { from: string; to: string }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '20px 0', borderBottom: `2px solid ${c.line}` }}>
+  <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '16px 0', borderBottom: `2px solid ${c.line}` }}>
     <span style={{ width: 230, fontSize: 30, color: c.muted }}>{from}</span>
     <Arrow />
     <span style={{ fontSize: 32, fontWeight: 800 }}>{to}</span>
@@ -1494,7 +1673,7 @@ const Layer = ({ name, tools, hot = false }: { name: string; tools: string; hot?
       alignItems: 'baseline',
       justifyContent: 'space-between',
       gap: 20,
-      padding: '22px 28px',
+      padding: '18px 28px',
       ...(hot ? { borderColor: 'var(--osd-accent)', background: c.accentSoft } : {}),
     }}
   >
@@ -1504,7 +1683,17 @@ const Layer = ({ name, tools, hot = false }: { name: string; tools: string; hot?
 );
 
 const NewComputer: Page = () => (
-  <Frame part="05 · Agent 是系統" title="Agent 是一種新的電腦" source="來源：Harvard CS2680 L1（Agents as a new kind of computer）；CMU 11-768 L1（Agents are systems）">
+  <Frame
+    part="05 · Agent 是系統"
+    title="Agent 是一種新的電腦"
+    source="來源：Harvard CS2680 L1（Agents as a new kind of computer）；CMU 11-768 L1（Agents are systems）"
+    deeper={
+      <>
+        右邊的零件在後面一層層打開：Harness <b>單元 02</b>、Monitoring <b>06</b>、Training <b>07</b>、Sandbox{' '}
+        <b>08</b>、Inference <b>10</b>。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 64 }}>
       <div style={{ width: 640, flexShrink: 0 }}>
         <div style={{ ...label(c.muted), marginBottom: 6 }}>CS2680 的類比</div>
@@ -1557,7 +1746,16 @@ const Chip = ({ text }: { text: string }) => (
 );
 
 const Serving: Page = () => (
-  <Frame part="05 · Agent 是系統" title="Agent serving：要最佳化的是任務，不是吞吐量" source="來源：Harvard CS2680 L1（Why are agents a systems problem? / What are we optimizing?）">
+  <Frame
+    part="05 · Agent 是系統"
+    title="Agent serving：要最佳化的是任務，不是吞吐量"
+    source="來源：Harvard CS2680 L1（Why are agents a systems problem? / What are we optimizing?）"
+    deeper={
+      <>
+        <b>單元 10</b> 用完整任務量測成本與延遲：CS2680〈Cost-effective agents〉、agent 的排程與 prefix cache、路由與負載平衡。
+      </>
+    }
+  >
     <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
       <span style={{ width: 300, fontSize: 30, fontWeight: 800 }}>傳統 LLM serving</span>
       <div style={{ display: 'flex', gap: 8 }}>
@@ -1608,7 +1806,17 @@ const ChallengeRow = ({ k, v }: { k: string; v: string }) => (
 );
 
 const Challenges: Page = () => (
-  <Frame part="06 · 難題與討論" title="打造 agent 的五個難題" source="來源：Stanford CS329Z L1（Key Challenges）；彈出視窗攻擊：Zhang, Yu & Yang, 2024">
+  <Frame
+    part="06 · 難題與討論"
+    title="打造 agent 的五個難題"
+    source="來源：Stanford CS329Z L1（Key Challenges）；彈出視窗攻擊：Zhang, Yu & Yang, 2024"
+    deeper={
+      <>
+        五個難題各有單元：長程任務 <b>04</b>、<b>05</b>，評估 <b>06</b>，訓練 <b>07</b>，可靠性與安全 <b>08</b>
+        （彈出視窗這類攻擊也在這裡）。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 56 }}>
       <div style={{ flex: 1 }}>
         <ChallengeRow k="可靠性" v="錯誤在多步驟中一路累積" />
@@ -1637,7 +1845,16 @@ const LessonCard = ({ n, text, gloss }: { n: string; text: string; gloss: string
 );
 
 const Lessons: Page = () => (
-  <Frame part="06 · 難題與討論" title="未來的模型還是會幻覺，題目越難越嚴重" source="來源：Stanford CS224V L1（三個教訓；說明為 AI 協助補充）；CS329Z L1 引用 Shen & Tamkin, 2026">
+  <Frame
+    part="06 · 難題與討論"
+    title="未來的模型還是會幻覺，題目越難越嚴重"
+    source="來源：Stanford CS224V L1（三個教訓；說明為 AI 協助補充）；CS329Z L1 引用 Shen & Tamkin, 2026"
+    deeper={
+      <>
+        「系統性地評估」是<b>單元 06</b> 的主題：benchmark 設計、LLM-as-Judge、失敗分析，CMU 作業 2 動手做一次。
+      </>
+    }
+  >
     <div style={{ display: 'flex', gap: 32 }}>
       <LessonCard n="1" text="不要相信 demo" gloss="demo 通常是挑過的那一次" />
       <LessonCard n="2" text="理解底層技術" gloss="知道它為什麼會錯、錯在哪" />
@@ -1685,7 +1902,17 @@ const Level = ({ n, text }: { n: string; text: string }) => (
 );
 
 const Discussion: Page = () => (
-  <Frame part="06 · 難題與討論" title="討論題" source="Agentic Coding Levels 出自 Harvard CS2680 L1">
+  <Frame
+    part="06 · 難題與討論"
+    title="討論題"
+    source="Agentic Coding Levels 出自 Harvard CS2680 L1"
+    deeper={
+      <>
+        Q1 接到<b>單元 11</b> AI 原生軟體工程、Q2 接到<b>單元 08</b> 安全與約束、Q3 接到<b>單元 02</b> harness、Q4
+        接到<b>單元 05</b> 記憶。
+      </>
+    }
+  >
     <Question n="1" text="你每天用的 coding agent 在下面哪一級？哪一步你還不敢放手？" />
     <Question n="2" text="回到開場的 A–F：你分類的標準是風險、可逆性，還是能不能驗證？" />
     <Question n="3" text="你手上有哪個「agent」，其實寫成固定 workflow 就夠了？" />
@@ -1933,7 +2160,8 @@ Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
   `【0:50】第五段：agent 是系統，不只是模型。預計 7 分鐘。`,
   `【0:50】CMU 的框架：能力可以靠訓練長在模型裡，也可以靠 harness 長在系統裡。
 我們大多數人能動手的是 harness，但知道訓練做了什麼，才知道 harness 該補哪裡。
-RLVR 補充：用可驗證的獎勵訓練，特別適合數學與程式。`,
+下面的框把兩條路接起來：同一個驗證器（測試、完全比對、系統狀態），harness 拿來在執行時檢查、決定要不要重試，訓練拿來當獎勵，就是 RLVR（CS329Z L2）。
+可以接回第 11 頁的「回饋」和第 21 頁的第 4 題「有辦法自動驗證結果嗎？」。這個串連是 AI 協助整理的（頁尾有標），講之前先確認自己同意。`,
   `【0:52】六種能力，每種都有兩種做法。挑兩列講就好：
 長 context 一致性：harness 用壓縮、sub-agent；訓練用長 context SFT。
 安全：harness 用沙盒、限制憑證；訓練用 safety-aware RL。`,
