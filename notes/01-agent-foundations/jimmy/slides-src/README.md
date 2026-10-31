@@ -4,7 +4,7 @@
 
 ## 檔案
 
-- `slides/unit-01-agent-foundations/index.tsx`：40 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`
+- `slides/unit-01-agent-foundations/index.tsx`：43 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`
 - `finalize-export.mjs`：把 open-slide 匯出的 HTML 整理成單一檔案，見下面「重新產生 slides.html」
 - `package.json`、`package-lock.json`、`tsconfig.json`、`open-slide.config.ts`：open-slide 工作區設定
 

@@ -1,11 +1,11 @@
-# 單元 01 導讀投影片：60 分鐘大綱與參考資料
+# 單元 01 導讀投影片：65 分鐘大綱與參考資料
 
-- 投影片：[slides.html](slides.html)，40 頁。第 1–37 頁是 60 分鐘的導讀，第 38–40 頁是參考資料。可以直接在網站上打開，也可以下載後離線用瀏覽器打開；按 ← → 換頁，第 14、20 頁會逐步顯示，要多按幾次 →。
+- 投影片：[slides.html](slides.html)，43 頁。第 1–39 頁是 65 分鐘的導讀，第 40–43 頁是參考資料。可以直接在網站上打開，也可以下載後離線用瀏覽器打開；按 ← → 換頁，第 15、21 頁會逐步顯示，要多按幾次 →。
 - 原始碼與講者備註：[slides-src](slides-src/README.md)。用 [open-slide](https://github.com/open-slide/open-slide) 寫成，每一頁的講者備註和時間點寫在 `index.tsx` 的 `notes`，`npm run dev` 打開後可以在 presenter mode 看到。
 - 和[導讀頁](guide.html)的關係：導讀頁是完整的文字版，引用與頁碼更細；投影片是 1 小時分享用的版本，取材自同一批原始資料，挑出適合口頭講、能互動的部分。
-- AI 使用說明：用 Claude Code（Claude Opus 5.5）讀六份課程投影片（見下方[參考資料](#參考資料)）與 Agent Atlas 單元 01 的導讀，規劃大綱，再用 open-slide 產生投影片與講者備註。數字與引用都對照過原始投影片，外部連結逐一打開確認過，並由獨立的 review agent 對照原文再檢查一次，提出的問題都已修正。投影片中由 AI 綜合整理、不是課程原文的部分，頁尾都標了「AI 協助」；本頁的大綱與各段重點也由 AI 協助整理。
+- AI 使用說明：用 Claude Code（Claude Opus 5.5）讀六份課程投影片（見下方[參考資料](#參考資料)）與 Agent Atlas 單元 01 的導讀，規劃大綱，再用 open-slide 產生投影片與講者備註。數字與引用都對照過原始投影片，外部連結逐一打開確認過，並由獨立的 review agent 對照原文再檢查一次，提出的問題都已修正。第 9 頁的 45% 與「2026 年的現況」是另補的 2025–2026 報導（EBU、Charlotin 資料庫、ECRI），由 AI 協助查找，數字都打開原始頁面核對過。投影片中由 AI 綜合整理、不是課程原文的部分，頁尾都標了「AI 協助」；本頁的大綱與各段重點也由 AI 協助整理。
 
-## 60 分鐘大綱
+## 65 分鐘大綱
 
 （AI 協助整理，已對照原文）
 
@@ -14,19 +14,20 @@
 | 時間 | 段落 | 頁 | 內容 | 主要來源 |
 |---|---|---|---|---|
 | 0:00–0:04 | 00 開場 | 1–4 | 學習目標、這次讀的六份投影片各自的視角 | Atlas 單元 01 |
-| 0:04–0:10 | 01 為什麼是現在 | 5–8 | 16 個 Claude 兩週寫出 10 萬行 C 編譯器；現場投票「哪些事可以讓 agent 自己做」；高風險場域的幻覺數據 | CMU L1、CS224V L1 |
-| 0:10–0:24 | 02 Agent 是什麼 | 9–16 | 感知與行動的定義、agent 的三個時代、tool call 也是 token、agent＝模型在迴圈裡、ReAct、五個組成、三種記憶 | CMU L1、CS329Z L1 |
-| 0:24–0:36 | 03 固定流程，還是自主迴圈？ | 17–21 | workflow 與 agent 的差別、WikiChat 用固定 workflow 拆成小步驟、四個判斷問題、5 分鐘小練習 | CS329Z L1、CS224V L1 |
-| 0:36–0:45 | 04 打開 LLM | 22–26 | 機率與取樣、一個請求的生命週期、Llama 3 70B 的成本帳、context engineering | CS329Z L2、CS2680 L9 |
-| 0:45–0:52 | 05 Agent 是系統 | 27–31 | 訓練與 harness 兩條路、六種能力、agent 是一種新電腦、agent serving 的最佳化目標 | CMU L1、CS2680 L1 |
-| 0:52–1:00 | 06 難題與討論 | 32–37 | 五個難題、三個教訓、帶走五件事、下一站、討論題 | CS329Z L1、CS224V L1 |
-| 1:00–1:30 | 討論 | 37 | 討論題留在畫面上；更多題目見[導讀頁的聚會討論題](guide.html#discussion) | |
+| 0:04–0:10 | 01 為什麼是現在 | 5–9 | 16 個 Claude 兩週寫出 10 萬行 C 編譯器；現場投票「哪些事可以讓 agent 自己做」與建議答案；高風險場域的幻覺數據與 2026 年的現況 | CMU L1、CS224V L1、2025–2026 報導 |
+| 0:10–0:24 | 02 Agent 是什麼 | 10–17 | 感知與行動的定義、agent 的三個時代、tool call 也是 token、agent＝模型在迴圈裡、ReAct、五個組成、三種記憶 | CMU L1、CS329Z L1 |
+| 0:24–0:41 | 03 固定流程，還是自主迴圈？ | 18–23 | workflow 與 agent 的差別、WikiChat 用固定 workflow 拆成小步驟、四個判斷問題、10 分鐘小練習與題目範例 | CS329Z L1、CS224V L1 |
+| 0:41–0:50 | 04 打開 LLM | 24–28 | 機率與取樣、一個請求的生命週期、Llama 3 70B 的成本帳、context engineering | CS329Z L2、CS2680 L9 |
+| 0:50–0:57 | 05 Agent 是系統 | 29–33 | 訓練與 harness 兩條路、六種能力、agent 是一種新電腦、agent serving 的最佳化目標 | CMU L1、CS2680 L1 |
+| 0:57–1:05 | 06 難題與討論 | 34–39 | 五個難題、三個教訓、帶走五件事、下一站、討論題 | CS329Z L1、CS224V L1 |
+| 1:05–1:30 | 討論 | 39 | 討論題留在畫面上；更多題目見[導讀頁的聚會討論題](guide.html#discussion) | |
 
 設計上的幾個考量：
 
-- **兩個互動點**：第 7 頁的現場投票（A–F 六件事該不該讓 agent 自己做）和第 21 頁的 5 分鐘小練習（畫出小型助理的輸入、工具、環境、停止條件與回饋）。討論題 Q2 再回到投票的分類標準。
-- **標出 AI 協助整理的部分**：第 11 頁分成三個時代的方式、第 18 頁的優缺點、第 20 頁的四個判斷問題、第 21 頁多加的「回饋」與研究助理範例、第 34 頁三個教訓的說明、第 35 頁的五個重點，都是 AI 綜合整理，不是課程原文，頁尾都有註明。分享前請導讀人自己確認同意這些內容。
-- **時間最緊的兩段**：第四段（第 23–26 頁）每頁只有約 2 分鐘，講者備註標了來不及時可以略過的部分；小練習加分享只有 7 分鐘，只請 1 位分享。
+- **兩個互動點**：第 7 頁的現場投票（A–F 六件事該不該讓 agent 自己做，第 8 頁是 AI 協助整理的建議答案：重點不是能不能做，而是在什麼授權範圍下可以自主做到哪個階段）和第 22 頁的 10 分鐘小練習（畫出小型助理的輸入、工具、環境、停止條件與回饋；第 23 頁有 6 個題目範例可以挑）。討論題 Q2 再回到投票的分類標準。
+- **標出 AI 協助整理的部分**：第 8 頁的投票建議答案、第 12 頁分成三個時代的方式、第 19 頁的優缺點、第 21 頁的四個判斷問題、第 22 頁多加的「回饋」與研究助理範例、第 23 頁的題目範例、第 36 頁三個教訓的說明、第 37 頁的五個重點，都是 AI 綜合整理，不是課程原文，頁尾都有註明。分享前請導讀人自己確認同意這些內容。
+- **時間最緊的一段**：第四段（第 25–28 頁）每頁只有約 2 分鐘，講者備註標了來不及時可以略過的部分。
+- **小練習給足時間**：練習 10 分鐘、分享 2 分鐘，只請 1 位分享。導讀因此是 65 分鐘，討論縮短為 25 分鐘，總長仍是 1.5 小時。
 - **沒涵蓋的部分**：Atlas 也建議讀 11-664/763 的機率與生成入門 notebook，這次 `raw/` 裡沒有，列為會後自學。
 
 ## 各段重點
@@ -38,24 +39,24 @@
 - **Agent＝模型在迴圈裡**：推理 → tool call → harness 執行 → 觀察回到 context，直到停止條件成立。ReAct 的例子裡，只靠推理的模型答錯，邊查邊推理的版本在第二次查詢失敗後還能修正方向。（CMU L1、CS329Z L1）
 - **五個組成**：LLM 核心、規劃與推理、記憶、工具、環境。記憶依內容分情節（經驗）、語意（知識）、程序（技能）三種。（CS329Z L1）
 - **Workflow 還是 agent**：兩者都是複合 AI 系統，差別在誰決定步驟。程式碼決定的是 workflow（Agentless、AlphaCode 2），LLM 決定的是 agent（SWE-agent）。WikiChat 把對話拆成 7 個各司其職的 prompt，真實使用者評估的事實正確率從 GPT-4 的 42.9% 提高到 97.9%。（CS329Z L1、CS224V L1）
-- **LLM 的成本**：語言模型逐 token 預測機率，取樣設定讓同一個 prompt 有不同答案。一個請求要經過 tokenize、排程、prefill、decode、detokenize、串流；prefill 決定首字延遲，decode 決定吐字速度。以 Llama 3 70B 為例，權重 141 GB、每個 token 的 KV cache 320 KB。（CS329Z L2、CS2680 L9）
+- **LLM 的成本**：語言模型逐 token 預測下一個 token 的機率分布，取樣設定讓同一個 prompt 有不同答案。一個請求要經過 tokenize、排程、prefill、decode、detokenize、串流；prefill 決定首字延遲，decode 決定吐字速度。以 Llama 3 70B 為例，權重 141 GB、每個 token 的 KV cache 320 KB。（CS329Z L2、CS2680 L9）
 - **Agent 是系統**：能力可以靠訓練長在模型裡，也可以靠 harness 長在系統裡；完整的 agent 系統還包含推論、沙盒、訓練與監控。CS2680 把 LLM 比成 CPU、context window 比成 RAM、harness 比成作業系統，並主張要最佳化的是每個成功任務的成本，不是每秒幾個 token。（CMU L1、CS2680 L1）
 - **難題與教訓**：可靠性、訓練、長程任務、安全、評估是五個主要難題；彈出視窗就能讓操作電腦的 agent 87% 的時候偏離任務。CS224V 的三個教訓：不要相信 demo、理解底層技術、系統性地評估。（CS329Z L1、CS224V L1）
 
 ## 延伸閱讀
 
-- [The Shift from Models to Compound AI Systems](https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/)（Zaharia et al., BAIR 2024）：說明為什麼最好的結果越來越常來自「LLM＋檢索、工具、驗證器」組成的系統，而不是單一模型。第 18 頁 workflow 與 agent 的分法就從這個框架出發，是 CS329Z 第一堂的主閱讀。
-- [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/)（Lilian Weng, 2023）：用規劃、記憶、工具三塊整理 LLM agent 的經典長文，適合接在第 15 頁的組成圖之後讀。
+- [The Shift from Models to Compound AI Systems](https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/)（Zaharia et al., BAIR 2024）：說明為什麼最好的結果越來越常來自「LLM＋檢索、工具、驗證器」組成的系統，而不是單一模型。第 19 頁 workflow 與 agent 的分法就從這個框架出發，是 CS329Z 第一堂的主閱讀。
+- [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/)（Lilian Weng, 2023）：用規劃、記憶、工具三塊整理 LLM agent 的經典長文，適合接在第 16 頁的組成圖之後讀。
 - [AI Agents That Matter](https://arxiv.org/abs/2407.01502)（Kapoor et al., TMLR 2025）：指出 agent benchmark 只看正確率、忽略成本與可重現性的問題，可以先讀，替單元 06 的評估暖身。
-- [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)（Anthropic, 2025）：實務上怎麼挑選、壓縮、管理 context，對應第 26 頁，也是 CS329Z 第二堂的主閱讀。
-- [mini-swe-agent](https://github.com/swe-agent/mini-swe-agent)：只用 bash、主迴圈很短的 coding agent，最適合拿來對照第 13 頁的迴圈圖，也是 CMU 第一堂列的閱讀。
+- [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)（Anthropic, 2025）：實務上怎麼挑選、壓縮、管理 context，對應第 28 頁，也是 CS329Z 第二堂的主閱讀。
+- [mini-swe-agent](https://github.com/swe-agent/mini-swe-agent)：只用 bash、主迴圈很短的 coding agent，最適合拿來對照第 14 頁的迴圈圖，也是 CMU 第一堂列的閱讀。
 - [How to Build an Agent](https://ampcode.com/how-to-build-an-agent)（Thorsten Ball）：用 `read_file`、`list_files`、`edit_file` 三個工具一步步寫出 coding agent，適合當單元 02 的熱身。
 - [CMU 11-664/763 01-lm-intro notebook](https://github.com/neubig/lminference-fall2025-code/tree/main/01-lm-intro)：語言模型與推論入門的課堂程式碼，補機率、取樣與生成的基礎，這次投影片沒有涵蓋。
 - [CMU 11-768 Lecture 1 錄影](https://www.youtube.com/watch?v=UwfjzyLnvMg)：Graham Neubig 的第一堂課錄影，投影片裡的 demo 影片和互動題在錄影裡比較好懂。
 
 ## 參考資料
 
-投影片第 38–40 頁列了同一份清單。
+投影片第 40–43 頁列了同一份清單。
 
 ### 課程投影片與講義
 
@@ -70,25 +71,27 @@
 
 ### 投影片中引用的論文
 
-- Dahl, Magesh, Suzgun & Ho. [Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models](https://doi.org/10.1093/jla/laae003). Journal of Legal Analysis 16(1), 2024. 第 8 頁。
-- Russell & Norvig. Artificial Intelligence: A Modern Approach（教科書，[官網](https://aima.cs.berkeley.edu/)）. 第 10 頁的 agent 定義。
-- Schick et al. [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761). NeurIPS 2023. 第 12 頁。
-- Yao et al. [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023. 第 13–14 頁。
-- Park et al. [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442). 2023. 第 16 頁。
-- Wang et al. [Voyager: An Open-Ended Embodied Agent with Large Language Models](https://arxiv.org/abs/2305.16291). 2023. 第 16 頁。
-- Semnani et al. [WikiChat: Stopping the Hallucination of Large Language Model Chatbots by Few-Shot Grounding on Wikipedia](https://arxiv.org/abs/2305.14292). EMNLP Findings 2023. 第 19 頁。
-- Llama Team, Meta. [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783). 2024. 第 25 頁。
-- Zhang, Yu & Yang. [Attacking Vision-Language Computer Agents via Pop-ups](https://arxiv.org/abs/2411.02391). 2024. 第 33 頁。
+- Dahl, Magesh, Suzgun & Ho. [Large Legal Fictions: Profiling Legal Hallucinations in Large Language Models](https://doi.org/10.1093/jla/laae003). Journal of Legal Analysis 16(1), 2024. 第 9 頁。
+- Russell & Norvig. Artificial Intelligence: A Modern Approach（教科書，[官網](https://aima.cs.berkeley.edu/)）. 第 11 頁的 agent 定義。
+- Schick et al. [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761). NeurIPS 2023. 第 13 頁。
+- Yao et al. [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629). ICLR 2023. 第 14–15 頁。
+- Park et al. [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442). 2023. 第 17 頁。
+- Wang et al. [Voyager: An Open-Ended Embodied Agent with Large Language Models](https://arxiv.org/abs/2305.16291). 2023. 第 17 頁。
+- Semnani et al. [WikiChat: Stopping the Hallucination of Large Language Model Chatbots by Few-Shot Grounding on Wikipedia](https://arxiv.org/abs/2305.14292). EMNLP Findings 2023. 第 20 頁。
+- Llama Team, Meta. [The Llama 3 Herd of Models](https://arxiv.org/abs/2407.21783). 2024. 第 27 頁。
+- Zhang, Yu & Yang. [Attacking Vision-Language Computer Agents via Pop-ups](https://arxiv.org/abs/2411.02391). 2024. 第 35 頁。
 - Kapoor et al. [AI Agents That Matter](https://arxiv.org/abs/2407.01502). TMLR 2025. 延伸閱讀。
 
 ### 文章、報導與工具
 
 - Nicholas Carlini. [Building a C compiler with a team of parallel Claudes](https://www.anthropic.com/engineering/building-c-compiler). Anthropic, 2026. 第 6 頁。
-- BBC. [Groundbreaking BBC research shows issues with over half the answers from Artificial Intelligence (AI) assistants](https://www.bbc.com/mediacentre/2025/bbc-research-shows-issues-with-answers-from-artificial-intelligence-assistants). 2025. 第 8 頁。
-- The New York Times. How Accurate Are Google's A.I. Overviews? 2026-04-07. 第 8 頁的 ~10%。CS224V L1 轉引，投影片沒有附連結。
-- [mini-swe-agent](https://github.com/swe-agent/mini-swe-agent). 第 13 頁與會後動手。
-- Lilian Weng. [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/). 2023. 第 15 頁。
-- Zaharia et al. [The Shift from Models to Compound AI Systems](https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/). BAIR Blog, 2024. 第 18 頁。
-- Anthropic. [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). 2025. 第 26 頁。
-- Shen & Tamkin. [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills). Anthropic, 2026. 第 34 頁。
+- EBU 與 BBC. [Largest study of its kind shows AI assistants misrepresent news content 45% of the time](https://www.ebu.ch/news/2025/10/ai-s-systemic-distortion-of-news-is-consistent-across-languages-and-territories-international-study-by-public-service-broadcaste). 新聞稿，2025-10-22. 第 9 頁的 45%，取代 CS224V L1 引用的 BBC 2025 年 2 月研究（51%）。
+- The New York Times. How Accurate Are Google's A.I. Overviews? 2026-04-07. 第 9 頁的 ~10%。CS224V L1 轉引，投影片沒有附連結。
+- Damien Charlotin. [AI Hallucination Cases](https://www.damiencharlotin.com/hallucinations/). 資料庫，2026-10-29 更新. 第 9 頁的 2,241 件。
+- Betsy Lehman Center. [AI chatbots top ECRI's list of health technology hazards for 2026](https://betsylehmancenterma.gov/news/normalization-of-ai-chatbots-presents-risks-and-benefits-in-health-care-or-ai-chatbots-top-ecris-list-of-technology-hazards-for-2026). 2026-02-12. 第 9 頁的 ECRI 排名。
+- [mini-swe-agent](https://github.com/swe-agent/mini-swe-agent). 第 14 頁與會後動手。
+- Lilian Weng. [LLM Powered Autonomous Agents](https://lilianweng.github.io/posts/2023-06-23-agent/). 2023. 第 16 頁。
+- Zaharia et al. [The Shift from Models to Compound AI Systems](https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/). BAIR Blog, 2024. 第 19 頁。
+- Anthropic. [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents). 2025. 第 28 頁。
+- Shen & Tamkin. [How AI assistance impacts the formation of coding skills](https://www.anthropic.com/research/AI-assistance-coding-skills). Anthropic, 2026. 第 36 頁。
 - Thorsten Ball. [How to Build an Agent](https://ampcode.com/how-to-build-an-agent). Amp. 會後動手。
