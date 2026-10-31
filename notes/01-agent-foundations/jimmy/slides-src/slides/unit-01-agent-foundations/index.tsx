@@ -7,6 +7,7 @@ import {
   useSlidePageNumber,
 } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
+import aimaCover from './assets/aima-cover.jpg';
 import visualizerShot from './assets/agent-loop-visualizer.png';
 
 export const design: DesignSystem = {
@@ -508,7 +509,6 @@ const Poll: Page = () => (
       <VoteChip color={c.teal} text="自主執行" />
       <VoteChip color={c.orange} text="先問我" />
       <VoteChip color="#b73d23" text="絕對不行" />
-      <span style={{ ...p(28, c.muted), marginLeft: 'auto' }}>在聊天室回覆，例如「A 自主、F 不行」</span>
     </div>
   </Frame>
 );
@@ -662,7 +662,7 @@ const Definition: Page = () => (
   <Frame
     part="02 · Agent 是什麼"
     title="經典定義：感知環境，對環境採取行動"
-    source="來源：Russell & Norvig, AIMA；對應方式取自 CMU 11-768 L1"
+    source="來源：Russell & Norvig, AIMA（封面取自 AIMA 官網）；對應方式取自 CMU 11-768 L1"
     deeper={
       <>
         回饋怎麼設計：<b>單元 06</b> 談評分器與 LLM-as-Judge（評審本身也要驗證），<b>單元 07</b> 把回饋變成訓練用的獎勵。
@@ -670,7 +670,7 @@ const Definition: Page = () => (
     }
   >
     <div style={{ display: 'flex', gap: 64 }}>
-      <div style={{ ...card, width: 640, flexShrink: 0, padding: 44 }}>
+      <div style={{ ...card, width: 640, flexShrink: 0, padding: 44, display: 'flex', flexDirection: 'column' }}>
         <p style={{ ...p(28, c.ink2), fontStyle: 'italic' }}>
           “An agent is anything that can be viewed as perceiving its environment through sensors and
           acting upon that environment through actuators.”
@@ -678,7 +678,27 @@ const Definition: Page = () => (
         <p style={{ ...p(32, undefined, 700), marginTop: 28 }}>
           凡是能透過感測器感知環境、並透過致動器對環境採取行動的東西，都可以視為 agent。
         </p>
-        <p style={{ ...label(c.muted), marginTop: 28 }}>— RUSSELL &amp; NORVIG</p>
+        <div style={{ display: 'flex', alignItems: 'flex-end', gap: 28, marginTop: 'auto', paddingTop: 28 }}>
+          <img
+            src={aimaCover}
+            alt="Artificial Intelligence: A Modern Approach 第四版封面"
+            style={{
+              display: 'block',
+              flexShrink: 0,
+              width: 150,
+              height: 190,
+              borderRadius: 6,
+              boxShadow: '0 6px 18px rgba(24, 33, 43, 0.18)',
+            }}
+          />
+          <div>
+            <div style={label(c.muted)}>— RUSSELL &amp; NORVIG</div>
+            <p style={{ ...p(24, c.ink2), marginTop: 8, fontStyle: 'italic' }}>
+              Artificial Intelligence:
+              <br />A Modern Approach
+            </p>
+          </div>
+        </div>
       </div>
       <div style={{ flex: 1 }}>
         <div style={{ ...label('var(--osd-accent)'), paddingBottom: 8, borderBottom: `2px solid ${c.line}` }}>
@@ -2323,8 +2343,8 @@ export const notes: (string | undefined)[] = [
   `【0:04】第一段：為什麼現在大家都在談 agent。`,
   `【0:05】CMU 第一堂開場的例子：16 個平行的 Claude，兩週寫出 10 萬行、能編譯 Linux kernel 的 C 編譯器。
 重點不是數字，而是「多個 agent 平行、長時間、自己驗證」這件事已經可行。`,
-  `【0:06】現場投票，約 2 分鐘。請大家在聊天室幫 A–F 分類：自主執行／先問我／絕對不行。
-收到後挑兩三個意見分歧的題目問理由（常見分歧：B 寄信、E 買票），再翻到下一頁的建議答案。`,
+  `【0:06】現場投票，約 2 分鐘。逐題念 A–F，請大家舉手表態：自主執行／先問我／絕對不行。
+挑兩三個意見分歧的題目問理由（常見分歧：B 寄信、E 買票），再翻到下一頁的建議答案。`,
   `【0:08】建議答案，約 1 分鐘。這頁是 AI 協助整理的參考答案（頁尾有標），不是標準答案；講之前先確認自己同意，和大家不同的地方正好拿來討論。
 不用逐題念，講最下面那句：與其問「能不能讓 agent 做」，不如問「在什麼授權範圍和風險控制下，可以自主做到哪個階段」。B–E 都是前面的步驟自主、最後一步先問我；E 如果事先設好票價上限、數量和座位條件，就可以授權自主購票。
 帶出問題：我們分類時其實在看什麼？風險高低、能不能撤回、結果能不能驗證。第 21 頁的第 3 個判斷問題和討論題 Q2 會再回來。`,

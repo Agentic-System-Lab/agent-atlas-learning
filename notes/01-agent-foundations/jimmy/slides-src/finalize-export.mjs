@@ -3,9 +3,9 @@
 // The export bundles the open-slide UI stylesheet, whose Geist @font-face rules
 // point at ./assets/*.woff2. The slides never use Geist, so those rules are
 // dropped instead of shipping an assets/ folder. Images the slides do use (the
-// Agent Loop visualizer screenshot) are inlined from the unzipped assets/ folder
-// as data URIs. The page language is also set to Traditional Chinese so browsers
-// pick the right Han glyphs.
+// AIMA cover and the Agent Loop visualizer screenshot) are inlined from the
+// unzipped assets/ folder as data URIs. The page language is also set to
+// Traditional Chinese so browsers pick the right Han glyphs.
 //
 // Usage: node finalize-export.mjs <exported.html> <output.html>
 import fs from 'node:fs';
