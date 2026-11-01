@@ -1,18 +1,17 @@
 # 2026-10-18 聚會紀錄
 
-- 單元：Agent技術與實戰交流會前討論
+- 單元：Agent 基礎與LLM 系統觀
 - 導讀：Jimmy
 - 參考來源：[課程網站](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
 - 討論錄影：[錄影連結]()
 
 ## 討論重點
 
-- Agent 基礎與LLM 系統觀
-  - Agent是什麼
-  - 固定流程，還是自主迴圈？
-  - LLM底層機制
-  - Agent是系統，不只是模型
-  - Agent Loop 可視化 Demo
+- Agent是什麼
+- 固定流程，還是自主迴圈？
+- LLM底層機制
+- Agent是系統，不只是模型
+- Agent Loop 可視化 Demo
 
 ## 參考資源
 
