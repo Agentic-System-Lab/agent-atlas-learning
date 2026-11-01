@@ -1,6 +1,7 @@
 # 單元 01 導讀投影片：90 分鐘大綱與參考資料
 
 - 投影片：[slides.html](slides.html)，51 頁。第 1–47 頁是 90 分鐘的分享（含 15 分鐘的專案 demo 與 12 分鐘討論），第 48–51 頁是參考資料。可以直接在網站上打開，也可以下載後離線用瀏覽器打開；按 ← → 換頁，手機和平板上點畫面右半邊或往左滑是下一頁，點左半邊或往右滑是上一頁。第 15、21 頁會逐步顯示，要多按幾次 →；第 29 頁按一次 → 會跳出四個數字背後的推導，再按一次 → 拆開 attention「兩兩比對」那一行；第 38 頁要按 19 次 →，一拍一拍走完載入與一輪的兩步。
+- 每一頁的網址：在網址後面加 `#頁碼`，例如 [slides.html#29](slides.html#29)，會直接打開那一頁、還沒開始逐步顯示的狀態。換頁時網址列也會跟著換成目前這一頁，可以直接複製分享。
 - 原始碼與講者備註：[slides-src](slides-src/README.md)。用 [open-slide](https://github.com/open-slide/open-slide) 寫成，每一頁的講者備註和時間點寫在 `index.tsx` 的 `notes`，`npm run dev` 打開後可以在 presenter mode 看到。
 - AI 使用說明：用 Claude Code（Claude Opus 5.5）讀六份課程投影片（見下方[參考資料](#參考資料)）與 Agent Atlas 單元 01 的導讀，規劃大綱，再用 open-slide 產生投影片與講者備註。數字與引用都對照過原始投影片，外部連結逐一打開確認過，並由獨立的 review agent 對照原文再檢查一次，提出的問題都已修正。第 9 頁的 45% 與「2026 年的現況」是另補的 2025–2026 報導（EBU、Charlotin 資料庫、ECRI），由 AI 協助查找，數字都打開原始頁面核對過。第 26 頁 temperature 的四格示意由第 25 頁的機率換算。第 28 頁的 roofline 是另補的：硬體與模型數字取自 CS2680 L9 的 Llama 3 70B 例子，roofline 這個分析方法課程投影片沒有講，出處是 Williams、Waterman 與 Patterson 2009 年在 CACM 的論文。第 36–41 頁的 demo 介紹取自 [Agent Loop 可視化](https://github.com/Agentic-System-Lab/agent-loop-visualizer)專案的 README，第 38 頁的流程圖依專案的 `simple_backend.py` 與 `simple_harness.py` 整理。投影片中由 AI 綜合整理、不是課程原文的部分，頁尾都標了「AI 協助」；本頁的大綱與各段重點也由 AI 協助整理。
 

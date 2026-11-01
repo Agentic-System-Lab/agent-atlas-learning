@@ -17,6 +17,10 @@
 // an iPhone held sideways enlarges paragraph text by about 20% and pushes it
 // out of fixed-height boxes such as the page 29 math panel.
 //
+// Every page also gets its own URL: slides.html#29 opens page 29 before any of
+// its steps are revealed, and the address bar follows along as you change pages
+// (see pageLinks below). Like the touch script, it is replaced on a re-run.
+//
 // Usage: node finalize-export.mjs <exported.html> <output.html>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,6 +75,59 @@ const touchNav = `<!-- touch-nav:start -->
 <!-- touch-nav:end -->
 `;
 
+// slides.html#29 opens page 29 the way it looks when you arrive with →, before any of
+// its steps are revealed. The player keeps its page index to itself, so this drives it
+// with keys it already handles: Home shows page 1, and each ArrowRight reveals the next
+// step or moves on to the next page, where the steps start hidden. After every key the
+// hash is rewritten with replaceState, so the address bar always links to the current
+// page without adding one back-button entry per page. Editing the hash jumps there too.
+const pageLinks = `<!-- page-links:start -->
+<script>
+(function () {
+  var pages = document.querySelectorAll('.os-page');
+  if (!pages.length) return;
+  var maxPresses = pages.length + document.querySelectorAll('[data-osd-step]').length;
+  var jumping = false;
+  function current() {
+    for (var i = 0; i < pages.length; i++) if (!pages[i].hidden) return i + 1;
+    return 1;
+  }
+  function press(key) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: key, cancelable: true }));
+  }
+  function wanted() {
+    var raw = location.hash.slice(1);
+    if (!/^[0-9]+$/.test(raw)) return 0;
+    return Math.max(1, Math.min(pages.length, parseInt(raw, 10)));
+  }
+  function sync() {
+    var hash = '#' + current();
+    if (location.hash !== hash) history.replaceState(history.state, '', hash);
+  }
+  function open(n) {
+    jumping = true;
+    press('Home');
+    // Home shows page 1 complete, so step back to before its first step.
+    if (n === 1) for (var s = pages[0].querySelectorAll('[data-osd-step]').length; s > 0; s--) press('ArrowLeft');
+    for (var k = 0; current() < n && k < maxPresses; k++) press('ArrowRight');
+    jumping = false;
+    sync();
+  }
+  window.addEventListener('keydown', function () {
+    if (!jumping) sync();
+  });
+  window.addEventListener('hashchange', function () {
+    var n = wanted();
+    if (n) open(n);
+    else sync();
+  });
+  var n = wanted();
+  if (n) open(n);
+})();
+</script>
+<!-- page-links:end -->
+`;
+
 let html = fs.readFileSync(input, 'utf8');
 const before = html.length;
 html = html.replace(/@font-face\s*\{[^}]*url\(["']?\.\/assets\/[^}]*\}/g, '');
@@ -82,12 +139,13 @@ html = html.replace(/(src=")(?:\.\/)?assets\/([^"]+)"/g, (match, attr, name) => 
 });
 html = html.replace('<html lang="en">', '<html lang="zh-Hant-TW">');
 html = html.replace(/<!-- touch-nav:start -->[\s\S]*?<!-- touch-nav:end -->\n?/, '');
+html = html.replace(/<!-- page-links:start -->[\s\S]*?<!-- page-links:end -->\n?/, '');
 const bodyEnd = html.lastIndexOf('</body>');
 if (bodyEnd < 0) {
-  console.error('No </body> to add the touch navigation before');
+  console.error('No </body> to add the touch navigation and page links before');
   process.exit(1);
 }
-html = html.slice(0, bodyEnd) + touchNav + html.slice(bodyEnd);
+html = html.slice(0, bodyEnd) + touchNav + pageLinks + html.slice(bodyEnd);
 
 const leftover = html.match(/["'(]\.?\/?assets\/[^"')]+/g);
 if (leftover) {

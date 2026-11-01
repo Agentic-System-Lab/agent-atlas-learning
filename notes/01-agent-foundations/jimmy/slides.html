@@ -2649,5 +2649,50 @@ MODEL_ID=Qwen/Qwen3.5-0.8B uv run streamlit run streamlit_app.py</pre></div><div
 })();
 </script>
 <!-- touch-nav:end -->
+<!-- page-links:start -->
+<script>
+(function () {
+  var pages = document.querySelectorAll('.os-page');
+  if (!pages.length) return;
+  var maxPresses = pages.length + document.querySelectorAll('[data-osd-step]').length;
+  var jumping = false;
+  function current() {
+    for (var i = 0; i < pages.length; i++) if (!pages[i].hidden) return i + 1;
+    return 1;
+  }
+  function press(key) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: key, cancelable: true }));
+  }
+  function wanted() {
+    var raw = location.hash.slice(1);
+    if (!/^[0-9]+$/.test(raw)) return 0;
+    return Math.max(1, Math.min(pages.length, parseInt(raw, 10)));
+  }
+  function sync() {
+    var hash = '#' + current();
+    if (location.hash !== hash) history.replaceState(history.state, '', hash);
+  }
+  function open(n) {
+    jumping = true;
+    press('Home');
+    // Home shows page 1 complete, so step back to before its first step.
+    if (n === 1) for (var s = pages[0].querySelectorAll('[data-osd-step]').length; s > 0; s--) press('ArrowLeft');
+    for (var k = 0; current() < n && k < maxPresses; k++) press('ArrowRight');
+    jumping = false;
+    sync();
+  }
+  window.addEventListener('keydown', function () {
+    if (!jumping) sync();
+  });
+  window.addEventListener('hashchange', function () {
+    var n = wanted();
+    if (n) open(n);
+    else sync();
+  });
+  var n = wanted();
+  if (n) open(n);
+})();
+</script>
+<!-- page-links:end -->
 </body>
 </html>

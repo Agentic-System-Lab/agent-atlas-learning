@@ -39,6 +39,8 @@ open-slide 匯出的播放器只認鍵盤，所以 `finalize-export.mjs` 也會�
 
 同一段也會加上 `-webkit-text-size-adjust: 100%`。匯出的樣式表只留下沒有前綴的 `text-size-adjust`，iPhone 的瀏覽器不認，橫放時會自動把段落文字放大約兩成，第 29 頁推導面板這種固定高度的框就會被撐破。加上這行之後，字級會維持投影片裡設定的大小。
 
+另外會再加一段讓每一頁都有自己的網址：`slides.html#29` 會打開第 29 頁、還沒開始逐步顯示的狀態，跟從第 28 頁按 → 進來一樣；換頁時用 `history.replaceState` 把網址列換成目前的頁碼，所以網址列隨時是這一頁的連結，上一頁按鈕也不會塞滿每一頁的紀錄。直接改網址列的 `#頁碼` 也會跳過去。匯出的播放器不公開目前在第幾頁，所以這段程式跟觸控換頁一樣，靠送出播放器本來就認得的按鍵來換頁：先按 Home 回到第 1 頁，再一直按 → 直到抵達那一頁。對已經處理過的檔案再跑一次，也只會換掉舊的那段。
+
 ## 用 coding agent 修改
 
 open-slide 附帶給 coding agent 用的 skills（`create-slide`、`slide-authoring` 等），記錄了畫布尺寸、版面與講者備註的寫法。這些檔案沒有放進 git，需要時在這個資料夾執行 `npm run sync:skills`，會產生 `.agents/` 和 `.claude/`（已列在 `.gitignore`）。
