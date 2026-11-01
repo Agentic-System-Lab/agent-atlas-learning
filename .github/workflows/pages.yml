@@ -28,6 +28,15 @@ jobs:
           cache-dependency-path: .github/pages/package-lock.json
       - run: npm ci
         working-directory: .github/pages
+      # The meeting link stays in the repo's README but isn't published on the public site.
+      # Fail instead of deploying if the README wording changes and the link is left behind.
+      - name: Remove the Google Meet link from README
+        run: |
+          sed -i '/線上聚會.*Google Meet/d' README.md
+          if grep -n 'meet\.google\.com' README.md; then
+            echo "::error file=README.md::README.md still contains a Google Meet link; update the sed pattern in .github/workflows/pages.yml"
+            exit 1
+          fi
       - run: node .github/pages/build.mjs _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
