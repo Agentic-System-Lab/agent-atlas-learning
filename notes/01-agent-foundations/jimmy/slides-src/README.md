@@ -37,6 +37,8 @@ npm run dev
 
 open-slide 匯出的播放器只認鍵盤，所以 `finalize-export.mjs` 也會加一小段觸控換頁的程式：點右半邊或往左滑等於按 →，點左半邊或往右滑等於按 ←，逐步顯示的頁面一樣一次走一步。點連結會照常打開；畫面放大時不換頁，方便拖動。這段程式只聽觸控事件，電腦上的鍵盤操作不受影響，滑鼠點擊也一樣不會換頁。對已經處理過的檔案再跑一次，會換掉舊的那段，不會重複加。
 
+同一段也會加上 `-webkit-text-size-adjust: 100%`。匯出的樣式表只留下沒有前綴的 `text-size-adjust`，iPhone 的瀏覽器不認，橫放時會自動把段落文字放大約兩成，第 29 頁推導面板這種固定高度的框就會被撐破。加上這行之後，字級會維持投影片裡設定的大小。
+
 ## 用 coding agent 修改
 
 open-slide 附帶給 coding agent 用的 skills（`create-slide`、`slide-authoring` 等），記錄了畫布尺寸、版面與講者備註的寫法。這些檔案沒有放進 git，需要時在這個資料夾執行 `npm run sync:skills`，會產生 `.agents/` 和 `.claude/`（已列在 `.gitignore`）。

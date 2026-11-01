@@ -12,6 +12,11 @@
 // arrow keys the player already handles (see touchNav below). Running this on
 // its own output replaces that script instead of adding a second copy.
 //
+// The same block also turns off text autosizing in mobile WebKit. The exported
+// stylesheet only keeps the unprefixed text-size-adjust, which iOS ignores, so
+// an iPhone held sideways enlarges paragraph text by about 20% and pushes it
+// out of fixed-height boxes such as the page 29 math panel.
+//
 // Usage: node finalize-export.mjs <exported.html> <output.html>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,8 +34,9 @@ const imageTypes = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/
 // <Step>s reveal one step per tap exactly as they do with the keyboard. Taps on links
 // are left alone, and nothing happens while the page is pinch-zoomed, so a one-finger
 // drag still pans. touch-action: manipulation stops quick taps from zooming the page.
+// -webkit-text-size-adjust keeps every font at the size the slide sets.
 const touchNav = `<!-- touch-nav:start -->
-<style>html, body { touch-action: manipulation; }</style>
+<style>html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }</style>
 <script>
 (function () {
   var start = null;
