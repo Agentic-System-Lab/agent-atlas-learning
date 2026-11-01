@@ -3,7 +3,7 @@
 - 單元：Agent 基礎與LLM 系統觀
 - 導讀：Jimmy
 - 參考來源：[課程網站](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
-- 討論錄影：[錄影連結]()
+- 討論錄影：[錄影連結](https://drive.google.com/file/d/1pMEUttFVeuX6BM5Z0HV2Js-wByNce5E_/view?usp=sharing)
 
 ## 討論重點
 
