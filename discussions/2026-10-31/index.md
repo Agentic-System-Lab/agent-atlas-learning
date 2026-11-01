@@ -23,7 +23,7 @@
 
 ## 決議事項
 
-- 使用Discord作為線下討論: https://discord.gg/fHV4CbzX46
+- 使用Discord作為線下討論
 - 使用github CI flow去隱藏Google Meet連結
 - 在Discord貼出未來會議時程並自己認領讀書會導讀人，可以多人一組
 
