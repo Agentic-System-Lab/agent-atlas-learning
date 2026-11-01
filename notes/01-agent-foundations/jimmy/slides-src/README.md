@@ -4,10 +4,10 @@
 
 ## 檔案
 
-- `slides/unit-01-agent-foundations/index.tsx`：50 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`。第 37 頁每按一次 → 走一拍：`turnBeats` 列出每一拍亮哪一格、哪段箭頭、哪些檔案，第 k 拍的字幕包在第 k 個 `<Step>` 裡，`turnCss` 用 open-slide 標在 step 上的 `data-osd-step` 判斷走到哪一拍，只用 CSS；縮圖、總覽和編輯模式裡只顯示靜態的圖
+- `slides/unit-01-agent-foundations/index.tsx`：51 頁投影片，每一頁的講者備註和時間點寫在檔案最後的 `notes`。第 38 頁每按一次 → 走一拍：`turnBeats` 列出每一拍亮哪一格、哪段箭頭、哪些檔案，第 k 拍的字幕包在第 k 個 `<Step>` 裡，`turnCss` 用 open-slide 標在 step 上的 `data-osd-step` 判斷走到哪一拍，只用 CSS；縮圖、總覽和編輯模式裡只顯示靜態的圖
 - `slides/unit-01-agent-foundations/assets/`：投影片用到的兩張圖片
   - `aima-cover.jpg`：第 11 頁 AIMA 第四版的封面，取自 [AIMA 官網](https://aima.cs.berkeley.edu/)的 `cover.jpg`，縮小到 315×400
-  - `agent-loop-visualizer.png`：第 36 頁 Agent Loop 可視化的截圖，取自[專案](https://github.com/Agentic-System-Lab/agent-loop-visualizer)的 `docs/screenshot-zh.png`
+  - `agent-loop-visualizer.png`：第 37 頁 Agent Loop 可視化的截圖，取自[專案](https://github.com/Agentic-System-Lab/agent-loop-visualizer)的 `docs/screenshot-zh.png`
 - `finalize-export.mjs`：把 open-slide 匯出的 HTML 整理成單一檔案，見下面「重新產生 slides.html」
 - `package.json`、`package-lock.json`、`tsconfig.json`、`open-slide.config.ts`：open-slide 工作區設定
 
@@ -21,7 +21,7 @@ npm ci             # 第一次才需要
 npm run dev
 ```
 
-打開終端機顯示的網址，點進「Agent 基礎與 LLM 系統觀」。存檔後畫面會自動更新。按 `F` 全螢幕播放；presenter mode 會顯示講者備註、下一頁預覽和計時器。第 15、21、37 頁是一步一步揭露的，只有從前一頁按 → 進來才會從第一步開始；停在這幾頁直接按 `F`，或從別頁跳過來，會一次全部顯示。所以要從第 37 頁開始講的話，先停在第 36 頁按 `F`，再按 →。
+打開終端機顯示的網址，點進「Agent 基礎與 LLM 系統觀」。存檔後畫面會自動更新。按 `F` 全螢幕播放；presenter mode 會顯示講者備註、下一頁預覽和計時器。第 15、21、29、38 頁是一步一步揭露的，只有從前一頁按 → 進來才會從第一步開始；停在這幾頁直接按 `F`，或從別頁跳過來，會一次全部顯示。所以要從第 38 頁開始講的話，先停在第 37 頁按 `F`，再按 →。
 
 ## 重新產生 slides.html
 

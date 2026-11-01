@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>畫出你的小型助理</title>
+<meta name="description" content="Agent Atlas 單元 01 小練習：寫下小型助理的輸入、工具、環境、停止條件與回饋，即時畫成 agent loop 示意圖。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='none' stroke='%23b73d23' stroke-width='9' stroke-dasharray='16 12'/><circle cx='50' cy='50' r='11' fill='%23b73d23'/></svg>">
+<style>
+  :root {
+    --bg: #f4f0e6;
+    --text: #18212b;
+    --accent: #b73d23;
+    --card: #fbf9f3;
+    --sunk: #ece6d8;
+    --ink2: #414c58;
+    --muted: #636b76;
+    --line: #d8d0bf;
+    --ring: #cdc2ab;
+    --teal: #286f60;
+    --blue: #3d5c9a;
+    --orange: #a0561f;
+    --placeholder: #706d66;
+    --font: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  a { color: var(--accent); }
+  .page { max-width: 1440px; margin: 0 auto; padding: 28px 32px 48px; }
+
+  /* ---------- masthead ---------- */
+  .back {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .back:hover { color: var(--accent); }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .masthead .eyebrow { margin-top: 18px; }
+  h1 {
+    margin: 6px 0 0;
+    font-size: clamp(30px, 4.2vw, 46px);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .lede { margin: 10px 0 0; max-width: 50em; color: var(--ink2); font-size: 17px; text-wrap: pretty; }
+
+  /* ---------- edit view ---------- */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr);
+    gap: 32px;
+    margin-top: 28px;
+    align-items: start;
+  }
+  .form { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+  .starter {
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: var(--sunk);
+  }
+  .starter-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  .link-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .topic {
+    padding: 5px 12px;
+    border: 1.5px solid var(--ring);
+    border-radius: 999px;
+    background: var(--card);
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .topic:hover { border-color: var(--text); }
+  .topic[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .topic-hint {
+    position: relative;
+    margin-top: 12px;
+    padding: 12px 40px 12px 14px;
+    border-left: 5px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    background: var(--card);
+    font-size: 15px;
+  }
+  .topic-hint p { margin: 0; }
+  .topic-hint .think { margin-top: 4px; color: var(--teal); font-weight: 700; }
+  .topic-hint .close {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    font-size: 18px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .topic-hint .close:hover { background: var(--sunk); color: var(--text); }
+
+  .field {
+    --c: var(--text);
+    padding: 12px 16px 16px;
+    border: 2px solid var(--line);
+    border-top: 6px solid var(--c);
+    border-radius: 16px;
+    background: var(--card);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field:focus-within {
+    border-color: var(--c);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 16%, transparent);
+  }
+  .field-name { border-top-width: 2px; }
+  .field-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 8px; }
+  .tag { font-size: 18px; font-weight: 800; color: var(--c); letter-spacing: 0.04em; }
+  .q { font-size: 15px; color: var(--muted); }
+  .sub { display: flex; align-items: baseline; gap: 10px; margin: 10px 0 6px; font-size: 14px; color: var(--muted); }
+  .pill {
+    flex-shrink: 0;
+    padding: 1px 10px;
+    border-radius: 999px;
+    background: var(--sunk);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink2);
+  }
+  textarea, input[type="text"] {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fffdf8;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  textarea { min-height: 50px; resize: vertical; overflow: hidden; }
+  textarea::placeholder, input::placeholder { color: var(--placeholder); opacity: 1; }
+  textarea:focus, input[type="text"]:focus { outline: none; border-color: var(--c); }
+
+  .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 4px; }
+  .btn {
+    padding: 10px 18px;
+    border: 2px solid var(--text);
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .btn:hover { background: var(--text); color: var(--bg); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #9c321c; border-color: #9c321c; }
+  .btn.quiet { border-color: transparent; color: var(--muted); }
+  .btn.quiet:hover { background: var(--sunk); color: var(--text); }
+  .btn:focus-visible, .topic:focus-visible, .link-btn:focus-visible, .back:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset: 2px;
+  }
+  .kbd { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .fine { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .preview { position: sticky; top: 16px; min-width: 0; }
+  .preview-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 10px; }
+  .preview-head .hint { font-size: 14px; color: var(--muted); }
+  .diagram-box {
+    overflow: auto;
+    border: 2px solid var(--line);
+    border-radius: 18px;
+    background: var(--bg);
+  }
+  .diagram-box svg { display: block; width: 100%; height: auto; }
+  .preview .diagram-box svg { max-height: calc(100vh - 190px); }
+  .scroll-hint { display: none; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+
+  /* diagram interaction (page CSS only, not part of the exported image) */
+  .diagram [data-hl] { transition: opacity 0.2s; }
+  .diagram.has-focus [data-hl]:not(.is-active) { opacity: 0.38; }
+  .diagram .card.is-active .card-bg { stroke: var(--c); stroke-width: 3.5; stroke-dasharray: none; }
+  .diagram .node.is-active .node-bg { stroke-width: 4; }
+  .diagram .arcs path { animation: flow 1.6s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -38; } }
+  @media (prefers-reduced-motion: reduce) {
+    .diagram .arcs path { animation: none; }
+  }
+
+  .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .checks li { display: grid; grid-template-columns: 22px 1fr; gap: 0 8px; font-size: 15px; }
+  .checks .icon { font-weight: 800; color: var(--muted); text-align: center; }
+  .checks .ok .icon { color: var(--teal); }
+  .checks .ok .title { color: var(--text); }
+  .checks .title { font-weight: 700; color: var(--ink2); }
+  .checks .why { grid-column: 2; font-size: 14px; color: var(--muted); }
+  .checks.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; margin-top: 12px; }
+  .checks.compact .why { display: none; }
+
+  /* ---------- result view ---------- */
+  .result { margin-top: 28px; }
+  .result-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; max-width: 1240px; margin-bottom: 16px; }
+  .result-bar .spacer { flex: 1; }
+  .status { min-height: 1.5em; font-size: 14px; font-weight: 700; color: var(--teal); }
+  .result .diagram-box { max-width: 1240px; }
+  .result-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 24px;
+    max-width: 1240px;
+    margin-top: 24px;
+    align-items: start;
+  }
+  .summary {
+    padding: 26px 30px 28px;
+    border: 2px solid var(--line);
+    border-top: 8px solid var(--teal);
+    border-radius: 18px;
+    background: var(--card);
+  }
+  .summary .eyebrow { color: var(--teal); }
+  .summary h2 { margin: 6px 0 0; font-size: 28px; font-weight: 800; line-height: 1.3; }
+  .summary dl { margin: 12px 0 0; }
+  .summary .row { display: grid; grid-template-columns: 5.5em 1fr; gap: 12px; padding: 12px 0; border-top: 1.5px solid var(--line); }
+  .summary dt { font-size: 17px; font-weight: 800; color: var(--c); }
+  .summary dd { margin: 0; font-size: 17px; color: var(--ink2); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .summary dd.empty, .summary .empty { color: var(--placeholder); }
+  .summary .stop-line { display: flex; gap: 10px; align-items: baseline; }
+  .summary .stop-line + .stop-line { margin-top: 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 1px 10px;
+    border-radius: 8px;
+    background: rgba(160, 86, 31, 0.1);
+    font-family: var(--mono);
+    font-size: 15px;
+    color: var(--text);
+  }
+  .review {
+    padding: 22px 24px 24px;
+    border-radius: 18px;
+    background: var(--sunk);
+  }
+  .review h3 { margin: 0 0 10px; font-size: 17px; font-weight: 800; }
+  .review h3 + .checks, .review h3 + .think { margin-top: 0; }
+  .review .think-head { margin-top: 22px; }
+  .think { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; font-size: 15px; color: var(--ink2); }
+  .think b { color: var(--text); }
+
+  .page-foot { margin-top: 40px; padding-top: 16px; border-top: 2px solid var(--line); font-size: 13px; color: var(--muted); }
+  .page-foot p { margin: 0; }
+
+  @media (max-width: 1000px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .preview { position: static; }
+    .preview .diagram-box svg { max-height: none; }
+    .result-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 760px) {
+    .page { padding: 20px 16px 40px; }
+    .diagram-box svg { min-width: 720px; }
+    .scroll-hint { display: block; }
+    .checks.compact { grid-template-columns: minmax(0, 1fr); }
+    .summary { padding: 20px 18px 22px; }
+    .summary .row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .result-bar .spacer { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <a class="back" href="slides.html">← 回到導讀投影片</a>
+    <div class="eyebrow">AGENT ATLAS · 單元 01 · 小練習 10 分鐘</div>
+    <h1>畫出你的小型助理</h1>
+    <p class="lede">挑一個你想做的助理，寫下五件事：輸入、工具、環境、停止條件、回饋。旁邊的 agent loop 會跟著你寫的內容更新；寫完按「生成結果」，可以下載圖片、複製成 Markdown 貼進筆記，或複製連結分享給大家。</p>
+  </header>
+
+  <section id="edit" class="workspace" aria-label="撰寫">
+    <form id="form" class="form" autocomplete="off" novalidate>
+      <div class="starter">
+        <div class="starter-head">
+          <span>沒有想法？從投影片的題目挑一個</span>
+          <button type="button" class="link-btn" id="load-example">看範例：整合專題的研究助理</button>
+        </div>
+        <div class="topics" id="topics" role="group" aria-label="題目範例"></div>
+        <div class="topic-hint" id="topic-hint" hidden>
+          <p id="topic-scene"></p>
+          <p class="think" id="topic-think"></p>
+          <button type="button" class="close" id="topic-close" aria-label="收起題目說明">×</button>
+        </div>
+      </div>
+
+      <div class="field field-name">
+        <div class="field-head"><label class="tag" for="f-name">助理名稱</label></div>
+        <input type="text" id="f-name" maxlength="40" placeholder="例如：會議紀錄助理">
+      </div>
+
+      <div class="field" style="--c: var(--blue)" data-key="input">
+        <div class="field-head">
+          <label class="tag" for="f-input">輸入</label>
+          <span class="q">使用者給它什麼？</span>
+        </div>
+        <textarea id="f-input" rows="2" maxlength="400" placeholder="例如：會議逐字稿，加上與會者名單"></textarea>
+      </div>
+
+      <div class="field" style="--c: var(--orange)" data-key="tools">
+        <div class="field-head">
+          <label class="tag" for="f-tools">工具</label>
+          <span class="q">它能採取哪些行動？</span>
+        </div>
+        <textarea id="f-tools" rows="2" maxlength="400" placeholder="用頓號或逗號分開，例如：read_transcript、send_email"></textarea>
+      </div>
+
+      <div class="field" style="--c: var(--text)" data-key="env">
+        <div class="field-head">
+          <label class="tag" for="f-env">環境</label>
+          <span class="q">行動會改變什麼？它觀察得到什麼？</span>
+        </div>
+        <textarea id="f-env" rows="2" maxlength="400" placeholder="例如：雲端硬碟裡的逐字稿、公司信箱"></textarea>
+      </div>
+
+      <div class="field" style="--c: var(--accent)" data-key="stop">
+        <div class="field-head">
+          <span class="tag">停止條件</span>
+          <span class="q">什麼時候算完成？什麼時候該放棄或求助？</span>
+        </div>
+        <label class="sub" for="f-done"><span class="pill">完成</span>成功的出口</label>
+        <textarea id="f-done" rows="2" maxlength="400" placeholder="例如：每個決議和待辦都對得上逐字稿"></textarea>
+        <label class="sub" for="f-giveup"><span class="pill">放棄或求助</span>卡住、超過上限、需要人判斷的時候</label>
+        <textarea id="f-giveup" rows="2" maxlength="400" placeholder="例如：找不到待辦的負責人，或超過 10 次工具呼叫，就停下來問我"></textarea>
+      </div>
+
+      <div class="field" style="--c: var(--teal)" data-key="feedback">
+        <div class="field-head">
+          <label class="tag" for="f-feedback">回饋</label>
+          <span class="q">怎麼知道它做得好不好？</span>
+        </div>
+        <textarea id="f-feedback" rows="2" maxlength="400" placeholder="例如：與會者回報漏掉的待辦；每週抽查 2 份紀錄"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn primary">生成結果 →</button>
+        <button type="button" class="btn quiet" id="clear">清空</button>
+        <span class="kbd">⌘／Ctrl + Enter 也可以生成</span>
+      </div>
+      <p class="fine">寫的內容只存在這個瀏覽器裡，不會上傳；按「複製分享連結」時，內容會放進連結裡。</p>
+    </form>
+
+    <aside class="preview" aria-label="即時預覽">
+      <div class="preview-head">
+        <span class="eyebrow">即時預覽</span>
+        <span class="hint">點左邊的欄位，圖上對應的區塊會亮起來</span>
+      </div>
+      <p class="scroll-hint">圖比較寬，可以左右滑動看完整的圖。</p>
+      <div class="diagram-box" id="live"></div>
+      <ul class="checks compact" id="live-checks" aria-label="檢查清單"></ul>
+    </aside>
+  </section>
+
+  <section id="result" class="result" aria-label="結果" hidden>
+    <div class="result-bar">
+      <button type="button" class="btn" id="back">← 回去修改</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn primary" id="download">下載圖片</button>
+      <button type="button" class="btn" id="copy-md">複製 Markdown</button>
+      <button type="button" class="btn" id="copy-link">複製分享連結</button>
+      <span class="status" id="status" role="status" aria-live="polite"></span>
+    </div>
+    <p class="scroll-hint">圖比較寬，可以左右滑動看完整的圖；下載圖片可以看完整版。</p>
+    <div class="diagram-box" id="final"></div>
+    <div class="result-grid">
+      <article class="summary">
+        <div class="eyebrow">我的小型助理</div>
+        <h2 id="sum-title"></h2>
+        <dl id="sum-list"></dl>
+      </article>
+      <aside class="review">
+        <h3>檢查一下</h3>
+        <ul class="checks" id="final-checks"></ul>
+        <h3 class="think-head">分享前想一想</h3>
+        <ul class="think" id="think"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="page-foot">
+    <p>題目和研究助理範例取自<a href="slides.html">導讀投影片</a>第 22–23 頁（AI 協助示範），圖的畫法對照第 14 頁「Agent＝模型在迴圈裡」。這個頁面用 Claude Code 協助製作。</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- content ---------- */
+  const EXAMPLE = {
+    name: '整合專題的研究助理',
+    input: '一個研究問題，加上時間與花費上限',
+    tools: 'web_search、fetch_page、read_pdf、write_note',
+    env: '網路、論文 PDF、自己的筆記資料夾',
+    done: '每個主張都有來源',
+    giveup: '超過 20 次工具呼叫；或連續 3 次查無新資料就回報',
+    feedback: '引用能點開查證；人工抽查 3 個主張',
+  };
+  const TOPICS = [
+    { title: '會議紀錄助理', scene: '讀會議逐字稿，整理出決議與待辦，寄給與會者。', think: '寄出前要不要先問你？待辦寫錯了怎麼發現？' },
+    { title: '發票報帳助理', scene: '從信箱找出電子發票，填好公司的報帳表。', think: '金額或統編對不上時，該停下來問誰？' },
+    { title: '論文追蹤助理', scene: '每天從 arXiv 挑出和研究主題相關的新論文，各寫三句摘要。', think: '「相關」怎麼判斷？回饋從哪裡來？' },
+    { title: 'PR 審查助理', scene: '讀 PR 的 diff、跑測試，留下審查意見。', think: '測試是現成的回饋；它可以自己按 approve 嗎？' },
+    { title: '旅遊規劃助理', scene: '給日期和預算，查交通與住宿，排出行程。', think: '找到合適的房間，可以直接下訂嗎？' },
+    { title: '讀書會出題助理', scene: '讀這週的投影片，出 5 題測驗，附答案與出處。', think: '怎麼確認題目和答案都對得上原文？' },
+  ];
+  const FIELDS = ['name', 'input', 'tools', 'env', 'done', 'giveup', 'feedback'];
+  const STORE_KEY = 'agent-atlas.u01.draw-your-assistant.v1';
+
+  /* ---------- diagram constants (match slides palette) ---------- */
+  const FONT = '"PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif';
+  const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+  const C = {
+    bg: '#f4f0e6', text: '#18212b', accent: '#b73d23', card: '#fbf9f3', sunk: '#ece6d8',
+    ink2: '#414c58', muted: '#636b76', line: '#d8d0bf', ring: '#cdc2ab',
+    teal: '#286f60', blue: '#3d5c9a', orange: '#a0561f',
+  };
+  const COLOR = { input: C.blue, tools: C.orange, env: C.text, stop: C.accent, feedback: C.teal };
+  const G = {
+    W: 1200, CX: 600, R: 180, NW: 172, NH: 58,
+    COL: 280, LX: 20, RX: 900, STOP_W: 400, ENV_W: 520,
+    BODY: 21, LH: 30, PAD: 18, CTX_R: 84,
+  };
+  const BODY_FONT = `400 ${G.BODY}px ${FONT}`;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  /* ---------- state ---------- */
+  const blank = () => ({ name: '', input: '', tools: '', env: '', done: '', giveup: '', feedback: '', topic: null });
+  let state = blank();
+  let activeKey = null;
+
+  const $ = (id) => document.getElementById(id);
+  const inputs = Object.fromEntries(FIELDS.map((k) => [k, $(`f-${k}`)]));
+  const form = $('form');
+
+  function sanitize(obj) {
+    const s = blank();
+    if (!obj || typeof obj !== 'object') return s;
+    for (const k of FIELDS) s[k] = typeof obj[k] === 'string' ? obj[k].slice(0, 400) : '';
+    s.name = s.name.slice(0, 40);
+    s.topic = Number.isInteger(obj.topic) && obj.topic >= 0 && obj.topic < TOPICS.length ? obj.topic : null;
+    return s;
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      return raw ? sanitize(JSON.parse(raw)) : null;
+    } catch (e) { return null; }
+  }
+  function encodeState(obj) {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeState(str) {
+    let s = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
+    return sanitize(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+  function fromHash() {
+    const m = location.hash.match(/^#a=([A-Za-z0-9_-]+)$/);
+    if (!m) return null;
+    try { return decodeState(m[1]); } catch (e) { return null; }
+  }
+  function clearHash() {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  const parseTools = (s) => s.split(/[、,，;；\n]+/).map((t) => t.trim()).filter(Boolean);
+  const isEmpty = (s) => !s.trim();
+  const displayName = () => state.name.trim() || '我的小型助理';
+
+  /* ---------- text measuring & wrapping ---------- */
+  const mctx = document.createElement('canvas').getContext('2d');
+  const measure = (s, font) => { mctx.font = font; return mctx.measureText(s).width; };
+  const NO_LINE_START = /^[，。、；：！？）」』】〉》,.;:!?)\]}…]/;
+
+  function wrap(text, maxW, font, maxLines) {
+    const out = [];
+    for (const para of String(text).split(/\n+/)) {
+      const toks = para.match(/[A-Za-z0-9_\-.\/:@#%&+=~'"]+|\s+|[\s\S]/gu) || [];
+      let line = '';
+      const flush = () => { if (line.trim()) out.push(line.trim()); line = ''; };
+      for (const tok of toks) {
+        if (/^\s+$/.test(tok)) { if (line) line += ' '; continue; }
+        if (measure(line + tok, font) <= maxW || (line && NO_LINE_START.test(tok))) { line += tok; continue; }
+        flush();
+        if (measure(tok, font) <= maxW) { line = tok; continue; }
+        for (const ch of tok) {
+          if (line && measure(line + ch, font) > maxW) flush();
+          line += ch;
+        }
+      }
+      flush();
+    }
+    if (maxLines && out.length > maxLines) {
+      out.length = maxLines;
+      let last = Array.from(out[maxLines - 1]);
+      while (last.length && measure(last.join('') + '…', font) > maxW) last.pop();
+      out[maxLines - 1] = last.join('') + '…';
+    }
+    return out.length ? out : [''];
+  }
+  function fit(s, maxW, font) {
+    if (measure(s, font) <= maxW) return s;
+    const t = Array.from(s);
+    while (t.length && measure(t.join('') + '…', font) > maxW) t.pop();
+    return t.join('') + '…';
+  }
+
+  /* ---------- svg helpers ---------- */
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) if (v != null) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function txt(parent, x, y, s, attrs) {
+    const t = el('text', { x, y, ...attrs }, parent);
+    t.textContent = s;
+    return t;
+  }
+  function frame(g, x, y, w, h, color, filled, clipId) {
+    const clip = el('clipPath', { id: clipId }, g);
+    el('rect', { x, y, width: w, height: h, rx: 14 }, clip);
+    el('rect', {
+      class: 'card-bg', x, y, width: w, height: h, rx: 14, fill: C.card,
+      stroke: filled ? C.line : C.ring, 'stroke-width': 2, 'stroke-dasharray': filled ? null : '7 6',
+    }, g);
+    el('rect', { x, y, width: w, height: 7, fill: color, opacity: filled ? 1 : 0.5, 'clip-path': `url(#${clipId})` }, g);
+  }
+  function cardLabel(g, x, y, s, color) {
+    txt(g, x, y, s, { fill: color, 'font-size': 17, 'font-weight': 700, 'letter-spacing': '0.08em' });
+  }
+  function bodyLines(g, x, y, lines, filled) {
+    const t = el('text', { x, y, fill: filled ? C.text : C.muted, 'font-size': G.BODY }, g);
+    lines.forEach((l, i) => {
+      const span = el('tspan', { x, dy: i ? G.LH : 0 }, t);
+      span.textContent = l;
+    });
+  }
+  function pill(g, x, y, s) {
+    const font = `700 16px ${FONT}`;
+    const w = measure(s, font) + 24;
+    el('rect', { x, y, width: w, height: 30, rx: 15, fill: C.sunk }, g);
+    txt(g, x + 12, y + 21, s, { 'font-size': 16, 'font-weight': 700, fill: C.ink2 });
+  }
+
+  /* ---------- cards: measure first, draw later ---------- */
+  function textCard(key, label, value, placeholder, w, maxLines) {
+    const filled = !isEmpty(value);
+    const lines = wrap(filled ? value.trim() : placeholder, w - 2 * G.PAD, BODY_FONT, maxLines);
+    const h = 72 + (lines.length - 1) * G.LH + 22;
+    return {
+      w, h,
+      draw(svg, x, y, uid) {
+        const g = el('g', { class: 'card', 'data-hl': key, style: `--c:${COLOR[key]}` }, svg);
+        frame(g, x, y, w, h, COLOR[key], filled, `${uid}-clip-${key}`);
+        cardLabel(g, x + G.PAD, y + 38, label, COLOR[key]);
+        bodyLines(g, x + G.PAD, y + 72, lines, filled);
+      },
+    };
+  }
+
+  function toolsCard(list, w) {
+    if (!list.length) return textCard('tools', '工具', '', '它能採取哪些行動？', w, 3);
+    const font = `600 17px ${MONO}`;
+    const inner = w - 2 * G.PAD, chipH = 34, gap = 8, padX = 12, maxRows = 7;
+    const chips = [];
+    let x = 0, row = 0, i = 0;
+    for (; i < list.length; i++) {
+      const t = fit(list[i], inner - 2 * padX, font);
+      const cw = Math.min(inner, measure(t, font) + 2 * padX);
+      if (x && x + cw > inner) { row += 1; x = 0; }
+      if (row >= maxRows) break;
+      chips.push({ t, x, row, w: cw });
+      x += cw + gap;
+    }
+    if (i < list.length) {
+      const last = chips.pop();
+      const t = `+${list.length - chips.length}`;
+      chips.push({ t, x: last.x, row: last.row, w: measure(t, font) + 2 * padX });
+    }
+    const rows = chips[chips.length - 1].row + 1;
+    const h = 54 + rows * chipH + (rows - 1) * gap + 20;
+    return {
+      w, h,
+      draw(svg, x0, y0, uid) {
+        const g = el('g', { class: 'card', 'data-hl': 'tools', style: `--c:${COLOR.tools}` }, svg);
+        frame(g, x0, y0, w, h, COLOR.tools, true, `${uid}-clip-tools`);
+        cardLabel(g, x0 + G.PAD, y0 + 38, '工具', COLOR.tools);
+        for (const chip of chips) {
+          const cx = x0 + G.PAD + chip.x, cy = y0 + 54 + chip.row * (chipH + gap);
+          el('rect', { x: cx, y: cy, width: chip.w, height: chipH, rx: 9, fill: 'rgba(160, 86, 31, 0.11)' }, g);
+          txt(g, cx + padX, cy + 23, chip.t, { 'font-family': MONO, 'font-size': 17, 'font-weight': 600, fill: C.text });
+        }
+      },
+    };
+  }
+
+  function stopCard(done, giveup, w) {
+    const inner = w - 2 * G.PAD;
+    const dFilled = !isEmpty(done), gFilled = !isEmpty(giveup);
+    const dLines = wrap(dFilled ? done.trim() : '什麼時候算完成？', inner, BODY_FONT, 3);
+    const gLines = wrap(gFilled ? giveup.trim() : '什麼時候該放棄或求助？', inner, BODY_FONT, 3);
+    const p1 = 52;
+    const l1 = p1 + 58;
+    const p2 = l1 + (dLines.length - 1) * G.LH + 22;
+    const l2 = p2 + 58;
+    const h = l2 + (gLines.length - 1) * G.LH + 22;
+    return {
+      w, h,
+      draw(svg, x, y, uid) {
+        const g = el('g', { class: 'card', 'data-hl': 'stop', style: `--c:${COLOR.stop}` }, svg);
+        frame(g, x, y, w, h, COLOR.stop, dFilled || gFilled, `${uid}-clip-stop`);
+        cardLabel(g, x + G.PAD, y + 38, '停止條件', COLOR.stop);
+        pill(g, x + G.PAD, y + p1, '完成');
+        bodyLines(g, x + G.PAD, y + l1, dLines, dFilled);
+        pill(g, x + G.PAD, y + p2, '放棄或求助');
+        bodyLines(g, x + G.PAD, y + l2, gLines, gFilled);
+      },
+    };
+  }
+
+  /* ---------- the loop (same geometry idea as slide 14) ---------- */
+  function markers(svg, uid) {
+    const defs = el('defs', {}, svg);
+    for (const [suffix, color] of [['a', C.accent], ['k', C.text]]) {
+      const m = el('marker', {
+        id: `${uid}-${suffix}`, viewBox: '0 0 10 10', refX: 7, refY: 5,
+        markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse',
+      }, defs);
+      el('path', { d: 'M0,0 L10,5 L0,10 z', fill: color }, m);
+    }
+  }
+  function node(svg, x, y, label, hot, key) {
+    const g = el('g', { class: 'node', 'data-hl': key }, svg);
+    el('rect', {
+      class: 'node-bg', x: x - G.NW / 2, y: y - G.NH / 2, width: G.NW, height: G.NH, rx: 14,
+      fill: hot ? C.accent : C.card, stroke: hot ? C.accent : C.text, 'stroke-width': 2,
+    }, g);
+    txt(g, x, y + 9, label, { 'text-anchor': 'middle', 'font-size': 24, 'font-weight': 700, fill: hot ? '#fff' : C.text });
+  }
+  function flow(svg, d, key, uid, label, lx, ly, anchor) {
+    const g = el('g', { class: 'flow', 'data-hl': key }, svg);
+    el('path', { d, fill: 'none', stroke: C.text, 'stroke-width': 2.5, 'marker-end': `url(#${uid}-k)` }, g);
+    if (label) txt(g, lx, ly, label, { 'text-anchor': anchor || 'start', 'font-size': 17, 'font-weight': 700, fill: C.ink2 });
+  }
+  function drawLoop(svg, cy, uid) {
+    const { CX, R, NW, NH } = G;
+    const pt = (deg) => {
+      const r = (deg * Math.PI) / 180;
+      return `${(CX + R * Math.sin(r)).toFixed(1)} ${(cy - R * Math.cos(r)).toFixed(1)}`;
+    };
+    const ctx = el('g', { class: 'node', 'data-hl': 'input' }, svg);
+    el('circle', { cx: CX, cy, r: G.CTX_R, fill: C.sunk }, ctx);
+    txt(ctx, CX, cy - 2, 'Context', { 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: C.text });
+    txt(ctx, CX, cy + 28, '任務＋歷史紀錄', { 'text-anchor': 'middle', 'font-size': 18, fill: C.muted });
+
+    const arcs = el('g', {
+      class: 'arcs', fill: 'none', stroke: C.accent, 'stroke-width': 3, 'stroke-dasharray': '10 9',
+      'marker-end': `url(#${uid}-a)`,
+    }, svg);
+    for (const a of [0, 90, 180, 270]) el('path', { d: `M ${pt(a + 35)} A ${R} ${R} 0 0 1 ${pt(a + 70)}` }, arcs);
+
+    node(svg, CX, cy - R, '模型推理', true, 'stop');
+    node(svg, CX + R, cy, 'Tool call', false, 'tools');
+    node(svg, CX, cy + R, 'Harness 執行', false, 'env');
+    node(svg, CX - R, cy, '觀察結果', false, 'env');
+    return { top: cy - R - NH / 2, toolRight: CX + R + NW / 2, harnessBottom: cy + R + NH / 2, obsBottom: cy + NH / 2 };
+  }
+
+  function buildDiagram(uid) {
+    const s = state;
+    const tools = parseTools(s.tools);
+    const inputC = textCard('input', '輸入', s.input, '使用者給它什麼？', G.COL, 4);
+    const fbC = textCard('feedback', '回饋', s.feedback, '怎麼知道它做得好不好？', G.COL, 5);
+    const stopC = stopCard(s.done, s.giveup, G.STOP_W);
+    const toolsC = toolsCard(tools, G.COL);
+    const envC = textCard('env', '環境', s.env, '行動會改變什麼？它觀察得到什麼？', G.ENV_W, 3);
+
+    const { W, CX, R, NH, LX, RX, COL, STOP_W, ENV_W } = G;
+    const y0 = 96;
+    const cy = y0 + stopC.h + 66 + NH / 2 + R;
+    const stopX = CX - STOP_W / 2;
+    const toolsY = Math.max(cy - toolsC.h / 2, y0 + fbC.h + 40);
+    const envX = CX - ENV_W / 2;
+    const envY = cy + R + NH / 2 + 66;
+    const H = Math.ceil(Math.max(envY + envC.h, toolsY + toolsC.h, y0 + inputC.h, y0 + fbC.h) + 52);
+
+    const svg = el('svg', {
+      xmlns: NS, viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+      'aria-labelledby': `${uid}-title`, class: 'diagram', 'font-family': FONT,
+    });
+    const title = el('title', { id: `${uid}-title` }, svg);
+    title.textContent = `${displayName()} 的 agent loop。輸入：${s.input || '未填'}；工具：${tools.join('、') || '未填'}；環境：${s.env || '未填'}；完成：${s.done || '未填'}；放棄或求助：${s.giveup || '未填'}；回饋：${s.feedback || '未填'}`;
+    el('rect', { x: 0, y: 0, width: W, height: H, fill: C.bg }, svg);
+    markers(svg, uid);
+
+    txt(svg, LX, 38, 'AGENT LOOP', { 'font-family': MONO, 'font-size': 14, 'font-weight': 700, 'letter-spacing': '0.14em', fill: C.accent });
+    txt(svg, LX, 76, fit(displayName(), W - 2 * LX, `800 30px ${FONT}`), {
+      'font-size': 30, 'font-weight': 800, fill: isEmpty(s.name) ? C.muted : C.text,
+    });
+
+    const loop = drawLoop(svg, cy, uid);
+
+    // 輸入 → context
+    const sx = LX + COL / 2, sy = y0 + inputC.h + 4;
+    const dx = CX - sx, dy = cy - sy, len = Math.hypot(dx, dy);
+    const ex = CX - (dx / len) * (G.CTX_R + 8), ey = cy - (dy / len) * (G.CTX_R + 8);
+    flow(svg, `M ${sx} ${sy} L ${ex.toFixed(1)} ${ey.toFixed(1)}`, 'input', uid);
+
+    // 模型推理 → 停止條件
+    const stopBottom = y0 + stopC.h;
+    flow(svg, `M ${CX} ${loop.top} L ${CX} ${stopBottom + 8}`, 'stop', uid, '停止條件成立', CX + 14, (loop.top + stopBottom) / 2 + 7);
+
+    // 停止條件 → 回饋
+    const ay = y0 + 40;
+    flow(svg, `M ${stopX + STOP_W} ${ay} L ${RX - 8} ${ay}`, 'feedback', uid, '回覆使用者', (stopX + STOP_W + RX) / 2, ay - 12, 'middle');
+
+    // Tool call ⋯ 工具
+    const tcy = Math.min(Math.max(cy, toolsY + 30), toolsY + toolsC.h - 30);
+    const tg = el('g', { class: 'flow', 'data-hl': 'tools' }, svg);
+    const td = tcy === cy ? `M ${loop.toolRight} ${cy} H ${RX}` : `M ${loop.toolRight} ${cy} H ${loop.toolRight + 16} V ${tcy} H ${RX}`;
+    el('path', { d: td, fill: 'none', stroke: C.orange, 'stroke-width': 2.5, 'stroke-dasharray': '2 6', 'stroke-linecap': 'round' }, tg);
+
+    // Harness → 環境 → 觀察結果
+    flow(svg, `M ${CX} ${loop.harnessBottom} L ${CX} ${envY - 8}`, 'env', uid, '行動', CX + 14, (loop.harnessBottom + envY) / 2 + 7);
+    const ox = CX - R - 40;
+    flow(svg, `M ${ox} ${envY} L ${ox} ${loop.obsBottom + 8}`, 'env', uid, '觀察', ox - 14, (envY + loop.obsBottom) / 2 + 40, 'end');
+
+    inputC.draw(svg, LX, y0, uid);
+    stopC.draw(svg, stopX, y0, uid);
+    fbC.draw(svg, RX, y0, uid);
+    toolsC.draw(svg, RX, toolsY, uid);
+    envC.draw(svg, envX, envY, uid);
+
+    txt(svg, W - LX, H - 20, 'Agent Atlas 單元 01 · 畫出你的小型助理', {
+      'text-anchor': 'end', 'font-family': MONO, 'font-size': 14, fill: C.muted,
+    });
+    return svg;
+  }
+
+  function renderDiagram(container) {
+    container.replaceChildren(buildDiagram(container.id));
+    applyHighlight();
+  }
+  function applyHighlight() {
+    for (const svg of document.querySelectorAll('svg.diagram')) {
+      svg.classList.toggle('has-focus', !!activeKey);
+      for (const n of svg.querySelectorAll('[data-hl]')) n.classList.toggle('is-active', n.dataset.hl === activeKey);
+    }
+  }
+
+  /* ---------- checks ---------- */
+  function getChecks() {
+    const s = state;
+    const has = {
+      輸入: !isEmpty(s.input), 工具: parseTools(s.tools).length > 0, 環境: !isEmpty(s.env),
+      停止條件: !isEmpty(s.done) || !isEmpty(s.giveup), 回饋: !isEmpty(s.feedback),
+    };
+    const missing = Object.keys(has).filter((k) => !has[k]);
+    const countable = /[0-9０-９]|[一二兩三四五六七八九十百千萬]+\s*(次|個|分鐘|小時|天|週|元|塊|輪|頁|步|篇|筆)/;
+    return [
+      { ok: !missing.length, title: `五件事都寫了（${5 - missing.length} / 5）`, why: missing.length ? `還缺：${missing.join('、')}` : '' },
+      { ok: !isEmpty(s.done), title: '有「完成」的出口', why: '寫下什麼時候算完成，它才知道何時該停。' },
+      { ok: !isEmpty(s.giveup), title: '有「放棄或求助」的出口', why: '只有成功的出口，卡住時它可能一直跑下去。' },
+      { ok: countable.test(s.giveup), title: '放棄條件數得出來', why: '寫上次數、時間或花費的上限，才判斷得了什麼時候該停。' },
+    ];
+  }
+  function renderChecks(ul) {
+    ul.replaceChildren();
+    for (const c of getChecks()) {
+      const li = document.createElement('li');
+      li.className = c.ok ? 'ok' : '';
+      const icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.textContent = c.ok ? '✓' : '○';
+      icon.setAttribute('aria-label', c.ok ? '已完成' : '還沒');
+      const title = document.createElement('span');
+      title.className = 'title';
+      title.textContent = c.title;
+      li.append(icon, title);
+      if (!c.ok && c.why) {
+        const why = document.createElement('span');
+        why.className = 'why';
+        why.textContent = c.why;
+        li.append(why);
+      }
+      ul.append(li);
+    }
+  }
+
+  /* ---------- topics ---------- */
+  function renderTopics() {
+    const wrapEl = $('topics');
+    wrapEl.replaceChildren();
+    TOPICS.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'topic';
+      b.textContent = t.title;
+      b.setAttribute('aria-pressed', String(state.topic === i));
+      b.addEventListener('click', () => pickTopic(i));
+      wrapEl.append(b);
+    });
+    const hint = $('topic-hint');
+    if (state.topic == null) { hint.hidden = true; return; }
+    const t = TOPICS[state.topic];
+    $('topic-scene').textContent = `${t.title}：${t.scene}`;
+    $('topic-think').textContent = `想一想：${t.think}`;
+    hint.hidden = false;
+  }
+  function pickTopic(i) {
+    if (state.topic === i) {
+      state.topic = null;
+    } else {
+      state.topic = i;
+      const known = ['', EXAMPLE.name, ...TOPICS.map((t) => t.title)];
+      if (known.includes(state.name.trim())) {
+        state.name = TOPICS[i].title;
+        inputs.name.value = state.name;
+      }
+    }
+    changed();
+    renderTopics();
+  }
+
+  /* ---------- form ---------- */
+  function autosize(t) {
+    if (t.tagName !== 'TEXTAREA') return;
+    t.style.height = 'auto';
+    t.style.height = `${t.scrollHeight + 3}px`;
+  }
+  function writeForm() {
+    for (const k of FIELDS) {
+      inputs[k].value = state[k];
+      autosize(inputs[k]);
+    }
+    renderTopics();
+  }
+  function hasContent() {
+    return ['input', 'tools', 'env', 'done', 'giveup', 'feedback'].some((k) => !isEmpty(state[k]));
+  }
+  function changed() {
+    clearHash();
+    save();
+    renderDiagram($('live'));
+    renderChecks($('live-checks'));
+  }
+
+  for (const k of FIELDS) {
+    const field = inputs[k];
+    const key = k === 'done' || k === 'giveup' ? 'stop' : k === 'name' ? null : k;
+    field.addEventListener('input', () => {
+      state[k] = field.value;
+      autosize(field);
+      changed();
+    });
+    field.addEventListener('focus', () => { activeKey = key; applyHighlight(); });
+    field.addEventListener('blur', () => { activeKey = null; applyHighlight(); });
+  }
+
+  $('load-example').addEventListener('click', () => {
+    if (hasContent() && !confirm('要用範例取代你目前寫的內容嗎？')) return;
+    state = { ...blank(), ...EXAMPLE };
+    writeForm();
+    changed();
+  });
+  $('clear').addEventListener('click', () => {
+    if (hasContent() && !confirm('要清空所有欄位嗎？')) return;
+    state = blank();
+    writeForm();
+    changed();
+    inputs.name.focus();
+  });
+  $('topic-close').addEventListener('click', () => {
+    state.topic = null;
+    changed();
+    renderTopics();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    show('result');
+  });
+  form.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      show('result');
+    } else if (e.key === 'Enter' && e.target === inputs.name) {
+      e.preventDefault();
+      inputs.input.focus();
+    }
+  });
+
+  /* ---------- result view ---------- */
+  function addRow(dl, label, color, fill) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.style.setProperty('--c', color);
+    const dt = document.createElement('dt');
+    dt.textContent = label;
+    const dd = document.createElement('dd');
+    fill(dd);
+    row.append(dt, dd);
+    dl.append(row);
+  }
+  function setText(node, value) {
+    if (isEmpty(value)) { node.textContent = '（還沒寫）'; node.classList.add('empty'); }
+    else node.textContent = value.trim();
+  }
+  function renderSummary() {
+    $('sum-title').textContent = displayName();
+    const dl = $('sum-list');
+    dl.replaceChildren();
+    addRow(dl, '輸入', C.blue, (dd) => setText(dd, state.input));
+    addRow(dl, '工具', C.orange, (dd) => {
+      const tools = parseTools(state.tools);
+      if (!tools.length) return setText(dd, '');
+      const box = document.createElement('div');
+      box.className = 'chips';
+      for (const t of tools) {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = t;
+        box.append(chip);
+      }
+      dd.append(box);
+    });
+    addRow(dl, '環境', C.text, (dd) => setText(dd, state.env));
+    addRow(dl, '停止條件', C.accent, (dd) => {
+      for (const [label, value] of [['完成', state.done], ['放棄或求助', state.giveup]]) {
+        const line = document.createElement('div');
+        line.className = 'stop-line';
+        const p = document.createElement('span');
+        p.className = 'pill';
+        p.textContent = label;
+        const v = document.createElement('span');
+        if (isEmpty(value)) { v.textContent = '（還沒寫）'; v.className = 'empty'; } else v.textContent = value.trim();
+        line.append(p, v);
+        dd.append(line);
+      }
+    });
+    addRow(dl, '回饋', C.teal, (dd) => setText(dd, state.feedback));
+
+    const think = $('think');
+    think.replaceChildren();
+    const items = [
+      ['停止條件夠清楚嗎？', '換一個人來看，會在同一個時間點喊停嗎？'],
+      ['哪一步其實可以寫死？', '投影片第 21 頁：大部分步驟寫死，只把真正需要判斷的地方交給模型。'],
+    ];
+    if (state.topic != null) items.push([`${TOPICS[state.topic].title}：`, TOPICS[state.topic].think]);
+    for (const [q, a] of items) {
+      const li = document.createElement('li');
+      const b = document.createElement('b');
+      b.textContent = q;
+      li.append(b, ` ${a}`);
+      think.append(li);
+    }
+  }
+
+  function show(view) {
+    const result = view === 'result';
+    $('edit').hidden = result;
+    $('result').hidden = !result;
+    activeKey = null;
+    if (result) {
+      renderDiagram($('final'));
+      renderSummary();
+      renderChecks($('final-checks'));
+      $('status').textContent = '';
+      document.title = `${displayName()} · 畫出你的小型助理`;
+    } else {
+      renderDiagram($('live'));
+      renderChecks($('live-checks'));
+      document.title = '畫出你的小型助理';
+      requestAnimationFrame(() => { for (const k of FIELDS) autosize(inputs[k]); });
+    }
+    window.scrollTo({ top: 0 });
+  }
+  $('back').addEventListener('click', () => {
+    clearHash();
+    show('edit');
+  });
+
+  function flash(msg) {
+    const s = $('status');
+    s.textContent = msg;
+    clearTimeout(flash.t);
+    flash.t = setTimeout(() => { s.textContent = ''; }, 2600);
+  }
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      ta.remove();
+      return ok;
+    }
+  }
+  function toMarkdown() {
+    const v = (s) => (isEmpty(s) ? '（還沒寫）' : s.trim().replace(/\s*\n\s*/g, '；'));
+    const tools = parseTools(state.tools);
+    return [
+      `### 我的小型助理：${displayName()}`,
+      '',
+      `- **輸入**：${v(state.input)}`,
+      `- **工具**：${tools.length ? tools.map((t) => `\`${t}\``).join('、') : '（還沒寫）'}`,
+      `- **環境**：${v(state.env)}`,
+      '- **停止條件**',
+      `  - 完成：${v(state.done)}`,
+      `  - 放棄或求助：${v(state.giveup)}`,
+      `- **回饋**：${v(state.feedback)}`,
+      '',
+    ].join('\n');
+  }
+  $('copy-md').addEventListener('click', async () => {
+    flash((await copyText(toMarkdown())) ? '已複製 Markdown，可以貼進筆記' : '沒辦法自動複製，請改用下載圖片');
+  });
+  $('copy-link').addEventListener('click', async () => {
+    const url = `${location.href.split('#')[0]}#a=${encodeState(state)}`;
+    flash((await copyText(url)) ? '已複製分享連結' : '沒辦法自動複製連結');
+  });
+
+  $('download').addEventListener('click', async () => {
+    const svg = buildDiagram('export');
+    const w = Number(svg.getAttribute('width'));
+    const h = Number(svg.getAttribute('height'));
+    const data = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    try {
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(data)}`;
+      });
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = w * scale;
+      canvas.height = h * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = C.bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('toBlob failed');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${displayName().replace(/[\\/:*?"<>|\s]+/g, '-')}-agent-loop.png`;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      flash('已下載圖片');
+    } catch (e) {
+      flash('下載失敗，可以直接截圖這張圖');
+    }
+  });
+
+  /* ---------- start ---------- */
+  const shared = fromHash();
+  if (shared) {
+    state = shared;
+    writeForm();
+    show('result');
+  } else {
+    state = load() || blank();
+    writeForm();
+    show('edit');
+  }
+})();
+</script>
+</body>
+</html>

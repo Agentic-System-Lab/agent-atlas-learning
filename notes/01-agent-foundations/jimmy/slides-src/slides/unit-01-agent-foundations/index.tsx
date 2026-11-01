@@ -363,11 +363,11 @@ const AgendaRow = ({
 const Agenda: Page = () => (
   <Frame part="00 · 開場" title="今天的路線：開場加七段，90 分鐘" source="時間是建議分配；第 07 段含最後 12 分鐘的討論">
     <div style={{ borderTop: `2px solid ${c.line}` }}>
-      <AgendaRow num="00" title="開場" hint="今天要回答的問題" mins="4 min" />
+      <AgendaRow num="00" title="開場" hint="今天的學習目標" mins="4 min" />
       <AgendaRow num="01" title="為什麼是現在" hint="Agent 做得到與還做不到的事" mins="6 min" />
-      <AgendaRow num="02" title="Agent 是什麼" hint="定義、迴圈、ReAct、組成" mins="14 min" />
+      <AgendaRow num="02" title="Agent 是什麼" hint="定義、迴圈、組成" mins="14 min" />
       <AgendaRow num="03" title="固定流程，還是自主迴圈？" hint="誰決定下一步＋10 分鐘小練習" mins="17 min" />
-      <AgendaRow num="04" title="打開 LLM" hint="機率、取樣、推論成本、context" mins="9 min" />
+      <AgendaRow num="04" title="打開 LLM" hint="機率、取樣、請求生命週期、roofline、context" mins="9 min" />
       <AgendaRow num="05" title="Agent 是系統，不只是模型" hint="訓練 vs. harness、系統堆疊" mins="7 min" />
       <AgendaRow num="06" title="Agent Loop 可視化" hint="現場 demo：在筆電上跑一次迴圈" mins="15 min" />
       <AgendaRow num="07" title="難題與討論" hint="教訓、重點整理、12 分鐘討論" mins="18 min" />
@@ -413,7 +413,7 @@ const SourceCard = ({ course, title, angle }: { course: string; title: string; a
 );
 
 const Sources: Page = () => (
-  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 47–50 頁">
+  <Frame part="00 · 開場" title="這次讀了六份投影片，各有一個視角" source="AI 協助製作：用 Claude Code 讀原始投影片後整理，數字與引用已對照原文；參考資料見第 48–51 頁">
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 }}>
       <SourceCard course="CMU 11-768 · L1" title="What Are Agents?" angle="Agent＝模型＋迴圈＋harness" />
       <SourceCard course="Stanford CS329Z · L1" title="Intro to Agentic Systems" angle="歷史、組成、複合系統與挑戰" />
@@ -1070,6 +1070,7 @@ const MemoryCard = ({
   zh,
   en,
   what,
+  gist,
   write,
   read,
   eg,
@@ -1078,6 +1079,7 @@ const MemoryCard = ({
   zh: string;
   en: string;
   what: string;
+  gist: string;
   write: string;
   read: string;
   eg: string;
@@ -1089,6 +1091,7 @@ const MemoryCard = ({
       <span style={label(color)}>{en}</span>
     </div>
     <p style={{ ...p(32, undefined, 700), marginTop: 16 }}>{what}</p>
+    <p style={{ ...p(28, color, 700), marginTop: 6 }}>記的是「{gist}」</p>
     <p style={{ ...p(28, c.ink2), marginTop: 16 }}>寫入：{write}</p>
     <p style={{ ...p(28, c.ink2), marginTop: 6 }}>讀取：{read}</p>
     <p style={{ ...p(26, c.muted), marginTop: 16 }}>{eg}</p>
@@ -1099,7 +1102,7 @@ const Memory: Page = () => (
   <Frame
     part="02 · Agent 是什麼"
     title="記憶：context window 裝不下的東西"
-    source="來源：Stanford CS329Z L1；Generative Agents（Park et al., 2023）、Voyager（Wang et al., 2023）"
+    source="來源：Stanford CS329Z L1；Generative Agents（Park et al., 2023）、Voyager（Wang et al., 2023）；「記的是⋯⋯」為 AI 協助整理"
     deeper={
       <>
         <b>單元 05</b>「脈絡、記憶與多 Agent 協作」：context 壓縮、短期與長期記憶、Skills 的差別，以及 MemGPT、Agent
@@ -1111,9 +1114,9 @@ const Memory: Page = () => (
       事件流不可能全塞進 context；就算塞得下，模型也未必找得到重點。依內容分三種：
     </p>
     <div style={{ display: 'flex', gap: 32, marginTop: 36 }}>
-      <MemoryCard zh="情節記憶" en="EPISODIC" what="存經驗" write="只追加的事件流" read="依啟發式分數檢索" eg="例：Generative Agents" color="#b73d23" />
-      <MemoryCard zh="語意記憶" en="SEMANTIC" what="存知識" write="LLM 對事件推理後歸納" read="檢索" eg="例（示意）：把多次對話歸納成使用者偏好" color={c.blue} />
-      <MemoryCard zh="程序記憶" en="PROCEDURAL" what="存技能" write="以程式碼表示的技能" read="embedding 檢索" eg="例：Voyager" color={c.teal} />
+      <MemoryCard zh="情節記憶" en="EPISODIC" what="存經驗" gist="那次發生了什麼" write="只追加的事件流" read="依啟發式分數檢索" eg="例：Generative Agents" color="#b73d23" />
+      <MemoryCard zh="語意記憶" en="SEMANTIC" what="存知識" gist="我知道什麼是真的" write="LLM 對事件推理後歸納" read="檢索" eg="例（示意）：把多次對話歸納成使用者偏好" color={c.blue} />
+      <MemoryCard zh="程序記憶" en="PROCEDURAL" what="存技能" gist="這件事該怎麼做" write="以程式碼表示的技能" read="embedding 檢索" eg="例：Voyager" color={c.teal} />
     </div>
   </Frame>
 );
@@ -1299,16 +1302,34 @@ const Guide: Page = () => (
 );
 
 const AskRow = ({ k, q }: { k: string; q: string }) => (
-  <div style={{ display: 'flex', gap: 20, alignItems: 'baseline', padding: '24px 0', borderBottom: `2px solid ${c.line}` }}>
+  <div style={{ display: 'flex', gap: 20, alignItems: 'baseline', padding: '18px 0', borderBottom: `2px solid ${c.line}` }}>
     <span style={{ flexShrink: 0, width: 160, fontSize: 34, fontWeight: 800, color: 'var(--osd-accent)' }}>{k}</span>
     <span style={p(32)}>{q}</span>
   </div>
 );
 
 const ExampleRow = ({ k, v }: { k: string; v: string }) => (
-  <div style={{ display: 'flex', gap: 20, alignItems: 'baseline', marginTop: 28 }}>
+  <div style={{ display: 'flex', gap: 20, alignItems: 'baseline', marginTop: 24 }}>
     <span style={{ flexShrink: 0, width: 84, fontSize: 30, fontWeight: 800, color: c.teal }}>{k}</span>
     <span style={p(30, c.ink2)}>{v}</span>
+  </div>
+);
+
+// 第 22、23 頁共用：小練習的線上版（draw-your-assistant.html，和 slides.html 在同一個資料夾）
+const exerciseHref =
+  'https://agentic-system-lab.github.io/agent-atlas-learning/notes/01-agent-foundations/jimmy/draw-your-assistant.html';
+
+const ExerciseLink = ({ style }: { style?: CSSProperties }) => (
+  <div style={{ display: 'flex', alignItems: 'baseline', gap: 24, ...style }}>
+    <span style={{ ...label(c.ink2), flexShrink: 0 }}>線上填寫</span>
+    <a
+      href={exerciseHref}
+      target="_blank"
+      rel="noopener"
+      style={{ fontFamily: mono, fontSize: 22, color: 'var(--osd-accent)', textDecoration: 'none', overflowWrap: 'anywhere' }}
+    >
+      agentic-system-lab.github.io/agent-atlas-learning/notes/01-agent-foundations/jimmy/draw-your-assistant.html
+    </a>
   </div>
 );
 
@@ -1332,7 +1353,7 @@ const Exercise: Page = () => (
         <AskRow k="停止條件" q="什麼時候算完成？什麼時候該放棄或求助？" />
         <AskRow k="回饋" q="怎麼知道它做得好不好？" />
       </div>
-      <div style={{ ...card, flex: 1, padding: '40px 48px', borderTop: `8px solid ${c.teal}` }}>
+      <div style={{ ...card, flex: 1, padding: '32px 48px', borderTop: `8px solid ${c.teal}` }}>
         <div style={label(c.teal)}>範例：整合專題的研究助理</div>
         <ExampleRow k="輸入" v="一個研究問題，加上時間與花費上限" />
         <ExampleRow k="工具" v="web_search、fetch_page、read_pdf、write_note" />
@@ -1341,11 +1362,12 @@ const Exercise: Page = () => (
         <ExampleRow k="回饋" v="引用能點開查證；人工抽查 3 個主張" />
       </div>
     </div>
+    <ExerciseLink style={{ marginTop: 'auto', paddingTop: 20 }} />
   </Frame>
 );
 
 const TopicCard = ({ title, scene, think }: { title: string; scene: string; think: string }) => (
-  <div style={{ ...card, padding: '28px 32px', display: 'flex', flexDirection: 'column' }}>
+  <div style={{ ...card, padding: '22px 32px', display: 'flex', flexDirection: 'column' }}>
     <div style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.35 }}>{title}</div>
     <p style={{ ...p(26, c.ink2), marginTop: 8, textWrap: 'pretty' }}>{scene}</p>
     <p style={{ ...p(24, c.teal, 700), marginTop: 'auto', paddingTop: 16, textWrap: 'pretty' }}>想一想：{think}</p>
@@ -1362,8 +1384,9 @@ const Topics: Page = () => (
       <TopicCard title="旅遊規劃助理" scene="給日期和預算，查交通與住宿，排出行程。" think="找到合適的房間，可以直接下訂嗎？" />
       <TopicCard title="讀書會出題助理" scene="讀這週的投影片，出 5 題測驗，附答案與出處。" think="怎麼確認題目和答案都對得上原文？" />
     </div>
-    <div style={{ marginTop: 28, padding: '24px 40px', borderLeft: '8px solid var(--osd-accent)', background: c.accentSoft }}>
+    <div style={{ marginTop: 24, padding: '18px 40px 20px', borderLeft: '8px solid var(--osd-accent)', background: c.accentSoft }}>
       <p style={p(30, undefined, 700)}>挑一題，寫下五件事：輸入、工具、環境、停止條件、回饋。計時 10 分鐘。</p>
+      <ExerciseLink style={{ marginTop: 6 }} />
     </div>
   </Frame>
 );
@@ -1619,6 +1642,190 @@ const Lifecycle: Page = () => (
   </Frame>
 );
 
+// 第 28 頁的 roofline。硬體與模型數字取自 CS2680 L9 第 30 頁（Llama 3 70B、BF16、2× H200），
+// roofline 出自 Williams, Waterman & Patterson（CACM 2009）：可達算力 = min(峰值算力, 頻寬 × 運算強度)。
+// 兩軸都取對數，x、y 每個數量級一樣長（122px），所以頻寬那條斜線剛好 45°
+const roof = { peak: 1978, bw: 9.6 }; // TFLOP/s、TB/s
+const roofRidge = roof.peak / roof.bw; // ≈ 206 FLOP/byte
+const rl = { left: 104, right: 836, top: 44, bottom: 410, xMin: -0.5, xMax: 5.5, yMin: 0.5, yMax: 3.5 };
+const rx = (v: number) => rl.left + ((Math.log10(v) - rl.xMin) / (rl.xMax - rl.xMin)) * (rl.right - rl.left);
+const ry = (v: number) => rl.bottom - ((Math.log10(v) - rl.yMin) / (rl.yMax - rl.yMin)) * (rl.bottom - rl.top);
+const roofAt = (ai: number) => Math.min(roof.peak, roof.bw * ai);
+
+// 運算強度只算權重的讀取：BF16 每個參數 2 bytes，每個 token 對每個參數做約 2 次運算（乘加），
+// 所以一次 decode 一個 token ≈ 1 FLOP/byte；64 個請求一起 decode 共用一次讀取 ≈ 64；prefill 一次算 80K 個 token ≈ 80,000
+const RooflineChart = () => {
+  const ink = '#18212b';
+  const accent = '#b73d23';
+  const slopeStart = 10 ** rl.yMin / roof.bw; // 斜線從圖的下緣開始
+  const xTicks: [number, string][] = [
+    [1, '1'],
+    [10, '10'],
+    [100, '100'],
+    [1000, '1K'],
+    [10000, '10K'],
+    [100000, '100K'],
+  ];
+  const yTicks: [number, string][] = [
+    [10, '10'],
+    [100, '100'],
+    [1000, '1,000'],
+  ];
+  // 標籤加一圈底色的描邊，格線和虛線就不會穿過文字
+  const halo = { stroke: '#f4f0e6', strokeWidth: 8, strokeLinejoin: 'round' as const, paintOrder: 'stroke' };
+  const slopeLabel = { x: rx(6) - 18, y: ry(roofAt(6)) - 18 };
+  const dot = (ai: number, color: string) => (
+    <circle cx={rx(ai)} cy={ry(roofAt(ai))} r="12" fill={color} stroke={c.card} strokeWidth="3" />
+  );
+  return (
+    <svg width={860} height={490} viewBox="0 0 860 490" style={{ flexShrink: 0 }} aria-hidden="true">
+      <g style={{ fontFamily: 'var(--osd-font-body)' }}>
+        {xTicks.map(([v]) => (
+          <line key={v} x1={rx(v)} x2={rx(v)} y1={rl.top} y2={rl.bottom} stroke={c.line} strokeWidth="1.5" />
+        ))}
+        {yTicks.map(([v]) => (
+          <line key={v} x1={rl.left} x2={rl.right} y1={ry(v)} y2={ry(v)} stroke={c.line} strokeWidth="1.5" />
+        ))}
+        <path
+          d={`M ${rl.left} ${rl.top} L ${rl.left} ${rl.bottom} L ${rl.right} ${rl.bottom}`}
+          fill="none"
+          stroke={c.ring}
+          strokeWidth="2"
+        />
+        {xTicks.map(([v, t]) => (
+          <text key={v} x={rx(v)} y={rl.bottom + 32} textAnchor="middle" fontSize="22" fill={c.muted} fontFamily={mono}>
+            {t}
+          </text>
+        ))}
+        {yTicks.map(([v, t]) => (
+          <text key={v} x={rl.left - 12} y={ry(v) + 8} textAnchor="end" fontSize="22" fill={c.muted} fontFamily={mono}>
+            {t}
+          </text>
+        ))}
+        <text x={(rl.left + rl.right) / 2} y={rl.bottom + 72} textAnchor="middle" fontSize="22" fill={c.ink2}>
+          運算強度：每搬 1 byte 做幾次運算（FLOP/byte）
+        </text>
+        <text
+          x={22}
+          y={(rl.top + rl.bottom) / 2}
+          textAnchor="middle"
+          fontSize="22"
+          fill={c.ink2}
+          transform={`rotate(-90 22 ${(rl.top + rl.bottom) / 2})`}
+        >
+          可達算力（TFLOP/s）
+        </text>
+
+        <line
+          x1={rx(roofRidge)}
+          x2={rx(roofRidge)}
+          y1={ry(roof.peak)}
+          y2={rl.bottom}
+          stroke={c.muted}
+          strokeWidth="2"
+          strokeDasharray="7 7"
+        />
+        <text {...halo} x={rx(roofRidge) + 12} y={rl.bottom - 14} fontSize="20" fill={c.muted}>
+          轉折點 ≈ 206 FLOP/byte
+        </text>
+        <path
+          d={`M ${rx(slopeStart)} ${rl.bottom} L ${rx(roofRidge)} ${ry(roof.peak)} L ${rl.right} ${ry(roof.peak)}`}
+          fill="none"
+          stroke={ink}
+          strokeWidth="4"
+          strokeLinejoin="round"
+        />
+        <text {...halo}
+          x={slopeLabel.x}
+          y={slopeLabel.y}
+          textAnchor="middle"
+          fontSize="20"
+          fontWeight="700"
+          fill={ink}
+          transform={`rotate(-45 ${slopeLabel.x} ${slopeLabel.y})`}
+        >
+          記憶體頻寬 9.6 TB/s
+        </text>
+        <text {...halo} x={600} y={ry(roof.peak) - 14} textAnchor="middle" fontSize="20" fontWeight="700" fill={ink}>
+          峰值算力 1,978 TFLOP/s
+        </text>
+
+        {dot(1, accent)}
+        <text {...halo} x={rx(1) + 22} y={ry(roofAt(1)) + 8} fontSize="22" fontWeight="700" fill={accent}>
+          Decode · 1 個請求
+        </text>
+        <text {...halo} x={rx(1) + 22} y={ry(roofAt(1)) + 36} fontSize="20" fill={c.ink2}>
+          只用到 0.5% 算力
+        </text>
+
+        {dot(64, accent)}
+        <text {...halo} x={rx(64) - 22} y={ry(roofAt(64)) - 34} textAnchor="end" fontSize="22" fontWeight="700" fill={accent}>
+          Decode · 64 個請求
+        </text>
+        <text {...halo} x={rx(64) - 22} y={ry(roofAt(64)) - 8} textAnchor="end" fontSize="20" fill={c.ink2}>
+          約 31% 算力
+        </text>
+
+        {dot(80000, c.blue)}
+        <text {...halo} x={rl.right} y={ry(roof.peak) + 44} textAnchor="end" fontSize="22" fontWeight="700" fill={c.blue}>
+          Prefill · 80K token
+        </text>
+        <text {...halo} x={rl.right} y={ry(roof.peak) + 72} textAnchor="end" fontSize="20" fill={c.ink2}>
+          頂到峰值算力
+        </text>
+      </g>
+    </svg>
+  );
+};
+
+const RoofRow = ({ k, color, children }: { k: string; color: string; children: ReactNode }) => (
+  <div style={{ padding: '16px 0', borderBottom: `2px solid ${c.line}` }}>
+    <div style={{ fontSize: 30, fontWeight: 800, color }}>{k}</div>
+    <p style={{ ...p(24, c.ink2), marginTop: 4 }}>{children}</p>
+  </div>
+);
+
+const Roofline: Page = () => (
+  <Frame
+    part="04 · 打開 LLM"
+    title="Roofline：prefill 卡算力，decode 卡頻寬"
+    source="AI 協助整理：數字取自 Harvard CS2680 L9（Llama 3 70B）；roofline 出自 Williams et al., CACM 2009"
+  >
+    <div
+      style={{
+        ...card,
+        background: c.sunk,
+        borderColor: c.sunk,
+        padding: '16px 36px',
+        display: 'flex',
+        alignItems: 'baseline',
+        justifyContent: 'space-between',
+        gap: 40,
+      }}
+    >
+      <span style={{ fontSize: 30, fontWeight: 700 }}>可達算力 = min( 峰值算力, 記憶體頻寬 × 運算強度 )</span>
+      <span style={p(24, c.muted)}>Llama 3 70B · BF16 · 2× H200</span>
+    </div>
+    <div style={{ display: 'flex', gap: 48, marginTop: 24 }}>
+      <RooflineChart />
+      <div style={{ flex: 1, borderTop: `2px solid ${c.line}` }}>
+        <RoofRow k="Decode：每搬 1 byte 只算 1 次" color="var(--osd-accent)">
+          每一步都讀完 141 GB 權重，只算 1 個 token（141 GFLOPs）：讀要 14.7 ms，算只要 0.07 ms。
+        </RoofRow>
+        <RoofRow k="Prefill：每搬 1 byte 算上萬次" color={c.blue}>
+          讀一次權重就把 80K 個 token 一起算完，頂到算力。下一頁的「約 10 秒」就是這樣算出來的。
+        </RoofRow>
+        <RoofRow k="Batch：沿著斜線往右爬" color="var(--osd-accent)">
+          64 個請求共用一次權重讀取，運算強度 ≈ 64。這頁只算權重；context 一長，還要讀 KV cache。
+        </RoofRow>
+      </div>
+    </div>
+    <p style={{ ...p(30, undefined, 700), marginTop: 24 }}>
+      decode 每吐一個 token，都要把整份權重搬一遍：GPU 多半在等資料，所以要 batch。
+    </p>
+  </Frame>
+);
+
 const BigStat = ({ num, text }: { num: string; text: string }) => (
   <div style={{ ...card, padding: '30px 40px' }}>
     <div style={{ fontSize: 92, fontWeight: 800, lineHeight: 1.15, color: 'var(--osd-accent)' }}>{num}</div>
@@ -1626,22 +1833,243 @@ const BigStat = ({ num, text }: { num: string; text: string }) => (
   </div>
 );
 
+// 第 29 頁按 → 跳出的推導：和四張卡片同樣的 2×2 位置，一格對一個數字
+const CostMath = ({
+  num,
+  title,
+  plain,
+  lines,
+  note,
+}: {
+  num: string;
+  title: string;
+  plain: string;
+  lines: ReactNode[];
+  note: string;
+}) => (
+  <div>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 18 }}>
+      <span style={{ fontSize: 42, fontWeight: 800, lineHeight: 1.15, color: 'var(--osd-accent)' }}>{num}</span>
+      <span style={{ fontSize: 28, fontWeight: 700, lineHeight: 1.15 }}>{title}</span>
+    </div>
+    <p style={{ ...p(26, c.ink2), marginTop: 6 }}>{plain}</p>
+    <div
+      style={{
+        marginTop: 10,
+        padding: '10px 18px',
+        background: c.sunk,
+        borderRadius: 10,
+        fontFamily: mono,
+        fontSize: 23,
+        lineHeight: 1.5,
+      }}
+    >
+      {lines.map((line, i) => (
+        <div key={i}>{line}</div>
+      ))}
+    </div>
+    <p style={{ ...p(24, c.muted), marginTop: 8 }}>{note}</p>
+  </div>
+);
+
+// 第 29 頁第二次按 →：拆開「兩兩比對」那一行，2 × L × d × n² 的每個因子從哪來
+const AttnFactor = ({ v, sym, cap }: { v: string; sym: string; cap: string }) => (
+  <div style={{ minWidth: 200, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+    <span style={{ fontFamily: mono, fontSize: 52, fontWeight: 700, lineHeight: 1.15, color: 'var(--osd-accent)' }}>{v}</span>
+    <span
+      style={{
+        alignSelf: 'stretch',
+        marginTop: 6,
+        paddingTop: 8,
+        borderTop: `3px solid ${c.ring}`,
+        textAlign: 'center',
+        fontFamily: mono,
+        fontSize: 22,
+        fontWeight: 700,
+        lineHeight: 1.35,
+      }}
+    >
+      {sym}
+    </span>
+    <span style={{ fontSize: 22, lineHeight: 1.35, color: c.ink2, textAlign: 'center' }}>{cap}</span>
+  </div>
+);
+
+const AttnTimes = ({ s = '×' }: { s?: string }) => (
+  <span style={{ fontFamily: mono, fontSize: 44, lineHeight: 1.36, color: c.muted }}>{s}</span>
+);
+
+const AttnCard = ({ n, title, aside, children }: { n: string; title: string; aside?: ReactNode; children: ReactNode }) => (
+  <div style={{ border: `2px solid ${c.line}`, borderRadius: 14, padding: '18px 24px', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.3 }}>
+      <span style={{ color: 'var(--osd-accent)', marginRight: 10 }}>{n}</span>
+      {title}
+    </div>
+    <div style={{ display: 'flex', gap: 18, marginTop: 10, alignItems: 'flex-start' }}>
+      <p style={{ ...p(24, c.ink2), flex: 1, textWrap: 'pretty' }}>{children}</p>
+      {aside}
+    </div>
+  </div>
+);
+
+// 算式和數字不要被拆到兩行
+const nb = (s: string) => <span style={{ whiteSpace: 'nowrap' }}>{s}</span>;
+
+// 8×8 的配對表：第 i 個 token 只和第 1～i 個配對，所以只填下三角，約 n²/2
+const CausalGrid = () => (
+  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 12px)', gap: 3, flexShrink: 0, marginTop: 6 }}>
+    {Array.from({ length: 64 }, (_, k) => {
+      const row = Math.floor(k / 8);
+      const col = k % 8;
+      return (
+        <span
+          key={k}
+          style={{
+            width: 12,
+            height: 12,
+            borderRadius: 2,
+            boxSizing: 'border-box',
+            ...(col <= row ? { background: 'var(--osd-accent)', opacity: 0.75 } : { border: `1.5px solid ${c.ring}` }),
+          }}
+        />
+      );
+    })}
+  </div>
+);
+
+const CostAttention = () => (
+  <>
+    <div style={{ fontSize: 30, fontWeight: 800, lineHeight: 1.3 }}>
+      拆開「兩兩比對」：每個 token 都要和前面每個 token 比一次
+    </div>
+    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 20, marginTop: 18 }}>
+      <AttnFactor v="2" sym="4 × ½" cap="每組 4d，只算一半" />
+      <AttnTimes />
+      <AttnFactor v="80" sym="L 層" cap="每一層都重做一次" />
+      <AttnTimes />
+      <AttnFactor v="8,192" sym="d 模型寬度" cap="每次比對的向量長度" />
+      <AttnTimes />
+      <AttnFactor v="80K²" sym="n × n" cap="token 兩兩配對" />
+      <AttnTimes s="≈" />
+      <span style={{ fontFamily: mono, fontSize: 44, fontWeight: 700, lineHeight: 1.36 }}>
+        0.84 × 10<sup>16</sup>
+      </span>
+    </div>
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24, marginTop: 22 }}>
+      <AttnCard n="①" title="有多少組配對？" aside={<CausalGrid />}>
+        第 1 個 token 看 1 個，第 2 個看 2 個⋯⋯第 80,000 個看 80,000 個。只看前面、不看後面，加起來約 {nb('n²/2 ≈ 32 億組')}。
+      </AttnCard>
+      <AttnCard n="②" title="每組要算幾次？">
+        比對（Q·K）：Q 和 K 逐項相乘再加總，{nb('d 次乘')}、{nb('d 次加')}，共 2d。取用{nb('（分數 × V）')}：把分數乘上 V 加進結果，又是 2d。{nb('每組每層 4d')}。
+      </AttnCard>
+      <AttnCard n="③" title="GQA 為什麼沒省到？">
+        GQA 讓 64 個 query head 共用 {nb('8 組 K、V')}，省的是記憶體。比對時 64 個 query head 還是各自和 K 做內積：{nb('64 × 128 = 8,192')}，計算量不變。
+      </AttnCard>
+    </div>
+    <p style={{ ...p(26, undefined, 700), marginTop: 'auto' }}>
+      「經過權重」跟 n 成正比，這一行跟 n² 成正比：context 加倍，這一行變 4 倍；80K 時已占總運算量的 43%。
+    </p>
+  </>
+);
+
+// 推導面板蓋在卡片上；縮圖和總覽裡不顯示，維持四個大數字。跳出時往上浮一點
+const costMathCss = `
+[data-osd-freeze-motion] .u01-cost-math { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-osd-step="revealed"] > .u01-cost-math { animation: u01-cost-pop 260ms cubic-bezier(0, 0, 0.2, 1); }
+}
+@keyframes u01-cost-pop { from { transform: translateY(16px) scale(0.985); } to { transform: none; } }
+`;
+
 const Cost: Page = () => (
   <Frame
     part="04 · 打開 LLM"
     title="Context 不是免費的：以 Llama 3 70B 為例"
-    source="來源：Harvard CS2680 L9（數據依 Meta Llama 3 論文與 NVIDIA H200 規格估算）"
+    source="來源：Harvard CS2680 L9（數據依 Meta Llama 3 論文與 NVIDIA H200 規格估算）；推導說明為 AI 協助整理"
     deeper={<><b>單元 10</b> 談怎麼省：KV cache 最佳化與 GQA 等模型架構、量化與剪枝、路由與負載平衡（CS2680）。</>}
   >
-    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
-      <BigStat num="141 GB" text="模型權重（BF16），光載入就要這麼多記憶體" />
-      <BigStat num="320 KB" text="每個 token 的 KV cache（用 GQA；傳統 MHA 要 2.5 MB）" />
-      <BigStat num="≈10 秒" text="一個 80K token 的 prompt 做 prefill（2 張 H200）" />
-      <BigStat num="1,779 GB" text="64 個這樣的請求同時跑，需要的 GPU 記憶體" />
+    <style>{costMathCss}</style>
+    <div style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
+        <BigStat num="141 GB" text="模型權重（BF16），光載入就要這麼多記憶體" />
+        <BigStat num="320 KB" text="每個 token 的 KV cache（用 GQA；傳統 MHA 要 2.5 MB）" />
+        <BigStat num="≈10 秒" text="一個 80K token 的 prompt 做 prefill（2 張 H200）" />
+        <BigStat num="1,779 GB" text="64 個這樣的請求同時跑，需要的 GPU 記憶體" />
+      </div>
+      <p style={{ ...p(32, undefined, 700), marginTop: 32 }}>
+        Agent 每多跑一輪，context 就更長：延遲、記憶體與花費都跟著漲。
+      </p>
+      <Steps>
+        <Step duration={240}>
+          <div
+            className="u01-cost-math"
+            style={{
+              ...card,
+              position: 'absolute',
+              inset: 0,
+              padding: '26px 40px',
+              borderTop: '8px solid var(--osd-accent)',
+              boxShadow: '0 24px 60px rgba(24, 33, 43, 0.18)',
+              display: 'grid',
+              gridTemplateColumns: '1fr 1fr',
+              gridTemplateRows: '1fr 1fr',
+              columnGap: 56,
+              rowGap: 18,
+            }}
+          >
+            <CostMath
+              num="141 GB"
+              title="模型權重"
+              plain="模型就是 706 億個數字，BF16 每個數字占 2 bytes"
+              lines={['70.6B 個參數 × 2 B ≈ 141 GB']}
+              note="一張 H200 剛好 141 GB，放完權重就滿了，所以要 2 張"
+            />
+            <CostMath
+              num="320 KB"
+              title="每個 token 的 KV cache"
+              plain="之後每個 token 都要回頭看它的 K、V，算一次就存起來"
+              lines={['2（K、V）× 80 層 × 8 KV head × 128 維 × 2 B', '= 327,680 B ≈ 320 KB', '傳統 MHA 有 64 個 KV head：×8 = 2.5 MB']}
+              note="GQA 讓 64 個 query head 分成 8 組，每組共用一份 K、V"
+            />
+            <CostMath
+              num="≈10 秒"
+              title="80K token 的 prefill"
+              plain="每個參數對每個 token 乘一次、加一次；token 還要兩兩比對"
+              lines={[
+                <>經過權重：2 × 70.6B × 80K ≈ 1.13 × 10<sup>16</sup></>,
+                <>兩兩比對：2 × 80 × 8,192 × 80K² ≈ 0.84 × 10<sup>16</sup></>,
+                '÷ 2 張 H200 的 1,978 TFLOP/s ≈ 9.95 秒',
+              ]}
+              note="比對次數跟長度的平方成正比；10 秒是算力全用上的理想值"
+            />
+            <CostMath
+              num="1,779 GB"
+              title="64 個請求同時跑"
+              plain="權重大家共用一份，KV cache 每個請求各存一份"
+              lines={['每個請求：80K × 320 KB = 25.6 GB', '141 GB + 64 × 25.6 GB ≈ 1,779 GB']}
+              note="其中 92% 是 KV cache；2 張 H200 卻只有 282 GB"
+            />
+          </div>
+        </Step>
+        <Step duration={240}>
+          <div
+            className="u01-cost-math"
+            style={{
+              ...card,
+              position: 'absolute',
+              inset: 0,
+              padding: '26px 40px',
+              borderTop: '8px solid var(--osd-accent)',
+              boxShadow: '0 24px 60px rgba(24, 33, 43, 0.18)',
+              display: 'flex',
+              flexDirection: 'column',
+            }}
+          >
+            <CostAttention />
+          </div>
+        </Step>
+      </Steps>
     </div>
-    <p style={{ ...p(32, undefined, 700), marginTop: 32 }}>
-      Agent 每多跑一輪，context 就更長：延遲、記憶體與花費都跟著漲。
-    </p>
   </Frame>
 );
 
@@ -2486,12 +2914,12 @@ const ScreenMap: Page = () => (
       <span style={label('var(--osd-accent)')}>對應投影片</span>
     </div>
     <ScreenRow part="迴圈圖" shows="現在走到脈絡、模型、harness、環境、停止的哪一格" page="第 14 頁：模型在迴圈裡" />
-    <ScreenRow part="脈絡" shows="模型讀到的完整字串：system prompt、工具 schema、對話、工具結果" page="第 13、29 頁：context" />
+    <ScreenRow part="脈絡" shows="模型讀到的完整字串：system prompt、工具 schema、對話、工具結果" page="第 13、30 頁：context" />
     <ScreenRow part="模型" shows="每個 token 的機率、排名、前 5 名候選，top-k／top-p 剃掉了哪些" page="第 25 頁：機率與取樣" />
     <ScreenRow part="Harness" shows="解析 tool call、驗證 schema、標出重複的呼叫、等你允許或拒絕" page="第 13、21 頁：harness" />
     <ScreenRow part="環境" shows="工具實際回傳的結果與耗時" page="第 11 頁：觀察" />
     <ScreenRow part="停止" shows="停止原因與停止 token；步數上限、token 上限、使用者中斷" page="第 14 頁：停止條件" />
-    <ScreenRow part="模型分頁" shows="每一步的 prefill 時間與 tok/s、參數量、所有特殊 token" page="第 27 頁：請求的生命週期" />
+    <ScreenRow part="模型分頁" shows="每一步的 prefill 時間與 tok/s、參數量、所有特殊 token" page="第 27–28 頁：prefill 與 decode" />
   </Frame>
 );
 
@@ -2833,9 +3261,9 @@ const RefPapers: Page = () => (
       <Ref title="Generative Agents" meta="Park et al. · 2023 · 第 17 頁" href="https://arxiv.org/abs/2304.03442" shown="arxiv.org/abs/2304.03442" />
       <Ref title="Voyager" meta="Wang et al. · 2023 · 第 17 頁" href="https://arxiv.org/abs/2305.16291" shown="arxiv.org/abs/2305.16291" />
       <Ref title="WikiChat" meta="Semnani et al. · EMNLP Findings 2023 · 第 20 頁" href="https://arxiv.org/abs/2305.14292" shown="arxiv.org/abs/2305.14292" />
-      <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 28 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
-      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 42 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
-      <Ref title="AI Agents That Matter" meta="Kapoor et al. · TMLR 2025 · 延伸閱讀" href="https://arxiv.org/abs/2407.01502" shown="arxiv.org/abs/2407.01502" />
+      <Ref title="Roofline: An Insightful Visual Performance Model" meta="Williams, Waterman & Patterson · CACM 52(4), 2009 · 第 28 頁" href="https://doi.org/10.1145/1498765.1498785" shown="doi.org/10.1145/1498765.1498785" />
+      <Ref title="The Llama 3 Herd of Models" meta="Llama Team, Meta · 2024 · 第 28–29 頁" href="https://arxiv.org/abs/2407.21783" shown="arxiv.org/abs/2407.21783" />
+      <Ref title="Attacking Vision-Language Computer Agents via Pop-ups" meta="Zhang, Yu & Yang · 2024 · 第 43 頁" href="https://arxiv.org/abs/2411.02391" shown="arxiv.org/abs/2411.02391" />
     </div>
   </Frame>
 );
@@ -2858,10 +3286,11 @@ const RefTools: Page = () => (
       <Ref title="mini-swe-agent" meta="SWE-agent team · 第 14 頁與會後動手" href="https://github.com/swe-agent/mini-swe-agent" shown="github.com/swe-agent/mini-swe-agent" />
       <Ref title="LLM Powered Autonomous Agents" meta="Lilian Weng · Lil'Log, 2023 · 第 16 頁與延伸閱讀" href="https://lilianweng.github.io/posts/2023-06-23-agent/" shown="lilianweng.github.io/posts/2023-06-23-agent" />
       <Ref title="The Shift from Models to Compound AI Systems" meta="Zaharia et al. · BAIR Blog, 2024 · 第 19 頁" href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/" shown="bair.berkeley.edu/blog/2024/02/18/compound-ai-systems" />
-      <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 29 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
-      <Ref title="Agent Loop 可視化（agent-loop-visualizer）" meta="Jimmy Yeh · Apache 2.0 · 第 35–40 頁與會後動手" href="https://github.com/Agentic-System-Lab/agent-loop-visualizer" shown="github.com/Agentic-System-Lab/agent-loop-visualizer" />
-      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 43 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
+      <Ref title="Effective Context Engineering for AI Agents" meta="Anthropic Engineering · 2025 · 第 30 頁" href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents" shown="anthropic.com/engineering/effective-context-engineering-…" />
+      <Ref title="Agent Loop 可視化（agent-loop-visualizer）" meta="Jimmy Yeh · Apache 2.0 · 第 36–41 頁與會後動手" href="https://github.com/Agentic-System-Lab/agent-loop-visualizer" shown="github.com/Agentic-System-Lab/agent-loop-visualizer" />
+      <Ref title="How AI assistance impacts the formation of coding skills" meta="Shen & Tamkin · Anthropic, 2026 · 第 44 頁" href="https://www.anthropic.com/research/AI-assistance-coding-skills" shown="anthropic.com/research/AI-assistance-coding-skills" />
       <Ref title="How to Build an Agent" meta="Thorsten Ball · Amp · 會後動手" href="https://ampcode.com/how-to-build-an-agent" shown="ampcode.com/how-to-build-an-agent" />
+      <Ref title="AI Agents That Matter" meta="Kapoor et al. · TMLR 2025 · 延伸閱讀" href="https://arxiv.org/abs/2407.01502" shown="arxiv.org/abs/2407.01502" />
     </div>
   </Frame>
 );
@@ -2899,6 +3328,7 @@ export default [
   Probability,
   Temperature,
   Lifecycle,
+  Roofline,
   Cost,
   ContextEng,
   Part05,
@@ -2966,7 +3396,13 @@ ReAct 比 ChatGPT 還早一個多月出來，值得一提。`,
 右邊灰字對應 ReAct trace 的各部分：Think 是規劃、整段 trace 是記憶、Act 是工具、Obs 來自環境。
 CS2680 L1 用 plan、act、observe、adapt、deliver 五個步驟描述 agent 怎麼運作，可以和這五個組成互相對照：一個講零件，一個講流程。`,
   `【0:21】記憶三種：情節（經驗）、語意（知識）、程序（技能）。
-不用細講，知道「context window 不是記憶」就好。單元 05 會深入。`,
+不用細講，知道「context window 不是記憶」就好。單元 05 會深入。
+每張卡第二行是分辨的小技巧：情節記的是「那次發生了什麼」，語意記的是「我知道什麼是真的」，程序記的是「這件事該怎麼做」。這三句是 AI 協助整理的（頁尾有標）。
+以下是 AI 協助整理的備用內容，被問到再講。研究助理的例子、把 reflection 算成語意記憶，都是 AI 的解讀，課程原文沒有。
+用第 22 頁的研究助理對照：情節是「10/28 查 RAG 評估時，arXiv 的 PDF 打不開，改抓 HTML 版就成功了」；語意是「使用者在做 RAG 評估，偏好有實驗數據的論文」；程序是「查論文的流程：arxiv_search → 只留近兩年 → 讀摘要篩選 → 抓 HTML 版 → 用固定模板 write_note」。
+論文例子：Generative Agents 的 memory stream 依 recency、importance、relevance 三個分數挑記憶，就是投影片上的「啟發式分數」；它的 reflection 會從一串觀察歸納出比較高層的結論，可以看成語意記憶。Voyager 把技能寫成可執行的程式碼，self-verification 確認任務完成後才放進技能庫，並用技能描述的 embedding 當索引來檢索。
+常見問題「skill 算不算程序記憶？」：照 CS329Z 依內容的分法大致算，但不能直接畫等號。第一是誰寫的：Voyager 的技能是 agent 自己從經驗寫出來的，多數 Agent Skills 是人事先寫好裝進去的，CMU L1 第 22 頁也把 Agent memory 和 Skills 分開列；agent 會把做成功的流程自己存成 skill、下次再用，才是完整意義的程序記憶，Agent Workflow Memory 就是這個思路。第二是內容：skill 常混著領域知識（CMU L1 第 24 頁：Learn skills corresponding to domain knowledge），那部分比較像語意記憶。讀取方式也不同：Voyager 用 embedding 檢索；Agent Skills 一開始只把每個 skill 的名稱和描述放進 system prompt，判斷和任務相關時才讀完整的 SKILL.md（progressive disclosure）。一句話：skill 是裝程序記憶最常見的容器，但不等於程序記憶。
+參考：Agent Skills 官方文件 https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview ；Anthropic, Equipping agents for the real world with Agent Skills https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills ；Agent Workflow Memory（Wang et al., 2024）https://arxiv.org/abs/2409.07429`,
   `【0:24】第三段：固定流程，還是自主迴圈。預計 17 分鐘，含 10 分鐘練習。`,
   `【0:24】CS329Z 的分法很乾淨：兩者都是複合 AI 系統，差別在誰決定步驟。
 Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。Agent 例子：SWE-agent。
@@ -2979,10 +3415,11 @@ Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。
 最後一句是實務上最常見的做法：大部分寫死，只把需要判斷的節點交給模型。`,
   `【0:29】小練習 10 分鐘：每個人挑一個想做的助理，寫下輸入、工具、環境、停止條件、回饋。
 右邊是 AI 協助做的示範，用整合專題的研究助理當例子。特別注意「停止條件」：要有成功的出口，也要有失敗與求助的出口。
+下方的「線上填寫」是這個練習的網頁版：邊寫邊畫成 agent loop，寫完可以下載圖片、複製 Markdown 或分享連結。也可以用紙筆。
 講完這頁就翻到下一頁的題目範例，開始計時。`,
   `【0:29】題目範例，這頁留在畫面上，計時 10 分鐘。沒有想法的人直接挑一個；每題的「想一想」是這個題目最值得想清楚的地方。
-題目是 AI 協助發想的範例（頁尾有標），換成自己工作上的題目更好。
-練習 10 分鐘、分享 2 分鐘：只請 1 位分享，追問：停止條件夠清楚嗎？哪一步其實可以寫死？`,
+題目是 AI 協助發想的範例（頁尾有標），換成自己工作上的題目更好。線上版的連結也放在這頁下方，網頁裡一樣可以點這六個題目。
+練習 10 分鐘、分享 2 分鐘：只請 1 位分享，用線上版的話可以請對方貼分享連結，直接投影他的圖。追問：停止條件夠清楚嗎？哪一步其實可以寫死？`,
   `【0:41】第四段：打開 LLM。前面把模型當黑盒子，現在看它怎麼產生下一步、每一步花多少成本。預計 9 分鐘。`,
   `【0:41】語言模型定義的是 token 序列的機率分布，用連乘拆成「給定前文，下一個 token 的機率」。所以模型每一步輸出的，是整個詞彙表上的機率分布，左邊長條是其中最高的幾個。
 左邊是 CS329Z 的例子「The class was about ___」。取樣方式決定挑哪個：greedy、temperature、top-k、top-p。
@@ -2994,13 +3431,30 @@ Workflow 例子：Agentless、AlphaCode 2（產生大量候選解再過濾）。
 排名永遠不變：temperature 不會改變模型覺得哪個最好，只改變冷門 token 被抽到的機會。
 下面四格用上一頁的前 6 名畫：把 logit 取成 ln p，除以 T 再做 softmax，等於把機率變成 p^(1/T) 再正規化。只取 6 個重新正規化，所以 T = 1 時 to 是 0.69，不是上一頁的 0.32。to 從 1.00、0.95、0.69 降到 0.50。
 T = 1.5 是 demo 實驗 ② 用的值，到時候會在畫面上看到候選變多。這頁的圖與說明是 AI 協助整理的（頁尾有標），講之前先確認自己同意。`,
-  `【0:44】CS2680 L9：一個請求的六個階段。最重要的是 prefill 和 decode：
+  `【0:44】約 1 分鐘。CS2680 L9：一個請求的六個階段。最重要的是 prefill 和 decode：
 prefill 一次處理整個 prompt，受算力限制，決定首字延遲；decode 一個 token 一次，受記憶體頻寬限制，決定吐字速度。
+為什麼一個卡算力、一個卡頻寬，下一頁用 roofline 解釋，這頁先講結論就好。
 下面的 tokenize 例子提醒大家：計費和記憶體都是算 token，不是算字。`,
-  `【0:46】用 Llama 3 70B 算帳（CS2680 L9 的估算）。
-光權重就 141 GB；每個 token 的 KV cache 320 KB；80K token 的 prompt 光 prefill 就約 10 秒；64 個請求同時跑要 1,779 GB（約 1.8 TB）記憶體。
+  `【0:45】約 2 分鐘。上一頁說 prefill 卡算力、decode 卡頻寬，這頁解釋為什麼。數字都來自 CS2680 L9 第 30 頁的 Llama 3 70B 例子；roofline 這個分析方法課程投影片沒有講，出自 Williams、Waterman、Patterson 2009 年的論文。這頁是 AI 協助整理的（頁尾有標），講之前先確認自己同意。
+先看上面的公式。一段計算能跑多快，看兩個天花板：GPU 每秒能算多少（2 張 H200 合計 1,978 TFLOP/s），和每秒能從記憶體搬多少資料（9.6 TB/s）。運算強度是「每搬 1 byte 做幾次運算」，乘上頻寬就是資料餵得上的算力。兩個天花板在 1,978 ÷ 9.6 ≈ 206 FLOP/byte 交會：低於 206 走斜線，卡在頻寬；高於 206 走平線，卡在算力。
+Decode：一次只吐一個 token，每一步都要把 141 GB 權重從記憶體讀一遍，卻只做 141 GFLOPs 的運算。BF16 每個參數 2 bytes，每個 token 對每個參數約做 2 次運算（一次乘、一次加），所以剛好 1 FLOP/byte。讀要 141 GB ÷ 9.6 TB/s ≈ 14.7 ms，算只要 0.07 ms，算力只用到 0.5%；換算下來一個請求理論上每秒最多約 68 個 token。
+Prefill：讀一次權重就能把 80K 個 token 一起算，運算強度約 8 萬，遠超過 206，頂到算力。下一頁的「約 10 秒」就是這樣來的：總運算量除以 1,978 TFLOP/s。
+Batch：64 個請求一起 decode，讀一次權重給 64 個 token 用，運算強度約 64，用到約 31% 的算力。這就是 L9 第 11 頁那句「Bandwidth-bound, so batch it」，也是上一頁第 2 格「排程、批次處理」存在的理由。
+被問到再講：這頁只算權重的讀取。每個請求每一步還要讀自己的 KV cache，80K token 約 26 GB（80,000 × 320 KB），將近權重的五分之一；batch 攤得掉權重，攤不掉各自的 KV cache，所以 agent 的 context 越長，decode 越被頻寬卡住。`,
+  `【0:47】約 1 分鐘。同一個 Llama 3 70B，這頁算記憶體與時間的帳（CS2680 L9 的估算）。
+141 GB 權重上一頁講過，這頁重點在 KV cache：每個 token 320 KB；80K token 的 prompt 光 prefill 就約 10 秒；64 個請求同時跑要 1,779 GB（約 1.8 TB）記憶體。
 agent 一輪輪加長 context，這些成本就一路累積。
-第四段時間最緊，來不及的話這頁只講 141 GB 和 320 KB 兩個數字。`,
+來不及的話只講 320 KB 和 1,779 GB 兩個數字。
+按一次 → 會跳出四個數字背後的推導，有人問「怎麼算的」再按；再按一次 → 拆開 prefill 裡「兩兩比對」那一行；按 ← 一層層收回。公式取自 CS2680 L9 第 30 頁，白話說明是 AI 協助整理的（頁尾有標）。
+「兩兩比對」那一行（2 × L × d × n²）算的是 attention：每個 token 都要和前面每個 token 比對一次，總共要做多少次運算。
+① 配對數：每個 token 只看前面，第 1 個看 1 個、第 2 個看 2 個⋯⋯第 80,000 個看 80,000 個，加起來約 n²/2，也就是 32 億組。可以比喻成 8 萬人的派對，每個人進門時和已經在場的每個人握一次手。畫面上的 8×8 小格子只填下三角，就是「只看前面」。
+② 每組的運算：在每一層做兩件事。比對（Q·K）：新 token 的 Q 和舊 token 的 K 逐項相乘再加總，向量長度 d = 8,192，d 次乘法加 d 次加法，共 2d；取用（分數 × V）：用比對分數乘上舊 token 的 V，再加進結果，又是 2d。每組每層合計 4d。
+③ 乘起來：n²/2 組 × 4d × L 層 = 2 × L × d × n² = 2 × 80 × 8,192 × 80,000² ≈ 0.84 × 10¹⁶。最前面的 2 就是 4 × ½。
+被問到「GQA 不是只有 8 組 K、V，為什麼用 8,192？」：GQA 省的是記憶體；比對時 64 個 query head 還是各自和 K 做內積，64 × 128 = 8,192，計算量沒有變少。
+這裡只算 attention 裡最大的兩個矩陣乘法，softmax 這類小運算沒有算進去，講義的估算也是這樣。
+KV cache：產生下一個 token 時要回頭看前面每個 token 的 K（讓新 token 比對有沒有關係）和 V（有關的話拿來用的內容），每步重算太浪費，所以算一次就存起來。
+prefill 的 n² 項：80K 時 attention 已占總運算量的 43%；拉到 160K，權重那項變 2 倍、attention 變 4 倍，總共約 28 秒。
+被追問單位的話：320 KB 其實是 327,680 B（320 KiB），講義乘的時候當成 320,000；用精確值算，一個請求 26.2 GB，64 個請求約 1,819 GB，差 2% 左右，結論不變。`,
   `【0:48】所以 context 要經營。CS329Z L2 的原則：工具少而精、用檢索、往後追加不要改前面（保住 KV cache）、用 eval 實測、適時壓縮。
 Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
   `【0:50】第五段：agent 是系統，不只是模型。預計 7 分鐘。`,
@@ -3025,7 +3479,7 @@ Pi 只有四個工具這件事很值得記：工具多不一定比較好。`,
 前 6 拍是載入：config.json 最先單獨下載，用 model_type 選出 Gemma 4 的 family，不支援的模型在下載 10 GB 權重之前就會被擋下；AutoProcessor 讀 chat_template.jinja、tokenizer.json 和 tokenizer_config.json（控制 token 的角色）；AutoModelForMultimodalLM 讀 config.json、model.safetensors 和 generation_config.json，後者給停止 token（<eos>、<turn|>、<|tool_response>）和抽樣預設值（temperature 1.0、top-p 0.95、top-k 64）。
 processor_config.json 不是不需要：AutoProcessor 啟動時就讀它，processor_class 決定用 Gemma4Processor，圖片、聲音、影片的設定決定網頁能收哪些附件。只是這一輪只有文字，encode() 只用 tokenizer，它的設定派不上用場；附上收據圖片時就會用到。README.md 是模型卡、.gitattributes 是 Hub 上 git 的設定，都會下載但 app 不讀。另外 tokenizer_config.json 裡描述怎麼讀回覆的 response_schema 也沒用到，解析靠的是 family 自己的 parser。時間不夠的話，載入只講 config.json 先下載、README.md 和 .gitattributes 沒用到。
 後 13 拍是實驗 ① 的「台北現在幾點？」：第 1 步模型寫出 <|tool_call>，碰到停止 token <|tool_response> 就停，harness 解析、驗證、執行 get_current_time，結果變成 tool 訊息接回 context；第 2 步同一圈再跑一次，模型直接回答，寫到 <turn|> 停止，沒有 tool call 就結束。每一拍，讀檔案的那一格和它的檔案一起亮。
-三個重點：模型讀到的只有 token id，看不到 messages；先問你、停止條件都寫在 harness 裡，不在模型裡（接第 21 頁第 3 題）；第 2 步的字串前面不變、只多了新訊息（接第 29 頁的「往後追加」）。
+三個重點：模型讀到的只有 token id，看不到 messages；先問你、停止條件都寫在 harness 裡，不在模型裡（接第 21 頁第 3 題）；第 2 步的字串前面不變、只多了新訊息（接第 30 頁的「往後追加」）。
 這張圖是 AI 協助依專案的 simple_backend.py 與 simple_harness.py 整理的（頁尾有標），講之前先確認自己同意。`,
   `【1:01】約 1 分鐘，不用逐列念。重點只有一句：畫面上的每一格都是今天講過的一頁，demo 時看到哪一格就回指那一頁。
 這張對應表是 AI 協助整理的（頁尾有標），依據是專案 README「畫面上看得到什麼」那張表。講完切到瀏覽器。`,
@@ -3033,8 +3487,8 @@ processor_config.json 不是不需要：AutoProcessor 啟動時就讀它，proce
 ① 先關掉工具問「台北現在幾點？」，模型只能猜或說不知道；打開工具再問一次，指出 <|tool_call> token、harness 解析出的呼叫、工具結果接回脈絡，迴圈圖走一圈才停。
 ② 同一題 temperature 0 和 1.5 各跑一次，滑過顏色深的 token，浮窗裡剩下的候選變多。接回第 25–26 頁：T = 1.5 讓分布變平，評估 agent 要跑不只一次。
 ③ 打開「執行工具前先問我」再按拒絕：擋下來的是 harness，不是模型；模型只在下一步的脈絡裡看到一則錯誤觀察。接回第 8 頁的投票和第 21 頁第 3 題：權限寫在 harness 裡，不要只寫在 prompt 裡。
-④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 43 頁。
-時間夠再試：同一題換 Qwen，打開脈絡分頁比較兩種格式，harness 一樣（第 31 頁）；收據範例看一張圖佔幾百個 token（第 27 頁）。`,
+④ 問「ReAct 這篇論文是誰提出的？用 Wikipedia 查。」E2B 常重複同一個搜尋，harness 會標出「跟之前一模一樣的呼叫」，正好接下一段的可靠性。小模型不一定每次都重現；沒出現的話就說「demo 通常是挑過的那一次」，接第 44 頁。
+時間夠再試：同一題換 Qwen，打開脈絡分頁比較兩種格式，harness 一樣（第 32 頁）；收據範例看一張圖佔幾百個 token（第 27 頁）。`,
   `【1:10】這頁留在畫面上，開放 2 分鐘提問。Qwen3.5 0.8B 約 1.8 GB，8 GB 記憶體就跑得動，最適合會後自己試；Gemma 4 E2B 約 10 GB，用 MPS 或 CUDA 建議 16 GB 以上記憶體，只用 CPU 會以 float32 載入，約 20.5 GB，要 24 GB 以上。
 Linux 要 CUDA 13 的驅動（nvidia-smi 右上角的 CUDA Version 13.0 以上），驅動太舊時會改用 CPU 跑；側欄上方會顯示目前用的裝置。
 README 的 12 個實驗都寫了要按什麼、看什麼；想看程式，「運作說明」頁把一輪對話的 18 個階段對到程式碼的檔名與行號。`,
