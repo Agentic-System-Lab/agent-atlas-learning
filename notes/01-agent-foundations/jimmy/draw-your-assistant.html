@@ -873,16 +873,17 @@
   function pickTopic(i) {
     if (state.topic === i) {
       state.topic = null;
-    } else {
-      state.topic = i;
-      const known = ['', EXAMPLE.name, ...TOPICS.map((t) => t.title)];
-      if (known.includes(state.name.trim())) {
-        state.name = TOPICS[i].title;
-        inputs.name.value = state.name;
-      }
+      changed();
+      renderTopics();
+      return;
     }
+    const title = TOPICS[i].title;
+    const known = ['', EXAMPLE.name, ...TOPICS.map((t) => t.title)];
+    const ownName = !known.includes(state.name.trim());
+    if ((hasContent() || ownName) && !confirm(`換成「${title}」會清空你目前寫的內容，要繼續嗎？`)) return;
+    state = { ...blank(), name: title, topic: i };
+    writeForm();
     changed();
-    renderTopics();
   }
 
   /* ---------- form ---------- */
