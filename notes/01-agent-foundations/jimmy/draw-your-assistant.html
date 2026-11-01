@@ -339,7 +339,7 @@
 
       <div class="field field-name">
         <div class="field-head"><label class="tag" for="f-name">助理名稱</label></div>
-        <input type="text" id="f-name" maxlength="40" placeholder="例如：會議紀錄助理">
+        <input type="text" id="f-name" maxlength="40" placeholder="幫它取個名字，或從上面挑一個題目">
       </div>
 
       <div class="field" style="--c: var(--blue)" data-key="input">
@@ -347,7 +347,7 @@
           <label class="tag" for="f-input">輸入</label>
           <span class="q">使用者給它什麼？</span>
         </div>
-        <textarea id="f-input" rows="2" maxlength="400" placeholder="例如：會議逐字稿，加上與會者名單"></textarea>
+        <textarea id="f-input" rows="2" maxlength="400" placeholder="寫具體一點：哪一種資料、什麼格式，有沒有附上時間或花費上限"></textarea>
       </div>
 
       <div class="field" style="--c: var(--orange)" data-key="tools">
@@ -355,7 +355,7 @@
           <label class="tag" for="f-tools">工具</label>
           <span class="q">它能採取哪些行動？</span>
         </div>
-        <textarea id="f-tools" rows="2" maxlength="400" placeholder="用頓號或逗號分開，例如：read_transcript、send_email"></textarea>
+        <textarea id="f-tools" rows="2" maxlength="400" placeholder="用頓號或逗號分開，一個工具做一件事，可以寫成英文函式名稱"></textarea>
       </div>
 
       <div class="field" style="--c: var(--text)" data-key="env">
@@ -363,7 +363,7 @@
           <label class="tag" for="f-env">環境</label>
           <span class="q">行動會改變什麼？它觀察得到什麼？</span>
         </div>
-        <textarea id="f-env" rows="2" maxlength="400" placeholder="例如：雲端硬碟裡的逐字稿、公司信箱"></textarea>
+        <textarea id="f-env" rows="2" maxlength="400" placeholder="它讀得到、改得到的地方：哪些檔案、網站、帳號或系統"></textarea>
       </div>
 
       <div class="field" style="--c: var(--accent)" data-key="stop">
@@ -372,9 +372,9 @@
           <span class="q">什麼時候算完成？什麼時候該放棄或求助？</span>
         </div>
         <label class="sub" for="f-done"><span class="pill">完成</span>成功的出口</label>
-        <textarea id="f-done" rows="2" maxlength="400" placeholder="例如：每個決議和待辦都對得上逐字稿"></textarea>
+        <textarea id="f-done" rows="2" maxlength="400" placeholder="寫成檢查得了的條件，不要只寫「做完了」"></textarea>
         <label class="sub" for="f-giveup"><span class="pill">放棄或求助</span>卡住、超過上限、需要人判斷的時候</label>
-        <textarea id="f-giveup" rows="2" maxlength="400" placeholder="例如：找不到待辦的負責人，或超過 10 次工具呼叫，就停下來問我"></textarea>
+        <textarea id="f-giveup" rows="2" maxlength="400" placeholder="給一個上限（次數、時間或花費），再寫哪些情況要停下來問人"></textarea>
       </div>
 
       <div class="field" style="--c: var(--teal)" data-key="feedback">
@@ -382,7 +382,7 @@
           <label class="tag" for="f-feedback">回饋</label>
           <span class="q">怎麼知道它做得好不好？</span>
         </div>
-        <textarea id="f-feedback" rows="2" maxlength="400" placeholder="例如：與會者回報漏掉的待辦；每週抽查 2 份紀錄"></textarea>
+        <textarea id="f-feedback" rows="2" maxlength="400" placeholder="回饋從哪裡來：測試、使用者回報、人工抽查？多久看一次？"></textarea>
       </div>
 
       <div class="form-actions">
