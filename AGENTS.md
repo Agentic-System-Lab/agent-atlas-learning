@@ -11,6 +11,7 @@ Agent Atlas 技術與實戰交流的共筆。大家依照 12 個單元的學習�
 - `notes/<單元>/<名字>/index.md`：個人筆記，單元資料夾名稱見 README 的「建議的單元資料夾名稱」
 - `discussions/<YYYY-MM-DD>/index.md`：聚會紀錄
 - `projects/<名字>/index.md`：實作與整合專題
+- `resources/` 放共用工具與課程範例。整理投影片時可參考 `slides_builder/` 的通用流程，`stanford_cs329z/` 是其中一個課程的 HTML 成品範例。[投影片建置指南](resources/slides_builder/README.md)
 - `raw/`：每個人放在自己電腦上的課程原始資料，列在 `.gitignore` 裡，不會進 git，也不會發布到網站
 - `.github/pages/`：GitHub Pages 的建置與本機預覽程式
 - `CONTRIBUTORS.md`：貢獻者名單，照 GitHub username 的字母順序排

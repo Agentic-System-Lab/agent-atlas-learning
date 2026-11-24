@@ -33,13 +33,18 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 │   ├── template.md
 │   └── jimmy/
 │       └── index.md
+├── resources/                    # 共用工具與課程範例
+│   ├── slides_builder/           # 將投影片 PDF 與逐字稿轉成 HTML 的工具
+│   └── stanford_cs329z/          # Stanford CS 329Z 的 HTML 投影片範例
 ├── raw/                          # 課程原始資料，只留在本機，不會進 git
 │   └── README.md
 ├── AGENTS.md                     # 給 AI agent 的說明
 └── CLAUDE.md                     # Claude Code 讀這份，內容引用 AGENTS.md
 ```
 
-每個資料夾的入口都是 `index.md`。同一個資料夾裡的其他檔案（拆開的子筆記、圖片、程式碼片段）怎麼命名由作者自己安排，記得從 `index.md` 連過去。
+每份筆記、聚會紀錄和專題都以 `index.md` 為入口。同一個資料夾裡的其他檔案（拆開的子筆記、圖片、程式碼片段）怎麼命名由作者自己安排，記得從 `index.md` 連過去。
+
+想把自己的講義做成網頁，可以跟著工具說明從一份 PDF 開始，再視需要加入逐字稿。Stanford CS 329Z 第一講示範了逐頁對照講義與錄影的效果。[投影片建置指南](resources/slides_builder/README.md) · [瀏覽第一講範例](resources/stanford_cs329z/01.html)
 
 `raw/` 用來放課程的投影片、講義、論文和逐字稿，讓 AI agent 幫你整理筆記時可以讀原文。除了 `raw/README.md`，裡面的檔案都列在 `.gitignore`，只會留在你自己的電腦上，怎麼放請看 [raw/README.md](raw/README.md)。`AGENTS.md` 寫了 agent 在這個 repo 裡要遵守的規則，Claude Code、Codex、Cursor 等工具會自動讀取。
 
