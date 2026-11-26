@@ -34,6 +34,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_PDF = os.path.join(HERE, "input", "lecture01", "lecture01.pdf")
@@ -459,7 +460,7 @@ STATUS_LABEL = {"high": "對應明確", "medium": "大致可靠", "low": "需確
                 "manual": "人工指定", "no_transcript": "尚無逐字稿"}
 
 
-def build(args):
+def build(args, *, external_reader=False):
     video = read_video_url(args.youtube)
     slide_texts, (pw, ph) = read_pdf_text(args.pdf)
     lines, orphan = read_transcript(args.transcript) if args.transcript else ([], 0)
@@ -496,8 +497,12 @@ def build(args):
             "counts": counts, "total_lines": len(lines),
             "uncertain_lines": sum(len(r["uncertain_lines"]) for r in results)}
 
+    if external_reader:
+        for name in ("reader.css", "reader.js"):
+            shutil.copyfile(Path(HERE) / name, Path(args.out) / name)
+    page_html = render_html(data, external_reader=external_reader)
     with open(os.path.join(args.out, "index.html"), "w", encoding="utf-8") as f:
-        f.write(render_html(data))
+        f.write(page_html)
     with open(os.path.join(args.out, "alignment.json"), "w", encoding="utf-8") as f:
         json.dump({
             "source": {"pdf": os.path.basename(args.pdf), "transcript": os.path.basename(args.transcript) or None,
@@ -539,9 +544,16 @@ def render_report(data):
     return "\n".join(out) + "\n"
 
 
-def render_html(data):
+def render_html(data, *, external_reader=False):
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    return HTML_TEMPLATE.replace("__TITLE__", html.escape(data["title"])).replace("__DATA__", payload)
+    if external_reader:
+        css = '<link rel="stylesheet" href="reader.css">'
+        js = '<script src="reader.js"></script>'
+    else:
+        css = "<style>\n" + (Path(HERE) / "reader.css").read_text(encoding="utf-8") + "</style>"
+        js = "<script>\n" + (Path(HERE) / "reader.js").read_text(encoding="utf-8") + "</script>"
+    template = HTML_TEMPLATE.replace("__READER_CSS__", css).replace("__READER_JS__", js)
+    return template.replace("__TITLE__", html.escape(data["title"])).replace("__DATA__", payload)
 
 
 HTML_TEMPLATE = r"""<!doctype html>
@@ -550,77 +562,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
-<style>
-:root{--bg:#f4f4f2;--card:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#e3e3e0;--accent:#8c1515;
- --high:#1f7a3f;--medium:#2f62b5;--low:#b45309;--skipped:#7a7a80;--manual:#6d3fb5;--unc:#fff4d6}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{font:15px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;background:var(--bg);color:var(--ink)}
-header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;
- padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-header h1{font-size:16px;margin:0;flex:1 1 280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-button,select{font:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;cursor:pointer}
-button:hover{border-color:#bbb}
-button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.counter{font-variant-numeric:tabular-nums;color:var(--mute);min-width:70px;text-align:center}
-.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
-.st-high{--c:var(--high)}.st-medium{--c:var(--medium)}.st-low{--c:var(--low)}.st-skipped{--c:var(--skipped)}.st-manual{--c:var(--manual)}
-.dot{background:var(--c)}
-.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;color:#fff;background:var(--c)}
-#single{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(340px,34%);gap:14px;padding:14px;height:calc(100vh - 58px)}
-#thumbs{overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px}
-.th{position:relative;border:2px solid transparent;border-radius:6px;background:var(--card);padding:0;cursor:pointer;text-align:left}
-.th img{display:block;width:100%;border-radius:4px}
-.th .n{display:block;font-size:11px;color:var(--mute);padding:2px 4px 3px;font-variant-numeric:tabular-nums}
-.th .n b{color:var(--ink);margin-right:4px}
-.th[aria-current=true]{border-color:var(--accent)}
-.th.dim{opacity:.35}
-#stage{display:flex;flex-direction:column;gap:10px;min-height:0}
-.slidebox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;justify-content:center;align-items:center;flex:1;min-height:0}
-.slidebox img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.navrow{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
-#panel{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-height:0}
-.meta{padding:12px 14px;border-bottom:1px solid var(--line)}
-.meta .row1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.meta .time{font-variant-numeric:tabular-nums;font-weight:600}
-.meta .why{margin:6px 0 0;font-size:13px;color:var(--mute)}
-.meta .why b{color:var(--ink);font-weight:600}
-.kw{display:inline-block;font-size:12px;background:#f0f0ee;border-radius:4px;padding:0 5px;margin:2px 2px 0 0}
-.kw.img{background:#efe8fb}
-.warn{margin:6px 0 0;padding:6px 8px;border-radius:6px;background:#fdf1e3;color:#7a3e05;font-size:13px}
-.lines{list-style:none;margin:0;padding:8px 6px 14px;overflow-y:auto;flex:1}
-.ln{display:grid;grid-template-columns:84px 1fr;gap:6px;padding:2px 8px;border-radius:4px;border-left:3px solid transparent}
-.ln .ts{font:12px/1.9 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);text-decoration:none;white-space:nowrap}
-a.ts:hover{text-decoration:underline}
-.ln.unc{background:var(--unc);border-left-color:#e0a100}
-.ln .spk{color:var(--mute);font-weight:600}
-.empty{padding:16px;color:var(--mute)}
-.uncnote{font-size:12px;color:#7a5a00;background:var(--unc);border-left:3px solid #e0a100;padding:3px 8px;margin:6px 0 0;border-radius:4px}
-#all{display:none;max-width:1500px;margin:0 auto;padding:14px}
-#all section{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:14px;margin-bottom:18px}
-#all .slidebox{flex:none;align-self:start}
-#all #panel,#all .pn{max-height:none}
-#all .pn{background:var(--card);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column}
-#all .pn .lines{max-height:560px}
-body.mode-all #single{display:none}
-body.mode-all #all{display:block}
-body.slides-only #panel, body.slides-only #filter, body.slides-only #all .pn,
-body.slides-only .th .dot, body.slides-only .videoHint{display:none}
-body.slides-only #all section{grid-template-columns:1fr}
-@media (min-width:1101px){
- body.slides-only #single{grid-template-columns:150px minmax(0,1fr)}
-}
-@media (max-width:1100px){
- #single{grid-template-columns:1fr;height:auto}
- #thumbs{flex-direction:row;overflow-x:auto;overflow-y:hidden;order:3}
- .th{flex:0 0 120px}
- .slidebox{flex:none}
- #panel .lines{max-height:60vh}
- #all section{grid-template-columns:1fr}
-}
-</style>
+__READER_CSS__
 </head>
 <body>
 <header>
@@ -649,121 +591,7 @@ body.slides-only #all section{grid-template-columns:1fr}
 <div id="all"></div>
 
 <script id="data" type="application/json">__DATA__</script>
-<script>
-const D = JSON.parse(document.getElementById('data').textContent);
-const S = D.slides;
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const vlink = sec => D.video ? D.video + (D.video.includes('?') ? '&' : '?') + 't=' + sec : null;
-const flagged = x => x.status === 'low' || x.status === 'skipped' || x.lines.some(l => l.unc);
-let cur = 0;
-
-$('title').textContent = D.title;
-document.title = D.title;
-const C = D.counts;
-$('legend').innerHTML = [['high','對應明確'],['medium','大致可靠'],['low','需確認'],['skipped','未講到'],['manual','人工指定']]
-  .filter(([k]) => C[k]).map(([k,l]) => `<span class="st-${k}"><span class="dot"></span>${l} ${C[k]}</span>`).join('')
-  + (D.uncertain_lines ? `<span><span class="dot" style="background:#e0a100"></span>邊界不確定 ${D.uncertain_lines} 行</span>` : '');
-if (!D.total_lines){
-  document.body.classList.add('slides-only');
-  $('legend').textContent = '尚無逐字稿';
-  $('modeBtn').title = '依序展開所有投影片';
-}
-
-function metaHTML(x){
-  let h = `<div class="row1"><span class="badge st-${x.status}">${x.label}</span><b>第 ${x.page} 頁</b>`;
-  if (x.lines.length){
-    const d = x.duration >= 60 ? `${Math.floor(x.duration/60)} 分 ${String(x.duration%60).padStart(2,'0')} 秒` : `${x.duration} 秒`;
-    h += `<span class="time">${esc(x.start)} – ${esc(x.end)}</span><span style="color:var(--mute)">${d}・${x.lines.length} 行</span>`;
-  }
-  h += `</div>`;
-  if (x.keywords.length){
-    h += `<p class="why"><b>配對依據：</b>這段講到本頁的 `
-      + x.keywords.map(k => `<span class="kw${k.from_image?' img':''}" title="${k.from_image?'來自圖片文字（人工抄錄）':'來自 PDF 文字'}・出現 ${k.n} 次">${esc(k.w)}</span>`).join('') + `</p>`;
-  }
-  if (x.status === 'skipped'){
-    h += `<div class="warn">逐字稿裡找不到對應本頁的段落：可能是直接翻過，也可能和相鄰頁一起講（位置約在 ${esc(x.position)} 之後）。</div>`;
-  }
-  if (x.reasons.length) h += `<div class="warn">${x.reasons.map(esc).join('<br>')}</div>`;
-  if (x.lines.some(l => l.unc)) h += `<div class="uncnote">黃底的行位在兩頁的關鍵字之間，歸屬是依位置推定，可能屬於相鄰頁。</div>`;
-  return h;
-}
-function linesHTML(x){
-  if (!x.lines.length) return `<li class="empty">（本頁沒有逐字稿）</li>`;
-  return x.lines.map(l => {
-    const u = vlink(l.sec);
-    const ts = u ? `<a class="ts" href="${u}" target="_blank" rel="noopener" title="在 YouTube 從此處播放">[${esc(l.ts)}]</a>` : `<span class="ts">[${esc(l.ts)}]</span>`;
-    const t = esc(l.text).replace(/^&gt;&gt;/, '<span class="spk" title="換人說話">&gt;&gt;</span>');
-    return `<li class="ln${l.unc?' unc':''}"${l.unc?' title="邊界不確定：可能屬於相鄰頁"':''}>${ts}<span>${t}</span></li>`;
-  }).join('');
-}
-function buildThumbs(){
-  $('thumbs').innerHTML = S.map((x,i) => `<button class="th" data-i="${i}" title="第 ${x.page} 頁・${esc(x.label)}${x.start?'・'+esc(x.start):''}">
-    <img loading="lazy" src="${x.thumb}" alt="第 ${x.page} 頁縮圖"><span class="n st-${x.status}"><span class="dot"></span><b>${x.page}</b>${D.total_lines ? esc(x.start ? x.start.replace(/^00:/,'') : x.label) : ''}</span></button>`).join('');
-  $('thumbs').addEventListener('click', e => { const b = e.target.closest('.th'); if (b) show(+b.dataset.i); });
-}
-function visible(){ return $('filter').value === 'flag' ? S.map((x,i)=>i).filter(i => flagged(S[i])) : S.map((x,i)=>i); }
-function show(i, push=true){
-  cur = Math.max(0, Math.min(S.length-1, i));
-  const x = S[cur];
-  $('slideImg').src = x.img;
-  $('slideImg').alt = `第 ${x.page} 頁：${x.title}`;
-  $('slideTitle').textContent = x.title;
-  $('counter').textContent = `${x.page} / ${S.length}`;
-  $('meta').innerHTML = metaHTML(x);
-  $('lines').innerHTML = linesHTML(x);
-  $('lines').scrollTop = 0;
-  document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-current', +b.dataset.i === cur));
-  const t = document.querySelector(`.th[data-i="${cur}"]`); if (t) t.scrollIntoView({block:'nearest', inline:'nearest'});
-  if (push) history.replaceState(null, '', '#' + x.page);
-  const nb = S[cur+1]; if (nb){ const p = new Image(); p.src = nb.img; }
-}
-function step(d){
-  const v = visible(); if (!v.length) return;
-  let k = v.indexOf(cur);
-  if (k < 0){ k = d > 0 ? v.findIndex(i => i > cur) : v.length - 1 - [...v].reverse().findIndex(i => i < cur); if (k < 0 || k >= v.length) return; show(v[k]); return; }
-  k += d; if (k >= 0 && k < v.length) show(v[k]);
-}
-function applyFilter(){
-  const v = new Set(visible());
-  document.querySelectorAll('.th').forEach(b => b.classList.toggle('dim', !v.has(+b.dataset.i)));
-  if (!v.has(cur) && v.size) {
-    const ids = [...v];
-    let prev = -1;
-    for (const i of ids) { if (i <= cur) prev = i; else break; }
-    show(prev < 0 ? ids[0] : prev);
-  }
-  if (document.body.classList.contains('mode-all')) buildAll();
-}
-function buildAll(){
-  const v = visible();
-  $('all').innerHTML = v.map(i => { const x = S[i]; return `<section id="s${x.page}">
-    <div class="slidebox"><img loading="lazy" src="${x.img}" alt="第 ${x.page} 頁：${esc(x.title)}" style="width:100%"></div>
-    <div class="pn"><div class="meta">${metaHTML(x)}</div><ol class="lines">${linesHTML(x)}</ol></div></section>`; }).join('');
-}
-$('prev').onclick = () => step(-1);
-$('next').onclick = () => step(1);
-$('filter').onchange = applyFilter;
-$('modeBtn').onclick = () => {
-  const on = !document.body.classList.contains('mode-all');
-  document.body.classList.toggle('mode-all', on);
-  $('modeBtn').setAttribute('aria-pressed', on);
-  if (on){ buildAll(); const el = document.getElementById('s' + S[cur].page); if (el) el.scrollIntoView(); }
-};
-document.addEventListener('keydown', e => {
-  if (e.target.matches('input,select,textarea') || document.body.classList.contains('mode-all')) return;
-  if (['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); step(1); }
-  else if (['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); step(-1); }
-  else if (e.key === 'Home') show(0); else if (e.key === 'End') show(S.length-1);
-});
-window.addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1)); if (n) show(n-1, false); });
-buildThumbs();
-const n0 = parseInt(location.hash.slice(1));
-show(n0 ? n0 - 1 : 0, false);
-const q = new URLSearchParams(location.search);
-if (D.total_lines && q.get('filter') === 'flag'){ $('filter').value = 'flag'; applyFilter(); }
-if (q.get('view') === 'all') $('modeBtn').click();
-</script>
+__READER_JS__
 </body>
 </html>
 """
@@ -775,13 +603,15 @@ def main():
     ap.add_argument("--transcript", default=DEFAULT_TRANSCRIPT, help="帶時間戳的逐字稿檔案；傳空字串可建立純投影片")
     ap.add_argument("--hints", default=DEFAULT_HINTS, help="人工補充的圖片文字／錨點（JSON，可省略）")
     ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--external-reader", action="store_true",
+                    help="將 reader.css 與 reader.js 輸出成獨立檔案，供多講共用")
     ap.add_argument("--youtube", default=None,
                     help="內含影片網址的文字檔（預設：逐字稿同資料夾的 youtube.txt）；傳空字串則不加連結")
     ap.add_argument("--title", default=DEFAULT_TITLE)
     args = ap.parse_args()
     if args.youtube is None:
         args.youtube = os.path.join(os.path.dirname(os.path.abspath(args.transcript)), "youtube.txt") if args.transcript else ""
-    build(args)
+    build(args, external_reader=args.external_reader)
 
 
 if __name__ == "__main__":

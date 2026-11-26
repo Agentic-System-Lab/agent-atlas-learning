@@ -34,8 +34,9 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 │   └── jimmy/
 │       └── index.md
 ├── resources/                    # 共用工具與課程範例
+│   ├── cmu_11_768/               # CMU 11-768 的課程目錄與 HTML 投影片
 │   ├── slides_builder/           # 將投影片 PDF 與逐字稿轉成 HTML 的工具
-│   └── stanford_cs329z/          # Stanford CS 329Z 的 HTML 投影片範例
+│   └── stanford_cs329z/          # Stanford CS 329Z 的課程目錄與 HTML 投影片
 ├── raw/                          # 課程原始資料，只留在本機，不會進 git
 │   └── README.md
 ├── AGENTS.md                     # 給 AI agent 的說明
@@ -43,6 +44,8 @@ Agent Atlas 把 CMU、Stanford 與 Harvard 的七門課程串成一條 AI Agent 
 ```
 
 每份筆記、聚會紀錄和專題都以 `index.md` 為入口。同一個資料夾裡的其他檔案（拆開的子筆記、圖片、程式碼片段）怎麼命名由作者自己安排，記得從 `index.md` 連過去。
+
+兩門課都可以從目錄按主題選講，再對照投影片、錄影與指定閱讀。[Stanford CS 329Z 課程目錄](resources/stanford_cs329z/index.html) · [CMU 11-768 課程目錄](resources/cmu_11_768/index.html)
 
 想把自己的講義做成網頁，可以跟著工具說明從一份 PDF 開始，再視需要加入逐字稿。Stanford CS 329Z 第一講示範了逐頁對照講義與錄影的效果。[投影片建置指南](resources/slides_builder/README.md) · [瀏覽第一講範例](resources/stanford_cs329z/01.html)
 
