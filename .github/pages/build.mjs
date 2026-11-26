@@ -178,7 +178,7 @@ function navLink(current, p, text) {
   return `<a href="${relHref(current.out, p.out)}"${cur}${title}>${escapeHtml(text)}</a>`;
 }
 
-function renderNode(current, node) {
+function renderNode(current, node, dir = '') {
   const items = [];
   if (node.index) {
     const text = node === tree ? '首頁' : label(node.index);
@@ -188,7 +188,8 @@ function renderNode(current, node) {
     items.push(`<li>${navLink(current, p, label(p))}</li>`);
   }
   for (const [name, child] of [...node.dirs].sort(([a], [b]) => byName(a, b))) {
-    items.push(`<li><details><summary>${escapeHtml(name)}/</summary>${renderNode(current, child)}</details></li>`);
+    const childDir = path.posix.join(dir, name);
+    items.push(`<li><details data-dir="${escapeHtml(childDir)}"><summary>${escapeHtml(name)}/</summary>${renderNode(current, child, childDir)}</details></li>`);
   }
   return `<ul>${items.join('')}</ul>`;
 }
