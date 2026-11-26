@@ -180,26 +180,24 @@ function navLink(current, p, text) {
 
 function renderNode(current, node) {
   const items = [];
+  if (node.index) {
+    const text = node === tree ? '首頁' : label(node.index);
+    items.push(`<li>${navLink(current, node.index, text)}</li>`);
+  }
   for (const p of [...node.pages].sort((a, b) => byName(a.out, b.out))) {
     items.push(`<li>${navLink(current, p, label(p))}</li>`);
   }
   for (const [name, child] of [...node.dirs].sort(([a], [b]) => byName(a, b))) {
-    const head = child.index
-      ? navLink(current, child.index, `${name}/`)
-      : `<span class="dir">${escapeHtml(name)}/</span>`;
-    const sub = child.pages.length || child.dirs.size ? renderNode(current, child) : '';
-    items.push(`<li>${head}${sub}</li>`);
+    items.push(`<li><details><summary>${escapeHtml(name)}/</summary>${renderNode(current, child)}</details></li>`);
   }
   return `<ul>${items.join('')}</ul>`;
 }
 
 function renderNav(current) {
-  const home = tree.index ? `<li>${navLink(current, tree.index, '首頁')}</li>` : '';
-  const rest = renderNode(current, tree).replace(/^<ul>|<\/ul>$/g, '');
   return `<nav class="site-nav" id="site-nav" aria-label="所有頁面">
     <div class="nav-inner">
       <div class="nav-head"><h2>所有頁面</h2><button class="nav-close" type="button" aria-label="關閉選單">×</button></div>
-      <ul>${home}${rest}</ul>
+      ${renderNode(current, tree)}
     </div>
   </nav>
   <div class="nav-backdrop"></div>`;

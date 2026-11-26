@@ -157,18 +157,17 @@ a { color: var(--link); text-underline-offset: .2em; }
 .site-nav ul { list-style: none; margin: 0; padding: 0; }
 .site-nav ul ul { padding-left: 14px; border-left: 1px solid var(--line); margin: 2px 0 4px 6px; }
 .site-nav li { margin: 0; }
-.site-nav a, .site-nav .dir {
-  display: block;
+.site-nav a, .site-nav summary {
   padding: 3px 8px;
   border-radius: 4px;
   font-family: var(--mono);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.site-nav a { color: var(--ink-2); text-decoration: none; }
-.site-nav a:hover { background: var(--code-bg); color: var(--ink); }
+.site-nav a { display: block; color: var(--ink-2); text-decoration: none; }
+.site-nav summary { color: var(--muted); cursor: pointer; }
+.site-nav a:hover, .site-nav summary:hover { background: var(--code-bg); color: var(--ink); }
 .site-nav a[aria-current="page"] { background: var(--code-bg); color: var(--accent); font-weight: 600; }
-.site-nav .dir { color: var(--muted); }
 
 .breadcrumbs {
   margin-bottom: 20px;
