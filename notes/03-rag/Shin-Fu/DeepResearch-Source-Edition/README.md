@@ -1,0 +1,1 @@
+以 VS Code 開啟整個資料夾，使用 Marp 預覽 slides.md。保留 assets 相對路徑。原始截圖均來自使用者提供的兩份課程 PDF。未執行 Marp 渲染驗證。

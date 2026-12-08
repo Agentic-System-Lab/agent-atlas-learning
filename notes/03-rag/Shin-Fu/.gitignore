@@ -1,0 +1,5 @@
+﻿# Only upload markdown notes/slides source in this folder.
+*
+!*/
+!*.md
+!.gitignore
