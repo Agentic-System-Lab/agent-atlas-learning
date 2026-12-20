@@ -3,7 +3,8 @@
 - 單元：推理、規劃
 - 導讀：Jimmy
 - 參考來源：[課程網站](https://ai-agent-course-atlas.chihyu-jimmy-yeh.chatgpt.site/)
-- 討論錄影：從缺
+- 討論錄影：[錄影](https://drive.google.com/file/d/1llUB43CMhckzw81gpA8xDPlQqZGW-VMY/view?usp=sharing)
+- 錄影逐字稿：[逐字稿](https://docs.google.com/document/d/18_V1oEzl6nPTPp1lNWWl1zgGoCLgAVeQowYxWQYd9Fs/edit?usp=sharing)
 
 ## 討論重點
 
